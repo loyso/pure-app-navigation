@@ -1,0 +1,8 @@
+package purenav.app.ui
+
+import androidx.compose.ui.unit.dp
+
+object Spacing {
+    val screenMargin = 16.dp
+    val aroundPhoto = 2.dp
+}

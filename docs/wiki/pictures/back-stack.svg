@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 214" width="920" height="214" role="img" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1b1f24">
+  <title>The back stack, one action at a time</title>
+  <desc>Six moments from left to right. Start: Grid. Tap: Grid, Viewer 42. Swipe: Grid, Viewer 43. Link: Grid, Viewer 7. Back: Grid. Back again: still Grid, and Android closes the app.</desc>
+  <rect width="920" height="214" rx="8" fill="#ffffff"/>
+  <text x="85" y="30" text-anchor="middle" font-weight="bold">The app starts</text>
+  <text x="85" y="50" text-anchor="middle" font-size="12" fill="#57606a">one item</text>
+  <rect x="20" y="122" width="130" height="42" rx="4" fill="#1f5fbf"/>
+  <text x="85" y="148" text-anchor="middle" fill="#ffffff">Grid</text>
+  <text x="235" y="30" text-anchor="middle" font-weight="bold">Tap photo 42</text>
+  <text x="235" y="50" text-anchor="middle" font-size="12" fill="#57606a">openViewer(42)</text>
+  <rect x="170" y="122" width="130" height="42" rx="4" fill="#e3e8ef"/>
+  <text x="235" y="148" text-anchor="middle" fill="#1b1f24">Grid</text>
+  <rect x="170" y="74" width="130" height="42" rx="4" fill="#1f5fbf"/>
+  <text x="235" y="100" text-anchor="middle" fill="#ffffff">Viewer(42)</text>
+  <path d="M154 143h10m-4 -4l4 4l-4 4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+  <text x="385" y="30" text-anchor="middle" font-weight="bold">Swipe to 43</text>
+  <text x="385" y="50" text-anchor="middle" font-size="12" fill="#57606a">showPhoto(43)</text>
+  <rect x="320" y="122" width="130" height="42" rx="4" fill="#e3e8ef"/>
+  <text x="385" y="148" text-anchor="middle" fill="#1b1f24">Grid</text>
+  <rect x="320" y="74" width="130" height="42" rx="4" fill="#1f5fbf"/>
+  <text x="385" y="100" text-anchor="middle" fill="#ffffff">Viewer(43)</text>
+  <path d="M304 143h10m-4 -4l4 4l-4 4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+  <text x="535" y="30" text-anchor="middle" font-weight="bold">A link to 7</text>
+  <text x="535" y="50" text-anchor="middle" font-size="12" fill="#57606a">openDeepLink(…/7)</text>
+  <rect x="470" y="122" width="130" height="42" rx="4" fill="#e3e8ef"/>
+  <text x="535" y="148" text-anchor="middle" fill="#1b1f24">Grid</text>
+  <rect x="470" y="74" width="130" height="42" rx="4" fill="#1f5fbf"/>
+  <text x="535" y="100" text-anchor="middle" fill="#ffffff">Viewer(7)</text>
+  <path d="M454 143h10m-4 -4l4 4l-4 4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+  <text x="685" y="30" text-anchor="middle" font-weight="bold">Back</text>
+  <text x="685" y="50" text-anchor="middle" font-size="12" fill="#57606a">back()</text>
+  <rect x="620" y="122" width="130" height="42" rx="4" fill="#1f5fbf"/>
+  <text x="685" y="148" text-anchor="middle" fill="#ffffff">Grid</text>
+  <path d="M604 143h10m-4 -4l4 4l-4 4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+  <text x="835" y="30" text-anchor="middle" font-weight="bold">Back again</text>
+  <text x="835" y="50" text-anchor="middle" font-size="12" fill="#57606a">Android closes the app</text>
+  <rect x="770" y="122" width="130" height="42" rx="4" fill="#1f5fbf"/>
+  <text x="835" y="148" text-anchor="middle" fill="#ffffff">Grid</text>
+  <path d="M754 143h10m-4 -4l4 4l-4 4" fill="none" stroke="#57606a" stroke-width="1.5"/>
+  <rect x="20" y="184" width="14" height="14" rx="2" fill="#1f5fbf"/>
+  <text x="42" y="196" text-anchor="start" font-size="12">what you see</text>
+  <rect x="150" y="184" width="14" height="14" rx="2" fill="#e3e8ef"/>
+  <text x="172" y="196" text-anchor="start" font-size="12">what is under it, and where Back leads</text>
+</svg>

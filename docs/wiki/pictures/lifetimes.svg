@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 954 372" width="954" height="372" role="img" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1b1f24">
+  <title>Who lives how long, along one visit</title>
+  <desc>Bars along a time line. Only the photos in the database and the back stack run through the moment without a process. Everything else ends there and is created again.</desc>
+  <rect width="954" height="372" rx="8" fill="#ffffff"/>
+  <rect x="710" y="68" width="40" height="264" rx="0" fill="#f6d9d5"/>
+  <text x="250" y="30" text-anchor="middle" font-size="12" font-weight="bold">The app</text>
+  <text x="250" y="46" text-anchor="middle" font-size="12" font-weight="bold">starts</text>
+  <path d="M250 54V332" stroke="#8c959f" stroke-dasharray="3 4"/>
+  <text x="342" y="30" text-anchor="middle" font-size="12" font-weight="bold">Phone</text>
+  <text x="342" y="46" text-anchor="middle" font-size="12" font-weight="bold">turned</text>
+  <path d="M342 54V332" stroke="#8c959f" stroke-dasharray="3 4"/>
+  <text x="434" y="30" text-anchor="middle" font-size="12" font-weight="bold">Tap</text>
+  <text x="434" y="46" text-anchor="middle" font-size="12" font-weight="bold">photo 42</text>
+  <path d="M434 54V332" stroke="#8c959f" stroke-dasharray="3 4"/>
+  <text x="526" y="30" text-anchor="middle" font-size="12" font-weight="bold">Swipe</text>
+  <text x="526" y="46" text-anchor="middle" font-size="12" font-weight="bold">to 43</text>
+  <path d="M526 54V332" stroke="#8c959f" stroke-dasharray="3 4"/>
+  <text x="618" y="30" text-anchor="middle" font-size="12" font-weight="bold">Swipe</text>
+  <text x="618" y="46" text-anchor="middle" font-size="12" font-weight="bold">to 44</text>
+  <path d="M618 54V332" stroke="#8c959f" stroke-dasharray="3 4"/>
+  <text x="730" y="30" text-anchor="middle" font-size="12" font-weight="bold">No</text>
+  <text x="730" y="46" text-anchor="middle" font-size="12" font-weight="bold">process</text>
+  <text x="842" y="30" text-anchor="middle" font-size="12" font-weight="bold">Back</text>
+  <text x="842" y="46" text-anchor="middle" font-size="12" font-weight="bold"></text>
+  <path d="M842 54V332" stroke="#8c959f" stroke-dasharray="3 4"/>
+  <text x="754" y="62" text-anchor="start" font-size="11" fill="#57606a">the user returns</text>
+  <text x="16" y="91" text-anchor="start" font-size="13" font-weight="bold">Photos in the database</text>
+  <rect x="251" y="76" width="682" height="20" rx="3" fill="#1f5fbf"/>
+  <text x="16" y="123" text-anchor="start" font-size="13" font-weight="bold">The back stack</text>
+  <rect x="251" y="108" width="682" height="20" rx="3" fill="#1f5fbf"/>
+  <text x="16" y="155" text-anchor="start" font-size="13">Indexer, repository, image loader</text>
+  <rect x="251" y="140" width="458" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="751" y="140" width="182" height="20" rx="3" fill="#7fa6dc"/>
+  <text x="16" y="187" text-anchor="start" font-size="13">The Activity</text>
+  <rect x="251" y="172" width="90" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="343" y="172" width="366" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="751" y="172" width="182" height="20" rx="3" fill="#7fa6dc"/>
+  <text x="16" y="219" text-anchor="start" font-size="13">The grid's view model</text>
+  <rect x="251" y="204" width="458" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="843" y="204" width="90" height="20" rx="3" fill="#7fa6dc"/>
+  <text x="16" y="251" text-anchor="start" font-size="13">View model of photo 42</text>
+  <rect x="435" y="236" width="182" height="20" rx="3" fill="#7fa6dc"/>
+  <text x="16" y="283" text-anchor="start" font-size="13">View model of photo 43</text>
+  <rect x="463" y="268" width="246" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="779" y="268" width="62" height="20" rx="3" fill="#7fa6dc"/>
+  <text x="16" y="315" text-anchor="start" font-size="13">View model of photo 44</text>
+  <rect x="527" y="300" width="182" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="751" y="300" width="90" height="20" rx="3" fill="#7fa6dc"/>
+  <rect x="16" y="344" width="14" height="14" rx="2" fill="#1f5fbf"/>
+  <text x="38" y="356" text-anchor="start" font-size="12">written down, outlives the process</text>
+  <rect x="270" y="344" width="14" height="14" rx="2" fill="#7fa6dc"/>
+  <text x="292" y="356" text-anchor="start" font-size="12">in memory; a gap means a new object</text>
+</svg>

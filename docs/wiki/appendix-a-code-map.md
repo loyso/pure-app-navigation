@@ -1,0 +1,210 @@
+# Appendix A. Code map
+
+**The idea:** start from any file and find its explanation. The chapters follow ideas, and
+this page follows the source tree.
+
+`...` stands for the package folders between `kotlin/` and the file. The number is the
+chapter that explains the file best. A second number helps, too.
+
+## The pure core
+
+Four modules hold the app's rules, and a fifth holds stand-ins for tests. None of them can
+see Android.
+
+### `core/model`: what a photo is
+
+| File | What it is | Chapter |
+|---|---|---|
+| `MediaId.kt` | the id of a photo, with a type of its own | 3 |
+| `MediaWire.kt` | a photo as the gallery delivers it | 6 |
+| `MediaData.kt` | a photo as the screens want it | 6 |
+| `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
+| `ThumbnailSize.kt` | small, medium or large | 10 |
+
+### `core/nav`: where the user is
+
+| File | What it is | Chapter |
+|---|---|---|
+| `Route.kt` | the two places in the app, as values | 3, 5 |
+| `RouteStack.kt` | what the rules need from a back stack | 3 |
+| `Navigator.kt` | the only writer of the back stack | 3 |
+| `NavBackStackAdapter.kt` | Navigation 3's list behind that interface | 3 |
+| `ParseRoute.kt` | a web address turned into a list of routes | 4 |
+
+### `core/db`: what is remembered
+
+| File | What it is | Chapter |
+|---|---|---|
+| `MediaRow.kt` | a photo as a row of the table | 6 |
+| `Mappers.kt` | the two translations, and the place where rotation is fixed | 6 |
+| `MediaDao.kt` | the queries, and replacing the whole snapshot at once | 7 |
+| `PureDatabase.kt` | the database and its version | 6 |
+| `schemas/.../1.json` | the written layout of version 1 | 6 |
+
+### `core/data`: how photos get in and out
+
+| File | What it is | Chapter |
+|---|---|---|
+| `MediaSource.kt` | what the app needs from any gallery | 7 |
+| `GalleryRead.kt` | one read: complete, or failed | 7 |
+| `IndexFailure.kt` | which half of the copying failed: reading or storing | 7, 10 |
+| `MediaIndexer.kt` | copies the gallery into the database | 7 |
+| `MediaRepository.kt` | the only door through which screens get photos | 7 |
+| `PhotoLookup.kt` | one photo: found, waiting, missing | 7, 4 |
+| `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
+| `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
+| `Access.kt` | which permissions to ask for, and what the answer means | 8 |
+| `PermissionStatus.kt` | access as a value that can be watched | 8 |
+| `ThumbnailSizeSetting.kt` | the promise to know the chosen size | 10 |
+| `AccessDialog.kt` | whether Android will still show its dialog | 8 |
+
+### `core/testing`: stand-ins
+
+| File | Stands in for | Chapter |
+|---|---|---|
+| `FakeRouteStack.kt` | the back stack | 3, 12 |
+| `FakeMediaDao.kt` | the database | 12 |
+| `FakeMediaSource.kt` | the gallery | 12 |
+| `FakePermissionStatus.kt` | Android's permissions | 12 |
+| `FakeThumbnailSizeSetting.kt` | the chosen size | 12 |
+
+## The app
+
+Everything in this module may touch Android. Paths start at `app/src/main/kotlin/purenav/app`.
+
+### The frame
+
+| File | What it is | Chapter |
+|---|---|---|
+| `App.kt` | the back stack, the shared layer, and the display | 1, 3, 11 |
+| `MainActivity.kt` | the window, and the door for links | 4, 9 |
+| `PureApplication.kt` | the process: it gives Coil the one image loader | 9, 10 |
+| `AndroidManifest.xml` in `app/src/main` | permissions, and the addresses that open the app | 4, 8 |
+| `themes.xml` in `app/src/main/res/values` and `values-night` | the window's color before the app draws, by day and at night | 10 |
+| `AndroidManifest.xml` in `app/src/debug` | the test address, in debug builds only | 4 |
+
+### `di`: how things are built
+
+| File | What it builds | Chapter |
+|---|---|---|
+| `CoroutinesModule.kt` | the dispatchers, and the scope that lives as long as the process | 9 |
+| `DatabaseModule.kt` | the database | 9 |
+| `SettingsModule.kt` | the store for settings | 9 |
+| `SourceModule.kt` | the real gallery | 9 |
+| `PermissionModule.kt` | the real permissions | 9 |
+| `RepositoryModule.kt` | the indexer and the repository | 9 |
+| `ImageModule.kt` | the one image loader | 9, 10 |
+
+### `gallery`: the grid
+
+| File | What it is | Chapter |
+|---|---|---|
+| `GalleryEntries.kt` | which screen belongs to which route | 3, 9 |
+| `GridUiState.kt` | everything that the grid can show | 10 |
+| `GridViewModel.kt` | makes that state | 10, 8 |
+| `GridScreen.kt` | connects the state to the drawing | 10, 8 |
+| `GridContent.kt` | draws | 10, 11 |
+| `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
+| `SizeMenu.kt` | the button and the menu with the three sizes | 10 |
+| `GridAnchor.kt` | keeps the middle photo in place when the thumbnails change size | 10 |
+| `GridFlight.kt` | draws the photos on their way to their new cells when the thumbnails change size, and takes the taps meanwhile | 10 |
+| `StatusBarShade.kt` | keeps the clock readable over photos | 10 |
+
+### `viewer`: one photo
+
+| File | What it is | Chapter |
+|---|---|---|
+| `ViewerUiState.kt` | everything that the photo screen can show | 10 |
+| `ViewerViewModel.kt` | makes that state, for one route | 10, 9 |
+| `PhotoStripViewModel.kt` | keeps that row of photos for one visit | 10 |
+| `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
+| `ViewerContent.kt` | draws | 10, 11 |
+| `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
+
+### `media` and `permission`: where Android is asked
+
+| File | What it is | Chapter |
+|---|---|---|
+| `media/MediaStoreSource.kt` | reads the phone's gallery | 7, 6 |
+| `permission/AndroidPermissionStatus.kt` | asks Android what is allowed | 8 |
+| `permission/AccessRequest.kt` | shows the dialog, or opens the settings | 8 |
+| `permission/AccessNeeded.kt` | the text and the buttons for it | 8 |
+
+### `ui`: parts that several screens share
+
+| File | What it does | Chapter |
+|---|---|---|
+| `ui/PureTheme.kt` | colors, letters and shapes for the whole app | 10 |
+| `ui/Spacing.kt` | the two distances that the library doesn't give | 10 |
+| `ui/Message.kt` | one text in the middle of the screen | 10 |
+| `ui/MessageWithActions.kt` | a text with something to tap under it | 10 |
+| `ui/Action.kt` | the thing to tap | 10 |
+
+### `state`: how long a screen's data lives
+
+| File | What it is | Chapter |
+|---|---|---|
+| `WhileOnScreen.kt` | five more seconds after the screen is gone, for a rebuild | 9 |
+
+### `settings`: what the user chose
+
+| File | What it is | Chapter |
+|---|---|---|
+| `StoredThumbnailSize.kt` | the size of the thumbnails, kept in DataStore | 10 |
+
+### `insets`: the edge of the screen
+
+| File | What it is | Chapter |
+|---|---|---|
+| `SafeArea.kt` | the area free of bars and cameras | 10 |
+
+### `transition`: the flight
+
+| File | What it is | Chapter |
+|---|---|---|
+| `SharedMedia.kt` | the modifier on both ends of the flight | 11, 13 |
+| `Touchable.kt` | takes the touch away from a screen that is leaving | 11 |
+| `AbovePhotos.kt` | keeps a button above a photo that flies | 10 |
+| `Motion.kt` | one fade for opening, back, and the back swipe | 11 |
+| `PhotoRequests.kt` | asks for the thumbnail and for the full picture | 11, 10 |
+
+## Tests
+
+A test sits in the same package as the code it tests, and it has the same name with `Test`
+at the end. `Navigator.kt` is tested by `NavigatorTest.kt`, and so on. This table lists only
+the tests that don't follow that rule. Chapter 12 explains all of them together.
+
+| File | What it proves | Chapter |
+|---|---|---|
+| `PurityTest.kt`, in four core modules | Android can't be reached from there | 2, 12 |
+| `RouteSerializationTest.kt` | routes survive being written and read | 5 |
+| `PureDatabaseMigrationTest.kt` | version 1 matches its written layout | 6 |
+| `AppTest.kt` | the real app: tap, back, rotation, scrolling, and the start of the flight | 5, 12, 13 |
+| `DeepLinkTest.kt` | links, before the start and while running | 4 |
+| `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
+| `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |
+| `AppGraphTest.kt` | everything can be built from the instructions | 9 |
+| `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt` | each state looks as it did | 12, 13 |
+| `TransitionGoldenTest.kt` | the flight looks as it did, at eight moments | 11, 12 |
+| `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
+| `PhotoFlightFramesTest.kt` | every frame of the flight, only on demand | 11 |
+| `PhoneTest.kt`, in `app/src/androidTest` | a real photo on an emulated phone | 12 |
+
+A few files help the app's tests: `TestPhotos.kt` and `FakePhotos.kt` make photos, and
+`PicturesRule.kt` decides whether a picture can be opened. For this book, `PaintedPhoto.kt` paints numbered
+photos and `Strip.kt` lays screens side by side.
+
+## Around the code
+
+| File | What it is | Chapter |
+|---|---|---|
+| `settings.gradle.kts` | the list of modules, and where libraries come from | 14 |
+| `gradle/libs.versions.toml` | every version, once | 14 |
+| `build.gradle.kts`, `gradle.properties` | settings for the whole build | 14 |
+| `app/build.gradle.kts` | the app's build, and a process of their own for the flight's pictures | 14, 13 |
+| `core/*/build.gradle.kts` | plain Kotlin modules, which is why Android can't get in | 2 |
+| `.github/workflows/check.yml` | the checks on the server | 14 |
+| `scripts/setup-linux.sh` | prepares a new machine | 14 |
+| `scripts/process_death.sh` | ends the app on a phone, and looks for the same photo | 5, 12 |
+| `AGENTS.md` | the rules for working here | |
+| `skills/` | how to describe a pull request, for any project | |

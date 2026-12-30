@@ -1,0 +1,278 @@
+package purenav.app.gallery
+
+import android.database.SQLException
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import purenav.core.data.Access
+import purenav.core.data.AccessDialog
+import purenav.core.data.GalleryRead
+import purenav.core.data.MediaIndexer
+import purenav.core.data.MediaRepository
+import purenav.core.data.MediaSource
+import purenav.core.db.MediaRow
+import purenav.core.model.MediaId
+import purenav.core.model.MediaWire
+import purenav.core.model.ThumbnailSize
+import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FakeMediaSource
+import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeThumbnailSizeSetting
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class GridViewModelTest {
+    private val main = StandardTestDispatcher()
+    private val source = FakeMediaSource(listOf(wire(1, takenAt = 10), wire(2, takenAt = 20)))
+    private val permissions = FakePermissionStatus(Access.NeedsPermission)
+    private var thumbnailSize = FakeThumbnailSizeSetting()
+
+    @BeforeTest
+    fun setMain() {
+        Dispatchers.setMain(main)
+    }
+
+    @AfterTest
+    fun resetMain() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun aQuickFirstReadNeverSaysLoading() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = FakeMediaSource(initial = null)
+        val seen = collect(viewModel(gallery = gallery))
+        advanceTimeBy(299)
+        gallery.publish(listOf(wire(1, takenAt = 10)))
+        advanceTimeBy(5_000)
+        assertEquals(GridPhotos.Starting, seen.first().photos)
+        assertEquals(listOf(listOf(MediaId(1))), seen.drop(1).map { it.ids() })
+    }
+
+    @Test
+    fun noPhotoIsShownBeforeTheSizeIsKnown() = runTest(main) {
+        permissions.set(Access.Granted)
+        thumbnailSize = FakeThumbnailSizeSetting(initial = null)
+        val seen = collect(viewModel())
+        advanceTimeBy(5_000)
+        assertEquals(listOf<GridPhotos>(GridPhotos.Starting), seen.map { it.photos })
+        thumbnailSize.choose(ThumbnailSize.Large)
+        runCurrent()
+        assertEquals(ThumbnailSize.Large, seen.last().size)
+        assertEquals(listOf(MediaId(2), MediaId(1)), seen.last().ids())
+        assertEquals(2, seen.size)
+    }
+
+    @Test
+    fun choosingASizeChangesTheGridAtOnce() = runTest(main) {
+        permissions.set(Access.Granted)
+        val vm = viewModel()
+        val seen = collect(vm)
+        runCurrent()
+        vm.onChooseSize(ThumbnailSize.Medium)
+        runCurrent()
+        assertEquals(ThumbnailSize.Medium, seen.last().size)
+        assertEquals(listOf(MediaId(2), MediaId(1)), seen.last().ids())
+    }
+
+    @Test
+    fun aSlowFirstReadSaysLoadingThenShowsThePhotos() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = FakeMediaSource(initial = null)
+        val seen = collect(viewModel(gallery = gallery))
+        advanceTimeBy(301)
+        assertEquals(GridPhotos.Loading, seen.last().photos)
+        gallery.publish(listOf(wire(1, takenAt = 10)))
+        runCurrent()
+        assertEquals(listOf(MediaId(1)), seen.last().ids())
+        assertEquals(3, seen.size)
+    }
+
+    @Test
+    fun noPhotosIsSaidOnlyAfterAReadFoundNone() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = FakeMediaSource(initial = null)
+        val seen = collect(viewModel(gallery = gallery))
+        advanceTimeBy(301)
+        gallery.publish(emptyList())
+        runCurrent()
+        assertEquals(listOf(GridPhotos.Starting, GridPhotos.Loading, GridPhotos.Ready(emptyList())), seen.map { it.photos })
+    }
+
+    @Test
+    fun storedPhotosShowAtOnceWhileTheGalleryIsReadOrFails() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = FakeMediaSource(initial = null)
+        val seen = collect(viewModel(FakeMediaDao(listOf(row(9))), gallery))
+        advanceTimeBy(5_000)
+        gallery.fail()
+        advanceTimeBy(5_000)
+        assertEquals(GridPhotos.Starting, seen.first().photos)
+        assertEquals(listOf(listOf(MediaId(9))), seen.drop(1).map { it.ids() })
+    }
+
+    @Test
+    fun aFailedFirstReadOffersToTryAgain() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = FakeMediaSource(initial = null)
+        val vm = viewModel(gallery = gallery)
+        val seen = collect(vm)
+        runCurrent()
+        gallery.fail()
+        runCurrent()
+        assertEquals(GridPhotos.Unreadable, seen.last().photos)
+        vm.onTryAgain()
+        assertEquals(1, gallery.refreshCount)
+        gallery.publish(listOf(wire(1, takenAt = 10)))
+        runCurrent()
+        assertEquals(listOf(MediaId(1)), seen.last().ids())
+    }
+
+    @Test
+    fun aFirstReadThatCannotBeStoredOffersToTryAgain() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = FakeMediaSource(listOf(wire(1, takenAt = 10)))
+        val dao = FakeMediaDao().apply { storeFailure = SQLException() }
+        val vm = viewModel(dao, gallery)
+        val seen = collect(vm)
+        runCurrent()
+        assertEquals(GridPhotos.Unstorable, seen.last().photos)
+        dao.storeFailure = null
+        vm.onTryAgain()
+        runCurrent()
+        assertEquals(listOf(MediaId(1)), seen.last().ids())
+    }
+
+    @Test
+    fun aSlowRetrySaysLoading() = runTest(main) {
+        permissions.set(Access.Granted)
+        val gallery = SilentRefreshSource()
+        val vm = viewModel(gallery = gallery)
+        val seen = collect(vm)
+        runCurrent()
+        assertEquals(GridPhotos.Unreadable, seen.last().photos)
+        vm.onTryAgain()
+        advanceTimeBy(299)
+        assertEquals(GridPhotos.Unreadable, seen.last().photos)
+        advanceTimeBy(2)
+        assertEquals(GridPhotos.Loading, seen.last().photos)
+    }
+
+    @Test
+    fun moreAccessAfterAnEmptyReadIsNotNoPhotosYet() = runTest(main) {
+        permissions.set(Access.Partial)
+        val gallery = FakeMediaSource(emptyList())
+        val seen = collect(viewModel(gallery = gallery))
+        runCurrent()
+        assertEquals(GridUiState(Access.Partial, GridPhotos.Ready(emptyList())), seen.last())
+        permissions.set(Access.Granted)
+        advanceTimeBy(301)
+        assertEquals(GridUiState(Access.Granted, GridPhotos.Loading), seen.last())
+        gallery.publish(listOf(wire(1, takenAt = 10)))
+        runCurrent()
+        assertEquals(listOf(MediaId(1)), seen.last().ids())
+    }
+
+    @Test
+    fun withoutAccessThereAreNoItemsEvenIfTheDatabaseHasSome() = runTest(main) {
+        val seen = collect(viewModel(FakeMediaDao(listOf(row(9)))))
+        runCurrent()
+        assertEquals(GridUiState(Access.NeedsPermission, GridPhotos.Ready(emptyList())), seen.last())
+    }
+
+    @Test
+    fun grantedAccessShowsThePhotosNewestFirst() = runTest(main) {
+        permissions.set(Access.Granted)
+        val seen = collect(viewModel())
+        runCurrent()
+        assertEquals(Access.Granted, seen.last().access)
+        assertEquals(listOf(MediaId(2), MediaId(1)), seen.last().ids())
+    }
+
+    @Test
+    fun partialAccessShowsWhatWasShared() = runTest(main) {
+        permissions.set(Access.Partial)
+        val seen = collect(viewModel())
+        runCurrent()
+        assertEquals(Access.Partial, seen.last().access)
+        assertEquals(2, seen.last().ids().size)
+    }
+
+    @Test
+    fun grantingAccessLaterFillsTheGrid() = runTest(main) {
+        val seen = collect(viewModel())
+        runCurrent()
+        permissions.set(Access.Granted)
+        runCurrent()
+        assertEquals(2, seen.last().ids().size)
+    }
+
+    @Test
+    fun onResumeRereadsAccessAndTheGallery() = runTest(main) {
+        viewModel().onResume()
+        assertEquals(1, permissions.refreshCount)
+        assertEquals(1, source.refreshCount)
+    }
+
+    @Test
+    fun anAnswerToTheDialogRereadsAccessAndTheGallery() = runTest(main) {
+        viewModel().onAccessAnswer(rationaleBefore = false, rationaleAfter = false)
+        assertEquals(1, permissions.refreshCount)
+        assertEquals(1, source.refreshCount)
+    }
+
+    @Test
+    fun aBlockedDialogIsSaidUntilAccessComesFromSettings() = runTest(main) {
+        val vm = viewModel()
+        val seen = collect(vm)
+        runCurrent()
+        vm.onAccessAnswer(rationaleBefore = true, rationaleAfter = false)
+        runCurrent()
+        assertEquals(AccessDialog.Blocked, seen.last().dialog)
+        permissions.set(Access.Granted)
+        vm.onResume()
+        runCurrent()
+        assertEquals(AccessDialog.Expected, seen.last().dialog)
+        assertEquals(2, seen.last().ids().size)
+    }
+
+    private fun TestScope.viewModel(dao: FakeMediaDao = FakeMediaDao(), gallery: MediaSource = source): GridViewModel {
+        val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
+        return GridViewModel(MediaRepository(dao, indexer) { it is SQLException }, indexer, permissions, thumbnailSize)
+    }
+
+    private fun TestScope.collect(vm: GridViewModel): List<GridUiState> {
+        val seen = mutableListOf<GridUiState>()
+        backgroundScope.launch { vm.state.collect { seen += it } }
+        return seen
+    }
+
+    private fun GridUiState.ids() = (photos as GridPhotos.Ready).items.map { it.id }
+
+    private fun row(id: Long) = MediaRow(id, "content://media/external/images/media/$id", 100, 100, 0, 0, "image/jpeg", null)
+
+    private fun wire(id: Long, takenAt: Long) =
+        MediaWire(id, "content://media/external/images/media/$id", 100, 100, 0, takenAt, "image/jpeg", null)
+
+    private class SilentRefreshSource : MediaSource {
+        override fun observe(): Flow<GalleryRead> = flow {
+            emit(GalleryRead.Failed)
+            awaitCancellation()
+        }
+
+        override fun refresh() = Unit
+    }
+}

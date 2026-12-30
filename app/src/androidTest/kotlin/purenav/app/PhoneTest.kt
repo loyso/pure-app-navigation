@@ -1,0 +1,95 @@
+package purenav.app
+
+import android.Manifest
+import android.accessibilityservice.AccessibilityService
+import android.content.ContentUris
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.net.Uri
+import android.provider.MediaStore
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PhoneTest {
+    private val resolver = InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
+    private val older: Uri = insertPhoto()
+    private val newer: Uri = insertPhoto()
+    private val olderId = ContentUris.parseId(older)
+    private val newerId = ContentUris.parseId(newer)
+
+    private val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val rules: RuleChain = RuleChain
+        .outerRule(GrantPermissionRule.grant(Manifest.permission.READ_MEDIA_IMAGES))
+        .around(compose)
+
+    @After
+    fun removePhotos() {
+        resolver.delete(older, null, null)
+        resolver.delete(newer, null, null)
+    }
+
+    @Test
+    fun picksLargeThumbnailsOpensAPhotoSwipesToTheNextAndGoesBack() {
+        await("Photo $olderId", substring = false)
+        await("Photo $newerId", substring = false)
+        val small = widthOf("Photo $newerId")
+        compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("Large").performClick()
+        compose.waitUntil(10_000) { widthOf("Photo $newerId") > small }
+        InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        compose.waitUntil(10_000) { compose.onAllNodes(isPopup()).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithContentDescription("Photo $newerId").performClick()
+        await("Photo $newerId, ", substring = true)
+        compose.waitForIdle()
+        compose.onNode(hasContentDescription("Photo $newerId, ", substring = true)).performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        compose.onNode(hasContentDescription("Photo $olderId, ", substring = true)).assertIsDisplayed()
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        await("Photo $olderId", substring = false)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Photo $olderId").assertIsDisplayed()
+        compose.onAllNodes(hasContentDescription(", ", substring = true)).assertCountEquals(0)
+    }
+
+    private fun widthOf(description: String): Float =
+        compose.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot.width
+
+    private fun await(description: String, substring: Boolean) {
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasContentDescription(description, substring = substring)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun insertPhoto(): Uri {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "purenav-phone-test-${System.nanoTime()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val uri = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
+        val bitmap = Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(0x8E, 0xB8, 0xE5)) }
+        resolver.openOutputStream(uri).use { requireNotNull(it); bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+        return uri
+    }
+}

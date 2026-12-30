@@ -1,0 +1,22 @@
+package purenav.app.viewer
+
+import purenav.core.data.AccessDialog
+import purenav.core.model.MediaData
+
+sealed interface ViewerUiState {
+    data object Loading : ViewerUiState
+
+    data class Ready(val media: MediaData) : ViewerUiState
+
+    data object Unopenable : ViewerUiState
+
+    data object NotFound : ViewerUiState
+
+    data object NotAmongPicked : ViewerUiState
+
+    data object Unreadable : ViewerUiState
+
+    data object Unstorable : ViewerUiState
+
+    data class NeedsAccess(val dialog: AccessDialog) : ViewerUiState
+}

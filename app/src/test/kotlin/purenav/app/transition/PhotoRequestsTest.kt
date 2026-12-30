@@ -27,27 +27,27 @@ class PhotoRequestsTest {
 
     @Test
     fun theGridCachesEachThumbnailUnderItsPhotosKey() {
-        assertEquals("grid-5", gridPhotoRequest(app, photo).memoryCacheKey)
+        assertEquals(THUMBNAIL, gridPhotoRequest(app, photo).memoryCacheKey)
     }
 
     @Test
     fun aResizedCellStartsOnTheThumbnailItHad() = runTest {
         val thumbnail = ColorDrawable(Color.MAGENTA).asImage()
-        loader.memoryCache!![MemoryCache.Key("grid-5")] = MemoryCache.Value(thumbnail)
+        loader.memoryCache!![MemoryCache.Key(THUMBNAIL)] = MemoryCache.Value(thumbnail)
         assertSame(thumbnail, firstImageOf(gridPhotoRequest(app, photo)))
     }
 
     @Test
     fun theViewerNeverStoresItsFullImageUnderTheThumbnailKey() {
         val request = viewerPhotoRequest(app, photo)
-        assertNotEquals("grid-5", request.memoryCacheKey)
-        assertEquals(MemoryCache.Key("grid-5"), request.placeholderMemoryCacheKey)
+        assertNotEquals(THUMBNAIL, request.memoryCacheKey)
+        assertEquals(MemoryCache.Key(THUMBNAIL), request.placeholderMemoryCacheKey)
     }
 
     @Test
     fun theViewerStartsOnTheGridsCachedThumbnail() = runTest {
         val thumbnail = ColorDrawable(Color.MAGENTA).asImage()
-        loader.memoryCache!![MemoryCache.Key("grid-5")] = MemoryCache.Value(thumbnail)
+        loader.memoryCache!![MemoryCache.Key(THUMBNAIL)] = MemoryCache.Value(thumbnail)
         assertSame(thumbnail, firstImageOf(viewerPhotoRequest(app, photo)))
     }
 
@@ -57,9 +57,19 @@ class PhotoRequestsTest {
         assertNull(firstImageOf(viewerPhotoRequest(app, photo)))
     }
 
+    @Test
+    fun aNewVersionOfThePhotoHasAThumbnailOfItsOwn() {
+        val edited = photo.copy(contentUri = "content://media/external/images/media/6", versions = 2)
+        assertNotEquals(THUMBNAIL, gridPhotoRequest(app, edited).memoryCacheKey)
+    }
+
     private suspend fun firstImageOf(request: ImageRequest): Image? {
         var first: Image? = null
         loader.execute(request.newBuilder().target(onStart = { first = it }).build())
         return first
+    }
+
+    private companion object {
+        const val THUMBNAIL = "grid-content://media/external/images/media/5"
     }
 }

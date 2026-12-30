@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.Badge
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -177,19 +179,26 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, onClick:
     DisposableEffect(flight, media.id) { onDispose { flight.forget(media.id) } }
     val isOnItsWayOut by remember(flight, index) { derivedStateOf { flight.isOnItsWayOut(index) } }
     val context = LocalPlatformContext.current
-    AsyncImage(
-        model = remember(media) { gridPhotoRequest(context, media) },
-        contentDescription = "Photo ${media.id.value}",
-        onSuccess = { flight.show(media.id, it.painter) },
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .padding(Spacing.aroundPhoto)
-            .clickable(onClick = onClick)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .aspectRatio(1f)
-            .then(with(flight) { Modifier.whereItIsSeen(index) })
-            .then(if (isOnItsWayOut) Modifier else Modifier.sharedMedia(PhotoTransitionKey(media.id, PhotoTransitionRole.Image), FlightLayer.Thumbnail)),
-    )
+    Box(Modifier.padding(Spacing.aroundPhoto)) {
+        AsyncImage(
+            model = remember(media) { gridPhotoRequest(context, media) },
+            contentDescription = if (media.versions > 1) "Photo ${media.id.value}, ${media.versions} versions" else "Photo ${media.id.value}",
+            onSuccess = { flight.show(media.id, it.painter) },
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .clickable(onClick = onClick)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .aspectRatio(1f)
+                .then(with(flight) { Modifier.whereItIsSeen(index) })
+                .then(if (isOnItsWayOut) Modifier else Modifier.sharedMedia(PhotoTransitionKey(media.id, PhotoTransitionRole.Image), FlightLayer.Thumbnail)),
+        )
+        if (media.versions > 1) VersionCount(media.versions, Modifier.align(Alignment.TopEnd).padding(Spacing.insidePhoto))
+    }
+}
+
+@Composable
+private fun VersionCount(versions: Int, modifier: Modifier) {
+    Badge(modifier.clearAndSetSemantics {}, containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text("$versions") }
 }
 
 private val ThumbnailSize.smallestCell: Dp

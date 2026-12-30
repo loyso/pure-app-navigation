@@ -43,6 +43,13 @@ class MediaDaoTest {
     }
 
     @Test
+    fun observeNamedFindsEveryNameWithTheSameBeginning() = runBlocking {
+        val names = listOf("IMG_1.jpg", "IMG_1_edit1.jpg", "IMG_10.jpg", "img_1.jpg", "PIC_1.jpg", "IMG%1.jpg")
+        dao.replaceSnapshot(names.mapIndexed { index, name -> row(index.toLong()).copy(displayName = name) })
+        assertEquals(setOf("IMG_1.jpg", "IMG_1_edit1.jpg", "IMG_10.jpg"), dao.observeNamed("IMG_1").first().map { it.displayName }.toSet())
+    }
+
+    @Test
     fun replaceSnapshotDeletesRowsMissingFromTheNewSnapshot() = runBlocking {
         dao.replaceSnapshot(listOf(row(1), row(2), row(3)))
         dao.replaceSnapshot(listOf(row(2), row(4)))

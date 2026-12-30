@@ -6,6 +6,7 @@ data class MediaData(
     val width: Int,
     val height: Int,
     val takenAtEpochMs: Long,
+    val versions: Int = 1,
 ) {
     val aspectRatio: Float get() = if (width > 0 && height > 0) width.toFloat() / height else 1f
 }

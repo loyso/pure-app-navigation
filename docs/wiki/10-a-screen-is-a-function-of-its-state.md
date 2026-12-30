@@ -195,7 +195,7 @@ The button is there only with photos, the last row can be scrolled clear of it, 
 ## Descriptions do double duty
 
 Every photo has a description for people who use a screen reader: "Photo 42" in the
-grid, "Photo 42, 4000 × 3000" on the photo screen. The tests find photos by the same
+grid, "Photo 42, 3 versions" if it has edits, and "Photo 42, 4000 × 3000" on the photo screen. The tests find photos by the same
 words, and so does the script that runs on a phone.
 
 There are no hidden marks in the app that exist only for tests. **If a test can find

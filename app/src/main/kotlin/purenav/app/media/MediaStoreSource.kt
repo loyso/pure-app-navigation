@@ -73,6 +73,8 @@ class MediaStoreSource(
             dateTakenMs = long(Media.DATE_TAKEN).takeIf { it > 0 } ?: long(Media.DATE_ADDED).seconds.inWholeMilliseconds,
             mimeType = string(Media.MIME_TYPE).orEmpty(),
             volume = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) string(Media.VOLUME_NAME) else null,
+            displayName = string(Media.DISPLAY_NAME).orEmpty(),
+            folder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) string(Media.RELATIVE_PATH) else null,
         )
     }
 
@@ -93,6 +95,10 @@ class MediaStoreSource(
         add(Media.HEIGHT)
         add(Media.ORIENTATION)
         add(Media.MIME_TYPE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) add(Media.VOLUME_NAME)
+        add(Media.DISPLAY_NAME)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            add(Media.VOLUME_NAME)
+            add(Media.RELATIVE_PATH)
+        }
     }.toTypedArray()
 }

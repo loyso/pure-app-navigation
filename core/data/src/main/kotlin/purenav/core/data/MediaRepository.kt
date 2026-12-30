@@ -5,14 +5,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import purenav.core.db.MediaDao
-import purenav.core.db.MediaRow
-import purenav.core.db.toMediaData
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
+import purenav.core.model.nameBeforeEdits
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaRepository(
@@ -25,22 +25,27 @@ class MediaRepository(
 
     val all: Flow<StoredPhotos> = indexer.indexedWith
         .onStart { indexer.ensureStarted() }
-        .flatMapLatest { indexedWith -> dao.observeAll().orOnDatabaseError(emptyList()).map { rows -> StoredPhotos(rows.map(MediaRow::toMediaData), indexedWith) } }
+        .flatMapLatest { indexedWith -> dao.observeAll().orOnDatabaseError(emptyList()).map { rows -> StoredPhotos(editStacks(rows).map(EditStack::toMediaData), indexedWith) } }
         .distinctUntilChanged()
         .onEach { lastSeen = it.photos }
 
     fun one(id: MediaId): Flow<PhotoLookup> = indexer.indexedWith
         .onStart { indexer.ensureStarted() }
-        .flatMapLatest { indexedWith -> dao.observe(id.value).orOnDatabaseError(null).map { row -> lookup(row, indexedWith) } }
+        .flatMapLatest { indexedWith -> stackWith(id).orOnDatabaseError(null).map { stack -> lookup(stack, indexedWith) } }
         .distinctUntilChanged()
 
     fun alreadySeen(id: MediaId): MediaData? = lastSeen.find { it.id == id }
 
+    private fun stackWith(id: MediaId): Flow<EditStack?> = dao.observe(id.value)
+        .map { photo -> photo?.let { nameBeforeEdits(it.displayName) } }
+        .distinctUntilChanged()
+        .flatMapLatest { name -> if (name == null) flowOf(null) else dao.observeNamed(name).map { photos -> editStacks(photos).find { id in it } } }
+
     private fun <T> Flow<T>.orOnDatabaseError(nothing: T): Flow<T> =
         catch { error -> if (isDatabaseError(error)) emit(nothing) else throw error }
 
-    private fun lookup(row: MediaRow?, indexedWith: Access?): PhotoLookup = when {
-        row != null -> PhotoLookup.Found(row.toMediaData())
+    private fun lookup(stack: EditStack?, indexedWith: Access?): PhotoLookup = when {
+        stack != null -> PhotoLookup.Found(stack.toMediaData())
         indexedWith == null -> PhotoLookup.WaitingForIndex
         else -> PhotoLookup.Missing(indexedWith)
     }

@@ -24,6 +24,9 @@ class FakeMediaDao(initial: List<MediaRow> = emptyList()) : MediaDao {
 
     override fun observe(id: Long): Flow<MediaRow?> = rows.map { it.find { row -> row.id == id } }.failingWhenAsked()
 
+    override fun observeNamed(beginning: String): Flow<List<MediaRow>> =
+        rows.map { all -> all.filter { it.displayName.startsWith(beginning) } }.failingWhenAsked()
+
     override suspend fun replaceSnapshot(rows: List<MediaRow>) {
         storeFailure?.let { throw it }
         replaceCount++

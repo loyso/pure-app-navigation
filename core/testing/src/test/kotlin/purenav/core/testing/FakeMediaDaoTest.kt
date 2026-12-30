@@ -31,6 +31,12 @@ class FakeMediaDaoTest {
     }
 
     @Test
+    fun observeNamedFindsEveryNameWithTheSameBeginning() = runTest {
+        val dao = FakeMediaDao(listOf(row(1).copy(displayName = "IMG_1.jpg"), row(2).copy(displayName = "IMG_1_edit1.jpg"), row(3).copy(displayName = "PIC_1.jpg")))
+        assertEquals(listOf(1L, 2L), dao.observeNamed("IMG_1").first().map { it.id })
+    }
+
+    @Test
     fun failsWhenAskedAndKeepsItsRows() = runTest {
         val dao = FakeMediaDao(listOf(row(1)))
         dao.storeFailure = IllegalStateException()

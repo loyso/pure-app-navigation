@@ -9,4 +9,6 @@ data class MediaWire(
     val dateTakenMs: Long,
     val mimeType: String,
     val volume: String?,
+    val displayName: String = "",
+    val folder: String? = null,
 )

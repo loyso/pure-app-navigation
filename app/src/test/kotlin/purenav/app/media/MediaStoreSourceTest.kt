@@ -58,6 +58,8 @@ class MediaStoreSourceTest {
                 dateTakenMs = 1_000,
                 mimeType = "image/jpeg",
                 volume = "external_primary",
+                displayName = "IMG_7.jpg",
+                folder = "DCIM/Camera/",
             ),
             seen.last().single(),
         )
@@ -163,6 +165,8 @@ class MediaStoreSourceTest {
         Media.ORIENTATION to orientation,
         Media.MIME_TYPE to "image/jpeg",
         Media.VOLUME_NAME to "external_primary",
+        Media.DISPLAY_NAME to "IMG_$id.jpg",
+        Media.RELATIVE_PATH to "DCIM/Camera/",
     )
 }
 

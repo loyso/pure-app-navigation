@@ -18,6 +18,7 @@ see Android.
 | `MediaId.kt` | the id of a photo, with a type of its own | 3 |
 | `MediaWire.kt` | a photo as the gallery delivers it | 6 |
 | `MediaData.kt` | a photo as the screens want it | 6 |
+| `PhotoName.kt` | the name of a file, split into the original's name and the number of the edit | 7 |
 | `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
 | `ThumbnailSize.kt` | small, medium or large | 10 |
 
@@ -39,7 +40,7 @@ see Android.
 | `Mappers.kt` | the two translations, and the place where rotation is fixed | 6 |
 | `MediaDao.kt` | the queries, and replacing the whole snapshot at once | 7 |
 | `PureDatabase.kt` | the database and its version | 6 |
-| `schemas/.../1.json` | the written layout of version 1 | 6 |
+| `schemas/.../1.json`, `2.json` | the written layout of each version | 6 |
 
 ### `core/data`: how photos get in and out
 
@@ -51,6 +52,7 @@ see Android.
 | `MediaIndexer.kt` | copies the gallery into the database | 7 |
 | `MediaRepository.kt` | the only door through which screens get photos | 7 |
 | `PhotoLookup.kt` | one photo: found, waiting, missing | 7, 4 |
+| `EditStack.kt` | which photos are edits of which original, and the version to show | 7 |
 | `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
 | `Access.kt` | which permissions to ask for, and what the answer means | 8 |
@@ -135,7 +137,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it does | Chapter |
 |---|---|---|
 | `ui/PureTheme.kt` | colors, letters and shapes for the whole app | 10 |
-| `ui/Spacing.kt` | the two distances that the library doesn't give | 10 |
+| `ui/Spacing.kt` | the three distances that the library doesn't give | 10 |
 | `ui/Message.kt` | one text in the middle of the screen | 10 |
 | `ui/MessageWithActions.kt` | a text with something to tap under it | 10 |
 | `ui/Action.kt` | the thing to tap | 10 |
@@ -178,7 +180,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 |---|---|---|
 | `PurityTest.kt`, in four core modules | Android can't be reached from there | 2, 12 |
 | `RouteSerializationTest.kt` | routes survive being written and read | 5 |
-| `PureDatabaseMigrationTest.kt` | version 1 matches its written layout | 6 |
+| `PureDatabaseMigrationTest.kt` | a version 1 database keeps its photos in the current version | 6 |
 | `AppTest.kt` | the real app: tap, back, rotation, scrolling, and the start of the flight | 5, 12, 13 |
 | `DeepLinkTest.kt` | links, before the start and while running | 4 |
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |

@@ -71,6 +71,32 @@ class MediaRepositoryTest {
     }
 
     @Test
+    fun aPhotoAndItsEditsAreOnePhotoWithTheNewestPicture() = runTest {
+        source.publish(listOf(named(1, "IMG_1.jpg"), named(2, "IMG_1_edit1.jpg"), named(3, "IMG_1_edit2.jpg")))
+        val repository = repository()
+        val all = collected(repository.all)
+        val byOriginal = collected(repository.one(MediaId(1)))
+        val byEdit = collected(repository.one(MediaId(2)))
+        runCurrent()
+        val photo = MediaData(MediaId(1), "content://media/external/images/media/3", 100, 100, 0, versions = 3)
+        assertEquals(listOf(photo), all.last().photos)
+        assertEquals(PhotoLookup.Found(photo), byOriginal.last())
+        assertEquals(PhotoLookup.Found(photo), byEdit.last())
+    }
+
+    @Test
+    fun anOpenPhotoShowsANewEditAndLosesADeletedOne() = runTest {
+        source.publish(listOf(named(1, "IMG_1.jpg")))
+        val photo = collected(repository().one(MediaId(1)))
+        runCurrent()
+        source.publish(listOf(named(1, "IMG_1.jpg"), named(2, "IMG_1_edit1.jpg")))
+        runCurrent()
+        source.publish(listOf(named(1, "IMG_1.jpg")))
+        runCurrent()
+        assertEquals(listOf(1, 2, 1), photo.map { (it as PhotoLookup.Found).media.versions })
+    }
+
+    @Test
     fun aPhotoTheGalleryDoesNotHaveIsMissing() = runTest {
         val photo = collected(repository().one(MediaId(99)))
         runCurrent()
@@ -172,6 +198,8 @@ class MediaRepositoryTest {
         backgroundScope.launch { flow.collect { seen += it } }
         return seen
     }
+
+    private fun named(id: Long, name: String) = wire(id).copy(displayName = name, folder = "DCIM/Camera/")
 
     private fun wire(id: Long, width: Int = 100, height: Int = 100, orientation: Int = 0, dateTakenMs: Long = 0) =
         MediaWire(

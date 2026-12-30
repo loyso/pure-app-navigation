@@ -91,6 +91,16 @@ half-copied gallery. The second tells users that their photos are gone.
 
 More in [chapter 7](07-from-the-gallery-to-the-database.md).
 
+### An edit is a new file on top of its original
+
+The app never changes a photo. An edit is a copy next to it, and the names say which files belong together. The
+screens get one photo with several versions, and the newest one is shown.
+
+We turned down changing the original, because then nobody can go back. We also turned down keeping the edit as numbers
+in the database. Other gallery apps couldn't show it, and a new installation would lose it.
+
+More in [chapter 7](07-from-the-gallery-to-the-database.md).
+
 ### Three shapes of one photo
 
 The gallery's photo, the database's photo and the app's photo are three classes. Small pure functions

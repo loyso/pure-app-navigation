@@ -37,7 +37,7 @@ generation number, which the database uses to throw out photos that are gone.
 Only the database cares about that number, so only the row has it.
 
 **`MediaData` is what a screen wants.** It is the smallest of the three. The
-rotation, the file type and the storage volume are not there, because no screen
+rotation, the file type, the name and the folder are not there, because no screen
 asks for them. It has something the others don't: the photo's shape, ready to
 use, as width divided by height.
 
@@ -96,8 +96,13 @@ the app opens a table made by an old one, and if they don't match, the app
 crashes on start for exactly the people who already use it.
 
 So the table's layout has a version number, and a description of version 1 is
-kept as a file in the project. A test builds a database from that file, as an old
-phone would have it, puts a photo in, and opens it with today's code.
+kept as a file in the project, next to one for every later version. A test builds a
+database from the first file, as an old phone would have it, puts a photo in, and
+opens it with today's code.
+
+Version 2 added two columns, the photo's file name and its folder. Room compares the
+two descriptions and writes the migration itself. The old rows get an empty name, and
+the next read of the gallery fills it in.
 
 **This guard has a hole, and it is worth knowing.** The build tool rewrites the
 description file whenever the row changes and the version number doesn't. Someone
@@ -110,7 +115,7 @@ What gives it away is the changed file in the review.
 - The shape: normal, unknown width, unknown height.
 - The gallery side, against a stand-in gallery: every column, a missing date with
   its conversion, a missing size.
-- A version 1 database opened by today's code.
+- A version 1 database opened by today's code, with its photo still in it.
 - **Not checked yet:** a photo from a real camera with a rotation note, on a real
   phone.
 
@@ -123,5 +128,5 @@ What gives it away is the changed file in the review.
 | The screens' shape | `core/model/.../MediaData.kt` |
 | The two translations, with rotation | `core/db/.../Mappers.kt` |
 | Dates and sizes from the gallery | `app/.../media/MediaStoreSource.kt` |
-| The layout of version 1 | `core/db/schemas/` |
+| The layout of each version | `core/db/schemas/` |
 | The old database test | `core/db/.../PureDatabaseMigrationTest.kt` |

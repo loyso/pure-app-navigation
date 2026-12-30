@@ -13,6 +13,8 @@ fun MediaWire.toRow(): MediaRow = MediaRow(
     dateTakenMs = dateTakenMs,
     mimeType = mimeType,
     volume = volume,
+    displayName = displayName,
+    folder = folder,
 )
 
 fun MediaRow.toMediaData(): MediaData {

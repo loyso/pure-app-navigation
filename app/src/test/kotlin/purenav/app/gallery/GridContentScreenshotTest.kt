@@ -61,6 +61,13 @@ class GridContentScreenshotTest {
     fun threePhotos() = capture("threePhotos", GridUiState(Access.Granted, GridPhotos.Ready(photos(1, 2, 3))))
 
     @Test
+    fun aPhotoWithEdits() = capture("aPhotoWithEdits", GridUiState(Access.Granted, GridPhotos.Ready(stacked)))
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun aPhotoWithEditsAtNight() = capture("aPhotoWithEditsAtNight", GridUiState(Access.Granted, GridPhotos.Ready(stacked)))
+
+    @Test
     fun largeThumbnails() = capture("largeThumbnails", GridUiState(Access.Granted, GridPhotos.Ready(photos(1, 2, 3, 4, 5)), size = ThumbnailSize.Large))
 
     @Test
@@ -110,6 +117,8 @@ class GridContentScreenshotTest {
         showUnderBars(portraitBars, Access.Partial)
         compose.onRoot().captureScreenshot("GridContent_partialUnderTheBars")
     }
+
+    private val stacked = photos(1, 2, 3).zip(listOf(1, 2, 12)) { photo, versions -> photo.copy(versions = versions) }
 
     private val portraitBars = WindowInsets(left = 0.dp, top = 40.dp, right = 0.dp, bottom = 48.dp)
 

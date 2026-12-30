@@ -116,6 +116,35 @@ nothing would ever be copied.
 Indexing is a consequence of reading. Whoever reads, starts it, so there is no
 list of places to remember.
 
+## A photo and its edits are one photo
+
+An edit is a file of its own. The original stays as it is, and the edited copy lies next to it. Without help, the
+grid would fill up with near twins. So the repository hands out a photo and its edits as **one photo with several
+versions**, and the newest version is the picture that people see. The grid puts the number of versions on the cell.
+
+**The file names say what belongs together.** `IMG_1_edit1.jpg` is the first edit of `IMG_1.jpg` in the same folder,
+and `IMG_1_edit2.jpg` is the second. We turned down a table that remembers the pairs. After a new installation the
+table would be empty, and the files would still be there. We also turned down an id inside the files: many cameras
+don't write one, and the app doesn't touch the original.
+
+The rule, in full:
+
+- An edit belongs to the **one** photo that has the first part of its name, whatever its file type is.
+- If two photos fit, for example a JPEG and a raw file from the same shot, the app doesn't guess. The edit stays an
+  ordinary photo.
+- If the original is gone, its edits are ordinary photos, too.
+- Android lets an app write pictures only into `DCIM` and `Pictures`. For a photo in `Download`, the edits belong into
+  `Pictures/Download`, and the rule looks there.
+
+**The stack has the id of the original.** A new edit changes the picture and the shape, and never the id. So an open
+photo stays open and shows the new version, the back stack doesn't change, and the photo flies back to the same cell.
+The stack also has the date of the original, or an edit could jump to the top of the grid. The thumbnail in memory is
+stored under the address of the picture and not under the id, because the new version needs a new one.
+
+The names are compared when photos are read, in plain Kotlin. The table keeps every file as a row of its own.
+
+Android tells apps the folder of a photo only since Android 10. On older versions there are no stacks.
+
 ## "Not there" has two meanings
 
 Ask an empty table for photo 42, and the answer is "no such photo". On a fresh
@@ -196,6 +225,8 @@ Tests give them a fake clock instead, so a test about waiting takes no time.
   an error that isn't the database's still passes through.
 - The repository: a photo reached without any grid, and each of the three answers,
   in order.
+- The stacks: the order of ten edits, a missing original, two originals, other folders, and a photo in
+  `Download`. In the whole app, an open photo gets an edit, shows it, and stays one page and one cell.
 - The source, against a stand-in gallery: every change is noticed, a failed read is
   followed by a good one, and it stops watching when nobody listens.
 - In the real app on a simulated Android: a refused read keeps the stored photo on the
@@ -219,5 +250,6 @@ Tests give them a fake clock instead, so a test about waiting takes no time.
 | Complete or failed | `core/data/.../GalleryRead.kt` |
 | Which half of the copying failed | `core/data/.../IndexFailure.kt` |
 | What a database error looks like on Android | `app/.../di/RepositoryModule.kt` |
+| A photo and its edits | `core/data/.../EditStack.kt`, `core/model/.../PhotoName.kt` |
 | Found, waiting, missing | `core/data/.../PhotoLookup.kt` |
 | All photos, and the access they were read with | `core/data/.../StoredPhotos.kt` |

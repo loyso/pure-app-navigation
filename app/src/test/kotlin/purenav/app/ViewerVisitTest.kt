@@ -437,6 +437,23 @@ class ViewerVisitTest {
     }
 
     @Test
+    fun aPhotoAndItsEditsAreOnePageAndOneCell() {
+        val app = onPhoto(59)
+        val edited = wire(59).copy(displayName = "IMG_59.jpg", folder = "DCIM/Camera/")
+        val edit = wire(61).copy(displayName = "IMG_59_edit1.jpg", folder = "DCIM/Camera/", width = 200)
+        galleryBecomes((1L..60L).map { if (it == 59L) edited else wire(it) } + edit)
+        assertShown("Photo 59, 200 × 100")
+        compose.waitUntil(5_000) { 61L in pictures.askedByViewer }
+        swipeToNext()
+        assertShown("Photo 58, 100 × 100")
+        swipeToPrevious()
+        assertShown("Photo 59, 200 × 100")
+        app.get().onBackPressedDispatcher.onBackPressed()
+        awaitPhoto("Photo 59, 2 versions")
+        compose.onNodeWithContentDescription("Photo 61").assertDoesNotExist()
+    }
+
+    @Test
     fun aLinkIntoALongGalleryStaysOnItsPhoto() {
         (source as FakeMediaSource).publish((1L..3_000L).map(::wire))
         Robolectric.buildActivity(MainActivity::class.java, link(20)).setup()
@@ -464,9 +481,11 @@ class ViewerVisitTest {
         assertEquals(ids.toSet(), pictures.askedByViewer.toSet())
     }
 
-    private fun galleryBecomes(ids: Iterable<Long>) {
+    private fun galleryBecomes(ids: Iterable<Long>) = galleryBecomes(ids.map(::wire))
+
+    private fun galleryBecomes(photos: List<MediaWire>) {
         val before = watched.replaced
-        (source as FakeMediaSource).publish(ids.map(::wire))
+        (source as FakeMediaSource).publish(photos)
         compose.waitUntil(5_000) { watched.replaced > before }
         compose.waitForIdle()
     }

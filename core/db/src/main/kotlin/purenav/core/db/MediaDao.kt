@@ -14,6 +14,9 @@ interface MediaDao {
     @Query("SELECT * FROM media WHERE id = :id")
     fun observe(id: Long): Flow<MediaRow?>
 
+    @Query("SELECT * FROM media WHERE substr(displayName, 1, length(:beginning)) = :beginning")
+    fun observeNamed(beginning: String): Flow<List<MediaRow>>
+
     @Transaction
     suspend fun replaceSnapshot(rows: List<MediaRow>) {
         val generation = (maxGeneration() ?: 0L) + 1

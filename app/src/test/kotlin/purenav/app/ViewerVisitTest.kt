@@ -48,10 +48,12 @@ import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
 import purenav.core.data.ThumbnailSizeSetting
+import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.MediaRow
 import purenav.core.model.MediaWire
 import purenav.core.model.ThumbnailSize
+import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
@@ -81,6 +83,9 @@ class ViewerVisitTest {
     val sizes: ThumbnailSizeSetting = FakeThumbnailSizeSetting()
 
     private val watched = WatchedDao(FakeMediaDao())
+
+    @BindValue
+    val drafts: EditDraftDao = FakeEditDraftDao()
 
     @BindValue
     val dao: MediaDao = watched

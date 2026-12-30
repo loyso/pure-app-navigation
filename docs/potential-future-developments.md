@@ -14,7 +14,7 @@ What this app could grow into, in the order we would build it.
 
 | # | Item | Needs first |
 |---|------|-------------|
-| 1 | [A crop editor](#1-a-crop-editor) | a design |
+| 1 | [A crop editor](#1-a-crop-editor) | nothing |
 | 2 | [A fuller interface](#2-a-fuller-interface) | nothing |
 | 3 | [Video](#3-video) | nothing; easier after 2 |
 | 4 | [Paging for very large galleries](#4-paging-for-very-large-galleries) | nothing |
@@ -26,11 +26,10 @@ What this app could grow into, in the order we would build it.
 | 10 | [Two-phase start and prefetching](#10-two-phase-start-and-prefetching) | the numbers from 9 |
 | 11 | [Settings with DataStore](#11-settings-with-datastore) | nothing |
 | 12 | [Tablet layouts](#12-tablet-layouts) | nothing |
-| 13 | [One module per feature](#13-one-module-per-feature) | more than two screens |
+| 13 | [One module per feature](#13-one-module-per-feature) | more screens |
 | 14 | [Glide in place of Coil](#14-glide-in-place-of-coil) | a reason |
 
-**Why this order.** The crop editor comes first. It is small, and it is the first
-feature that changes something. The interface follows, because it touches every screen and every
+**Why this order.** The crop editor comes first, because only saving is missing. The interface follows, because it touches every screen and every
 screenshot, and there will never be fewer of them. Video builds on the photo screen. Paging prepares the
 grid for an archive that is larger than one phone. Memory cards and user-owned storage follow,
 because both ask the same question:
@@ -42,34 +41,13 @@ after there is something to measure, and structure work after there are enough s
 
 ## 1. A crop editor
 
-**Adds:** an edit button from Material 3 on the photo. It opens a simple screen where the user crops the photo,
-with Save and Cancel.
+**Adds:** saving. The editor lets the user crop a photo, and an unfinished crop survives the end of the process. It has no
+Save button yet.
 
-**The interesting part is the draft.** Android may end the app at any moment to free memory, also in the middle of a
-crop. The user should come back to the same photo with the same unfinished crop. So the draft can't live only in
-memory. It goes into the database, in a store called `ContinuationStore`:
-
-- **Create** a draft when an edit starts.
-- **Read** it when the editor opens, also after a restart.
-- **Update** it while the user crops.
-- **Delete** it after Save or Cancel.
-
-Save is meant to be a transaction: the crop is stored completely, or nothing has changed.
-
-**Ready:** the back stack survives the end of the process, so it can bring the user back to the editor. Room is there,
-with transactions and a test for migrations.
-**Missing:** the button, the screen, the store, and the design.
-
-**It isn't designed yet.** These questions are open:
-
-- **What does Save keep?** The crop as a few numbers in the database, or a new image file? A file can't be part of a
-  database transaction.
-- **What does Back do?** It could keep the draft, delete it, or ask.
-- **What happens to a draft that nobody returns to?** Removing the app from recents clears the back stack, and the database
-  stays.
-- **How do we keep links out?** A link from outside must not open an edit address.
-- **Where do finished edits live?** They need a table of their own, because each gallery read replaces the table of
-  photos.
+**Ready:** the draft names the picture and the frame. A photo and its edits already share one cell in the grid, so a saved
+crop only needs the right file name.
+**Missing:** writing the copy. A file can't be part of a database transaction, so a process that ends in the middle must
+leave neither half a picture nor a second one.
 
 The same store could later carry an answer from one screen to another, for example from a photo picker.
 
@@ -361,7 +339,7 @@ cards need the first two changes as well:
 - **Ids are gallery numbers.** A file on a server has none. Rows need an id made by the app,
   plus the source and the object's name there. Links carry this id, too.
 - **One indexer waits for one permission.** A folder that the user picked needs no gallery
-  permission, but today both screens show nothing without it.
+  permission, but today the grid and the photo screen show nothing without it.
 - **Rows have no version, checksum or size.**
 - **The image loader opens Android's own addresses.** That covers SAF. A server needs a
   fetcher that knows the credentials, and the app has no internet permission yet.
@@ -470,7 +448,7 @@ The selected photo in the grid and the photo that a swipe ends on have to be the
 **Ready:** routes are plain values, and screens are registered by one small function.
 **Missing:** `Route` is a sealed type, and Kotlin wants all its subtypes in one module. It
 would have to open up, and saving the back stack would have to learn about each module's
-routes. With two screens this costs more than it gives.
+routes. With three screens this costs more than it gives.
 
 ## 14. Glide in place of Coil
 

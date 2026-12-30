@@ -96,4 +96,33 @@ class NavigatorTest {
         nav.showPhoto(MediaId(7))
         assertEquals(listOf<Route>(Route.Grid), stack.routes)
     }
+
+    @Test
+    fun theEditorOpensOnlyOnThePhotoThatIsShown() {
+        nav.openEditor(MediaId(7))
+        assertEquals(listOf<Route>(Route.Grid), stack.routes)
+        nav.openViewer(MediaId(7))
+        nav.openEditor(MediaId(8))
+        assertEquals(listOf(Route.Grid, Route.Viewer(MediaId(7))), stack.routes)
+        nav.openEditor(MediaId(7))
+        nav.openEditor(MediaId(7))
+        assertEquals(listOf(Route.Grid, Route.Viewer(MediaId(7)), Route.Editor(MediaId(7))), stack.routes)
+    }
+
+    @Test
+    fun leavingTheEditorTwiceStaysOnThePhoto() {
+        nav.openViewer(MediaId(7))
+        nav.openEditor(MediaId(7))
+        nav.leaveEditor()
+        nav.leaveEditor()
+        assertEquals(listOf(Route.Grid, Route.Viewer(MediaId(7))), stack.routes)
+    }
+
+    @Test
+    fun thePhotoUnderTheEditorDoesNotChange() {
+        nav.openViewer(MediaId(7))
+        nav.openEditor(MediaId(7))
+        nav.showPhoto(MediaId(8))
+        assertEquals(listOf(Route.Grid, Route.Viewer(MediaId(7)), Route.Editor(MediaId(7))), stack.routes)
+    }
 }

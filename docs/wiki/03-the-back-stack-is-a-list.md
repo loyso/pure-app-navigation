@@ -27,12 +27,13 @@ a function, and compares the result. No screen is involved.
 
 ## A route is an address
 
-Each item is a route, and there are two kinds:
+Each item is a route, and there are three kinds:
 
 ```kotlin
 sealed interface Route : NavKey {
     data object Grid : Route
     data class Viewer(val mediaId: MediaId) : Route
+    data class Editor(val mediaId: MediaId) : Route
 }
 ```
 
@@ -73,6 +74,8 @@ Only one class changes the list, and it is short:
   read the link.
 - **`showPhoto(id)`** swaps the photo on top for another one. It is
   called when a swipe has come to rest. On the grid it does nothing.
+- **`openEditor(id)`** puts the editor on top of that photo, and **`leaveEditor()`** takes it off again. A second
+  quick tap on Cancel does nothing, so it can't close the photo as well.
 
 The first rule handles a double tap. Two quick taps on one cell call the
 function twice, the second call finds the photo already on top, and the user
@@ -87,7 +90,7 @@ The fourth function swaps and doesn't add, for the sake of going back. If every
 swipe added a photo, someone who looked at thirty photos would have to press back
 thirty times. **A swipe changes where you are. It isn't a step deeper.**
 
-Here are all four, one after another. Read it from left to right:
+Here are the first four, one after another. Read it from left to right:
 
 ![The back stack after each of six moments, drawn as a pile whose top is the screen you see](pictures/back-stack.svg)
 
@@ -95,11 +98,12 @@ Here are all four, one after another. Read it from left to right:
 whole list, so the pile is still two high. One press of Back leaves the grid. The next one changes nothing in the
 list, and Android closes the app.*
 
-**The pile never gets a third floor.** However many photos someone looks at, the grid is one step away.
+**Looking at photos never makes the pile higher.** However many someone looks at, the grid is one step away. Only the
+editor is a third floor.
 
 Screens don't get this class. The grid is given one function, "open this photo",
 and that is all it can do. It can't go back, clear the list or look at what is
-under it. The photo screen is given "show this photo instead" and nothing more. **A screen that can't
+under it. The photo screen is given "show this photo instead" and "edit this photo", and nothing more. **A screen that can't
 reach the back stack can't come to depend on it.**
 
 ## The bridge to the real thing
@@ -132,22 +136,20 @@ simple as a list.
 
 ## How it was checked
 
-- The navigator's rules, eleven tests: add, double tap, a second photo, back,
+- The navigator's rules: add, double tap, a second photo, back,
   back at the bottom, a good link, a test link, a bad link, and swapping the photo on
-  top, for itself, and on the grid.
+  top, for itself, and on the grid. The editor opens only on its photo, and leaving it twice
+  stays on the photo.
 - The adapter runs against Navigation 3's real list, and one test counts the
   changes others can see during a replace. There is exactly one.
 - In the real app on a simulated Android: tap, back to the grid, and back from
   the grid leaving the app.
-- **Worth knowing:** today only the grid can open a photo, so the app never
-  holds more than two items. Longer lists work in the tests, but no screen
-  makes one.
 
 ## Where it lives
 
 | Piece | File |
 |---|---|
-| The two places | `core/nav/.../Route.kt` |
+| The three places | `core/nav/.../Route.kt` |
 | The id | `core/model/.../MediaId.kt` |
 | The one writer | `core/nav/.../Navigator.kt` |
 | The four operations | `core/nav/.../RouteStack.kt` |

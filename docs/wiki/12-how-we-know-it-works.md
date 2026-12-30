@@ -74,7 +74,7 @@ Most screen tests read the screen the way a screen reader does: is there a photo
 "Photo 42", is there a button that says "Allow access"? Such a test survives a new colour
 or a new font, and fails when something a person needs is gone.
 
-Saved pictures catch the rest. Every state of both screens has one, and so do eight
+Saved pictures catch the rest. Every state of the screens has one, and so do eight
 moments of the flight. The build draws them again and compares. **A picture test can't
 say what is right. It says that something changed,** and a person decides whether that
 was the plan.

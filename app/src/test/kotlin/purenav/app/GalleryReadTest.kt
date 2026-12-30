@@ -31,8 +31,10 @@ import purenav.app.media.FakeGalleryProvider
 import purenav.app.testing.PicturesRule
 import purenav.core.data.Access
 import purenav.core.data.PermissionStatus
+import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.MediaRow
+import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakePermissionStatus
 
@@ -54,6 +56,9 @@ class GalleryReadTest {
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
     private val storage = FakeMediaDao()
+
+    @BindValue
+    val drafts: EditDraftDao = FakeEditDraftDao()
 
     @BindValue
     val dao: MediaDao = storage

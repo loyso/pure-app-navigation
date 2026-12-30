@@ -14,8 +14,7 @@ is the list of choices, and of what is already in place for each of them.
 | Video | a phone has only a few video decoders, and each needs a strict owner | every open photo already has a view model of its own that is told when it ends |
 | Cards that can be removed | a card can disappear with all its photos | each stored photo knows the storage it came from |
 | A server | there is none to talk to | sources write to the database, and screens read only from it. A server would be one more source |
-| Editing | showing photos came first, and an editor still needs a design | the back stack and the database both survive the end of the process |
-| One module per feature | it helps large teams and long builds, and there are two screens | routes are plain values, and each feature registers its own screens |
+| One module per feature | it helps large teams and long builds, and there are three screens | routes are plain values, and each feature registers its own screens |
 | Two panes on a tablet | one more layout to design and test | the back stack is a list, and a wide screen could show its last two items |
 
 **None of these needs the design to be turned over.** That was the test for each decision
@@ -27,25 +26,6 @@ the way. It doesn't mean that anything has been tried.
 
 A longer list, with an order and with what each part still needs, is kept in
 [Potential future developments](../potential-future-developments.md).
-
-## The first thing to change a photo
-
-One missing part is interesting enough to be explained, because it would use every idea in this
-book: a simple crop editor, opened by a button on the photo, with Save and Cancel.
-
-The app only shows photos today. An editor has something to lose. Android may end the process while the
-user is cropping, and a crop that lives in memory is gone.
-
-The idea is the same as always: **what has to survive becomes data.** The back stack already remembers that the user is in
-the editor. An unfinished crop would be a draft in the database, in a store called
-`ContinuationStore`. The app would create it when an edit starts, keep it up to date, and delete it after Save or
-Cancel. After a restart the editor would read it and go on.
-
-**Chapter 5 says that a back stack is a paused function in the form of data.** The store would hold the
-other half: the function's local variables.
-
-None of this is designed yet, and the open questions are on the page of
-[potential future developments](../potential-future-developments.md#1-a-crop-editor).
 
 ## Known and still open
 

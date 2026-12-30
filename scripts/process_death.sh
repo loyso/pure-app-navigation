@@ -31,10 +31,10 @@ fi
 [[ "$ID" =~ ^[0-9]+$ ]] || fail "no photo id: the device has no photos, or pass one as the first argument"
 
 dump() { adb exec-out uiautomator dump /dev/tty; }
-viewer_shown() { dump | grep -q "content-desc=\"Photo $ID, "; }
-shown_id() { dump | grep -oE 'content-desc="Photo [0-9]+, ' | head -n 1 | grep -oE '[0-9]+' || true; }
+viewer_shown() { dump | grep -Eq "content-desc=\"Photo $ID, [0-9]+ [^v]"; }
+shown_id() { dump | grep -oE 'content-desc="Photo [0-9]+, [0-9]+ [^v]' | grep -oE '[0-9]+' | head -n 1 || true; }
 swipe() { adb shell input swipe $((WIDTH * $1 / 100)) $((HEIGHT / 2)) $((WIDTH * $2 / 100)) $((HEIGHT / 2)) 200; sleep 1; }
-grid_shown() { dump | grep -Eq 'content-desc="Photo [0-9]+"'; }
+grid_shown() { dump | grep -Eq 'content-desc="Photo [0-9]+("|, [0-9]+ versions)'; }
 pid() { adb shell pidof "$PKG" | tr -d '\r' || true; }
 
 adb shell am force-stop "$PKG"

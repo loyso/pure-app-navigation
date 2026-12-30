@@ -24,13 +24,13 @@ class PureDatabaseMigrationTest {
     )
 
     @Test
-    fun aVersion1DatabaseKeepsItsPhotosInVersion2() = runBlocking {
+    fun aVersion1DatabaseKeepsItsPhotosInTheCurrentVersion() = runBlocking {
         helper.createDatabase(1).use { connection ->
             connection.execSQL(
                 "INSERT INTO media VALUES (42, 'content://media/external/images/media/42', 4000, 3000, 90, 1700000000000, 'image/jpeg', NULL, 1)",
             )
         }
-        helper.runMigrationsAndValidate(2).close()
+        helper.runMigrationsAndValidate(3).close()
         val db = Room.databaseBuilder<PureDatabase>(databasePath.toString()).setDriver(BundledSQLiteDriver()).build()
         val row = db.mediaDao().observe(42).first()
         db.close()

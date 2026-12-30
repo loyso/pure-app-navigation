@@ -8,10 +8,12 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import purenav.core.data.ContinuationStore
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
+import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 
 @Module
@@ -30,6 +32,10 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun mediaRepository(dao: MediaDao, indexer: MediaIndexer): MediaRepository = MediaRepository(dao, indexer, ::isDatabaseError)
+
+    @Provides
+    @Singleton
+    fun continuationStore(dao: EditDraftDao): ContinuationStore = ContinuationStore(dao, ::isDatabaseError)
 
     private fun isDatabaseError(error: Throwable) = error is SQLException
 }

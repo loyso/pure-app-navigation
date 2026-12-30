@@ -10,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
+import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.PureDatabase
 
@@ -31,4 +32,7 @@ object DatabaseModule {
 
     @Provides
     fun mediaDao(database: PureDatabase): MediaDao = database.mediaDao()
+
+    @Provides
+    fun editDraftDao(database: PureDatabase): EditDraftDao = database.editDraftDao()
 }

@@ -1,0 +1,123 @@
+package purenav.app.editor
+
+import android.database.SQLException
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import purenav.core.data.Access
+import purenav.core.data.ContinuationStore
+import purenav.core.data.EditDraft
+import purenav.core.data.MediaIndexer
+import purenav.core.data.MediaRepository
+import purenav.core.model.CropFrame
+import purenav.core.model.EditOperation
+import purenav.core.model.MediaId
+import purenav.core.model.MediaWire
+import purenav.core.nav.Route
+import purenav.core.testing.FakeEditDraftDao
+import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FakeMediaSource
+import purenav.core.testing.FakePermissionStatus
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class EditorViewModelTest {
+    private val main = StandardTestDispatcher()
+    private val gallery = FakeMediaSource(listOf(MediaWire(7, URI, 400, 300, 0, 0, "image/jpeg", null)))
+    private val drafts = FakeEditDraftDao()
+    private val continuations = ContinuationStore(drafts) { it is SQLException }
+    private val moved = CropFrame(0.1f, 0.2f, 0.9f, 0.8f)
+
+    @BeforeTest
+    fun setMain() {
+        Dispatchers.setMain(main)
+    }
+
+    @AfterTest
+    fun resetMain() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun aNewEditStartsWithTheWholePhotoAndADraft() = runTest(main) {
+        val vm = viewModel()
+        assertEquals(EditorUiState.Loading, vm.state.value)
+        runCurrent()
+        assertEquals(EditorUiState.Cropping(draft(CropFrame.WholePhoto), CropFrame.WholePhoto), vm.state.value)
+        assertEquals(draft(CropFrame.WholePhoto), continuations.find(MediaId(7)))
+    }
+
+    @Test
+    fun aPhotoOnceListedIsThereAtOnce() = runTest(main) {
+        val repository = repository()
+        repository.all.first { it.photos.isNotEmpty() }
+        assertEquals(CropFrame.WholePhoto, (viewModel(repository = repository).state.value as EditorUiState.Cropping).frame)
+    }
+
+    @Test
+    fun aMovedFrameIsShownAtOnceAndStored() = runTest(main) {
+        val vm = viewModel()
+        runCurrent()
+        vm.onFrameMoved(moved)
+        assertEquals(moved, (vm.state.value as EditorUiState.Cropping).frame)
+        runCurrent()
+        assertEquals(EditOperation.Crop(moved), continuations.find(MediaId(7))?.operation)
+    }
+
+    @Test
+    fun aStoredDraftComesBackWithoutTheGallery() = runTest(main) {
+        continuations.begin(draft(moved))
+        gallery.fail()
+        val vm = viewModel()
+        runCurrent()
+        assertEquals(EditorUiState.Cropping(draft(moved), moved), vm.state.value)
+    }
+
+    @Test
+    fun aFullDatabaseDoesNotStopTheEdit() = runTest(main) {
+        drafts.failure = SQLException()
+        val vm = viewModel()
+        runCurrent()
+        vm.onFrameMoved(moved)
+        runCurrent()
+        assertEquals(moved, (vm.state.value as EditorUiState.Cropping).frame)
+    }
+
+    @Test
+    fun aPhotoThatIsGoneSaysSo() = runTest(main) {
+        val vm = viewModel(photo = 8)
+        runCurrent()
+        assertEquals(EditorUiState.NotFound, vm.state.value)
+    }
+
+    @Test
+    fun aPictureThatCannotBeOpenedSaysSo() = runTest(main) {
+        val vm = viewModel()
+        runCurrent()
+        vm.onPictureFailed()
+        assertEquals(EditorUiState.Unopenable, vm.state.value)
+    }
+
+    private fun draft(frame: CropFrame) = EditDraft(MediaId(7), URI, 400, 300, EditOperation.Crop(frame))
+
+    private fun TestScope.viewModel(photo: Long = 7, repository: MediaRepository = repository()) =
+        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository)
+
+    private fun TestScope.repository(): MediaRepository {
+        val dao = FakeMediaDao()
+        return MediaRepository(dao, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }) { it is SQLException }
+    }
+
+    private companion object {
+        const val URI = "content://media/external/images/media/7"
+    }
+}

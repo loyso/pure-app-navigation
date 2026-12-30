@@ -62,6 +62,11 @@ The chapters build on each other, and each can also be read alone.
 15. **[What is left out, and what comes next](15-what-is-left-out-and-what-comes-next.md).** What did we leave out,
     and what is already in place for it?
 
+### Part 7: Changing a photo
+
+16. **[An edit waits in the database](16-an-edit-waits-in-the-database.md).** What happens to a half-finished crop when Android
+    ends the app, and who deletes it?
+
 ### The making of
 
 - **[The making of](making-of.md).** In which order was the app built, what broke on the way, and what did each problem

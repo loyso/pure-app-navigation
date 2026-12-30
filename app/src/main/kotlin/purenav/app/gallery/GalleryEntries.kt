@@ -10,6 +10,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import purenav.app.editor.EditorScreen
+import purenav.app.editor.EditorViewModel
 import purenav.app.transition.touchableWhile
 import purenav.app.viewer.ViewerScreen
 import purenav.core.nav.Navigator
@@ -22,7 +24,13 @@ fun EntryProviderScope<NavKey>.galleryEntries(navigator: Navigator, gridState: L
     entry<Route.Viewer>(clazzContentKey = { ONE_VISIT }) { route ->
         BackHandler(enabled = navigator.isOnPhoto && isArriving(), onBack = navigator::back)
         Box(Modifier.touchableWhile(navigator.isOnPhoto || !isLeaving())) {
-            ViewerScreen(route, onShowPhoto = navigator::showPhoto, onPlaced = gridState::reveal)
+            ViewerScreen(route, onShowPhoto = navigator::showPhoto, onPlaced = gridState::reveal, onEdit = navigator::openEditor)
+        }
+    }
+    entry<Route.Editor> { route ->
+        BackHandler(enabled = isArriving(), onBack = navigator::leaveEditor)
+        Box(Modifier.touchableWhile(!isLeaving())) {
+            EditorScreen(vm = hiltViewModel<EditorViewModel, EditorViewModel.Factory> { it.create(route) }, onCancel = navigator::leaveEditor)
         }
     }
 }

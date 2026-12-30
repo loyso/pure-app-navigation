@@ -5,6 +5,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -85,6 +87,21 @@ class PhotoStripViewModelTest {
         vm.onShown(MediaId(9))
         runCurrent()
         assertEquals(ids(9), seen.last())
+        assertFalse(vm.state.value.isStored)
+    }
+
+    @Test
+    fun knowsWhetherThePhotoIsStoredAndMayBeSeen() = runTest(main) {
+        val vm = viewModel(first = 2)
+        collect(vm)
+        runCurrent()
+        assertFalse(vm.state.value.isStored)
+        gallery.publish(photos(1, 2))
+        runCurrent()
+        assertTrue(vm.state.value.isStored)
+        permissions.set(Access.NeedsPermission)
+        runCurrent()
+        assertFalse(vm.state.value.isStored)
     }
 
     private fun TestScope.viewModel(first: Long): PhotoStripViewModel {
@@ -95,7 +112,7 @@ class PhotoStripViewModelTest {
 
     private fun TestScope.collect(vm: PhotoStripViewModel): List<List<MediaId>> {
         val seen = mutableListOf<List<MediaId>>()
-        backgroundScope.launch { vm.photos.collect { seen += it } }
+        backgroundScope.launch { vm.state.collect { seen += it.photos } }
         return seen
     }
 

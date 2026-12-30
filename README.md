@@ -178,7 +178,7 @@ adb shell am start -a android.intent.action.VIEW -d "pureapp-test://photo/42"
 
 ## Limits
 
-- **A crop can't be saved yet.** Saving is the first idea on the list of
+- **Cropping is the only edit,** and it needs Android 10. More ideas are on the list of
   [possible future developments](docs/potential-future-developments.md).
 - **Process death is not yet checked on a real phone.** Automated tests cover saving and restoring. The script above is
   written, but has not been run on a device.

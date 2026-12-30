@@ -24,6 +24,12 @@ class EditorContentScreenshotTest {
     val compose = createComposeRule()
 
     @Test
+    fun saving() = capture("saving", cropping(middle).copy(save = Save.Running))
+
+    @Test
+    fun saveFailed() = capture("saveFailed", cropping(middle).copy(save = Save.Failed))
+
+    @Test
     fun wholePhoto() = capture("wholePhoto", cropping(CropFrame.WholePhoto))
 
     @Test
@@ -49,7 +55,7 @@ class EditorContentScreenshotTest {
         EditorUiState.Cropping(EditDraft(MediaId(2), "content://media/external/images/media/2", width, height, EditOperation.Crop(frame)), frame)
 
     private fun capture(name: String, state: EditorUiState) {
-        compose.setContent { WithFakePhotos { PureTheme { EditorContent(state, onFrameMoved = {}, onPictureFailed = {}, onCancel = {}) } } }
+        compose.setContent { WithFakePhotos { PureTheme { EditorContent(state, onFrameMoved = {}, onPictureFailed = {}, onCancel = {}, onSave = {}) } } }
         compose.onRoot().captureScreenshot("EditorContent_$name")
     }
 }

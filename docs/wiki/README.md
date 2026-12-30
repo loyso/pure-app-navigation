@@ -65,7 +65,7 @@ The chapters build on each other, and each can also be read alone.
 ### Part 7: Changing a photo
 
 16. **[An edit waits in the database](16-an-edit-waits-in-the-database.md).** What happens to a half-finished crop when Android
-    ends the app, and who deletes it?
+    ends the app, and how does a photo get saved completely or not at all?
 
 ### The making of
 

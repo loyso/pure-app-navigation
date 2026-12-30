@@ -6,6 +6,8 @@ import android.os.Bundle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,12 +22,15 @@ import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import purenav.app.di.CopiesModule
 import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.di.SourceModule
@@ -33,6 +38,7 @@ import purenav.app.testing.PicturesRule
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
+import purenav.core.data.PhotoCopies
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.model.MediaWire
@@ -40,9 +46,10 @@ import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakePhotoCopies
 
 @HiltAndroidTest
-@UninstallModules(DatabaseModule::class, SourceModule::class, PermissionModule::class)
+@UninstallModules(CopiesModule::class, DatabaseModule::class, SourceModule::class, PermissionModule::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class EditorVisitTest {
@@ -55,8 +62,15 @@ class EditorVisitTest {
     @get:Rule(order = 2)
     val compose = createEmptyComposeRule()
 
+    private val gallery = (1L..9L).map { wire(it, "IMG_$it.jpg") }
+
     @BindValue
-    val source: MediaSource = FakeMediaSource((1L..9L).map { MediaWire(it, "content://media/external/images/media/$it", 100, 100, 0, it, "image/jpeg", null) })
+    val source: MediaSource = FakeMediaSource(gallery)
+
+    private val written = FakePhotoCopies { id, place -> (source as FakeMediaSource).publish(gallery + wire(id, place.name, width = 75)) }
+
+    @BindValue
+    val copies: PhotoCopies = written
 
     @BindValue
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
@@ -68,6 +82,66 @@ class EditorVisitTest {
 
     @BindValue
     val dao: MediaDao = FakeMediaDao()
+
+    @Test
+    fun saveShowsTheCropOnThePhotoAndInItsCell() {
+        val app = inTheEditor()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+        cropTheTopLeftCorner()
+        compose.onNodeWithText("Save").performClick()
+        awaitNode("Photo 5, 75 × 100")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Photo 5 to crop").assertDoesNotExist()
+        awaitNoDraft()
+        assertEquals("IMG_5_edit1.jpg", written.all.values.single().place.name)
+        compose.runOnUiThread { app.get().onBackPressedDispatcher.onBackPressed() }
+        awaitNode("Photo 5, 2 versions")
+    }
+
+    @Test
+    fun aSecondCropStartsFromTheFirst() {
+        inTheEditor()
+        cropTheTopLeftCorner()
+        compose.onNodeWithText("Save").performClick()
+        awaitNode("Photo 5, 75 × 100")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Edit").performClick()
+        awaitNode("Photo 5 to crop")
+        compose.waitForIdle()
+        assertEquals("75 × 100", keptSize())
+        assertEquals("content://media/external/images/media/100", stored.rows.single().contentUri)
+    }
+
+    @Test
+    fun cancelDuringASaveLeavesNoCopy() {
+        val writing = CompletableDeferred<Unit>()
+        written.beforeWriting = { writing.await() }
+        inTheEditor()
+        cropTheTopLeftCorner()
+        compose.onNodeWithText("Save").performClick()
+        awaitNode("Saving")
+        compose.onNodeWithText("Cancel").performClick()
+        assertOnThePhotoWithoutADraft()
+        writing.complete(Unit)
+        compose.waitForIdle()
+        assertEquals(0, written.all.size)
+    }
+
+    @Test
+    fun aProcessThatEndsWhileWritingStartsOverWithTheSameFrame() {
+        written.beforeWriting = { awaitCancellation() }
+        val app = inTheEditor()
+        cropTheTopLeftCorner()
+        val cropped = keptSize()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitUntil(5_000) { stored.rows.single().copyUri != null }
+        endAndRestart(app)
+        awaitNode("Photo 5 to crop")
+        compose.waitForIdle()
+        assertEquals(cropped, keptSize())
+        assertEquals(0, written.all.size)
+        compose.onNodeWithText("Save").assertIsEnabled()
+    }
 
     @Test
     fun theEditButtonOpensTheEditorWithTheWholePhoto() {
@@ -90,9 +164,7 @@ class EditorVisitTest {
         cropTheTopLeftCorner()
         val cropped = keptSize()
         assertEquals(false, cropped == "100 × 100")
-        val saved = Bundle()
-        app.pause().stop().saveInstanceState(saved).destroy()
-        Robolectric.buildActivity(MainActivity::class.java, launcher()).setup(saved)
+        endAndRestart(app)
         awaitNode("Photo 5 to crop")
         compose.waitForIdle()
         assertEquals(cropped, keptSize())
@@ -147,6 +219,9 @@ class EditorVisitTest {
         awaitNoDraft()
     }
 
+    private fun wire(id: Long, name: String, width: Int = 100) =
+        MediaWire(id, "content://media/external/images/media/$id", width, 100, 0, id, "image/jpeg", null, name, "DCIM/")
+
     private fun assertOnThePhotoWithoutADraft() {
         compose.waitForIdle()
         compose.onNodeWithContentDescription(VIEWED).assertIsDisplayed()
@@ -162,6 +237,12 @@ class EditorVisitTest {
             up()
         }
         compose.waitForIdle()
+    }
+
+    private fun endAndRestart(app: ActivityController<MainActivity>) {
+        val saved = Bundle()
+        app.pause().stop().saveInstanceState(saved).destroy()
+        Robolectric.buildActivity(MainActivity::class.java, launcher()).setup(saved)
     }
 
     private fun keptSize(): String = compose.onNodeWithContentDescription("Crop frame").fetchSemanticsNode().config[SemanticsProperties.StateDescription]

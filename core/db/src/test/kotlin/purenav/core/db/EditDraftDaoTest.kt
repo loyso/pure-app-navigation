@@ -18,6 +18,17 @@ class EditDraftDaoTest {
     }
 
     @Test
+    fun aDraftNotesItsCopyAndForgetsIt() = runBlocking {
+        for (id in 1L..3L) dao.put(draft(id))
+        dao.noteCopy(1, "copy1")
+        dao.noteCopy(2, "copy2")
+        assertEquals("copy1", dao.find(1)?.copyUri)
+        assertEquals(listOf("copy2"), dao.copiesOfAllExcept(listOf(1)))
+        dao.noteCopy(2, null)
+        assertEquals(emptyList(), dao.copiesOfAllExcept(listOf(1)))
+    }
+
+    @Test
     fun aDraftIsStoredFoundChangedAndReplaced() = runBlocking {
         assertNull(dao.find(1))
         dao.put(draft(1))

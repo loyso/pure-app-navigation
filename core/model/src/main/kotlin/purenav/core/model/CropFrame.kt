@@ -1,6 +1,7 @@
 package purenav.core.model
 
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -27,9 +28,25 @@ data class CropFrame(val left: Float, val top: Float, val right: Float, val bott
         )
     }
 
+    fun inPixels(photoWidth: Int, photoHeight: Int): CropPixels {
+        val firstColumn = (left * photoWidth).roundToInt().coerceIn(0, (photoWidth - 1).coerceAtLeast(0))
+        val firstRow = (top * photoHeight).roundToInt().coerceIn(0, (photoHeight - 1).coerceAtLeast(0))
+        return CropPixels(
+            left = firstColumn,
+            top = firstRow,
+            right = (right * photoWidth).roundToInt().coerceIn(firstColumn + 1, (firstColumn + 1).coerceAtLeast(photoWidth)),
+            bottom = (bottom * photoHeight).roundToInt().coerceIn(firstRow + 1, (firstRow + 1).coerceAtLeast(photoHeight)),
+        )
+    }
+
     companion object {
         val WholePhoto = CropFrame(0f, 0f, 1f, 1f)
     }
+}
+
+data class CropPixels(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    val width: Int get() = right - left
+    val height: Int get() = bottom - top
 }
 
 data class CropGrip(val horizontal: CropEdge?, val vertical: CropEdge?) {

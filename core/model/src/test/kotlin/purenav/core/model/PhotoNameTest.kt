@@ -5,6 +5,12 @@ import kotlin.test.assertEquals
 
 class PhotoNameTest {
     @Test
+    fun theNameOfAnEditIsReadBack() {
+        assertEquals("IMG_1_edit3.jpg", editedName("IMG_1", 3))
+        assertEquals(PhotoName("IMG_1", edit = 3), photoName(editedName("IMG_1", 3)))
+    }
+
+    @Test
     fun anOrdinaryNameHasNoEdit() {
         for (name in listOf("IMG_1.jpg", "IMG_1_edit.jpg", "IMG_1_edit0.jpg", "IMG_1_edit01.jpg", "_edit1.jpg", "IMG_1_edit1b.jpg", "IMG_1_edit99999999999.jpg")) {
             assertEquals(PhotoName(name.removeSuffix(".jpg"), edit = null), photoName(name))

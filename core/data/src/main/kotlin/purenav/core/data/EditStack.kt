@@ -5,6 +5,7 @@ import purenav.core.db.toMediaData
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.model.PhotoName
+import purenav.core.model.editedName
 import purenav.core.model.photoName
 import purenav.core.model.withoutExtension
 
@@ -12,6 +13,12 @@ data class EditStack(val original: MediaRow, val edits: List<MediaRow>) {
     val shown: MediaRow get() = edits.lastOrNull() ?: original
 
     operator fun contains(id: MediaId): Boolean = original.id == id.value || edits.any { it.id == id.value }
+
+    fun placeOfNextEdit(): CopyPlace? {
+        val folder = original.folder ?: return null
+        val number = (edits.lastOrNull()?.let { photoName(it.displayName).edit } ?: 0) + 1
+        return CopyPlace(original.volume, folderOfEdits(folder), editedName(original.displayName.withoutExtension(), number))
+    }
 
     fun toMediaData(): MediaData = shown.toMediaData().copy(
         id = MediaId(original.id),

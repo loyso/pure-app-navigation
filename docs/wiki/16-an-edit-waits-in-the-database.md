@@ -56,6 +56,46 @@ small a frame may get.
 
 If the phone's storage is full, the draft can't be written. The user can go on cropping and only loses the safety.
 
+## A save that can stop anywhere
+
+Save writes the kept part as a new picture beside the original. Chapter 7 explains the name and why the grid shows both
+as one photo. The hard part is the end of the process in the middle. The picture is a file and the draft is a row, and no
+transaction covers both.
+
+So the app saves in steps that can each be checked later, as a database does with its log:
+
+1. Create the copy as **pending**. Android hides a pending picture from every other app.
+2. Write its address into the draft.
+3. Write the picture.
+4. Publish it: it is no longer pending. **This single step decides whether the photo is saved.**
+5. Leave the editor. The draft goes with it, by the rule above.
+
+When the editor opens and finds a draft with an address in it, it asks Android about that copy:
+
+| The process ended | The copy is | The editor |
+|---|---|---|
+| before step 4 | pending | deletes it, and shows the same frame again |
+| after step 4 | published | leaves, because the photo is saved |
+
+There is never half a picture and never a second one. Between steps 1 and 2 nobody knows the address, so a hidden
+picture can stay behind. Android deletes pending pictures after a week.
+
+Cancel works during a save, too. It takes the editor off the back stack, so the draft goes, and a pending copy goes with it.
+
+After publishing, the editor waits until the new picture is in the app's table. Without that, the photo would come
+back uncropped and change a moment later.
+
+## What the copy is made of
+
+- **A second crop starts from the first one.** Each version is the one before it plus one operation.
+- **The crop follows what people see.** Android's decoder turns the photo upright before it crops, so the copy needs no
+  rotation note.
+- **The date moves with the picture,** so other galleries sort the copy beside its original. The place where it was taken
+  doesn't: an app needs one more permission to read it.
+- **It is a JPEG with quality 95.** Each further crop loses a little. A transparent background becomes black.
+- **The whole photo is decoded for it.** For 12 megapixels that takes about 50 MB for a moment. If the memory isn't enough,
+  the app says that it couldn't save.
+
 ## Small decisions on the screen
 
 - **The frame can be taken from outside, too.** Each edge listens as far as Material's smallest touch target says.
@@ -70,7 +110,10 @@ If the phone's storage is full, the draft can't be written. The user can go on c
 - The store: the four steps, the stored text, and a full database.
 - In the whole app on a simulated Android: a crop comes back after the Activity was saved, destroyed and built again.
   Cancel, Back, a link and a fresh start each delete the draft.
-- **Not checked yet:** a real kill during a crop, and a drag beside the back swipe, both on a phone.
+- Saving: each step fails once, the process ends before and after publishing, and Cancel comes in the middle.
+- The copy itself, with Android's real decoder on a computer: the right half, the date, and a photo that lies on its side.
+- **Not checked yet, all on a phone:** a real kill during a crop or a save, the sorting in other galleries, very large
+  photos, and a drag beside the back swipe.
 - **Missing:** the frame can't be moved with a screen reader. It only says how large the kept part is.
 
 ## Where it lives
@@ -79,6 +122,8 @@ If the phone's storage is full, the draft can't be written. The user can go on c
 |---|---|
 | Reading and writing drafts | `core/data/.../ContinuationStore.kt`, `core/data/.../EditDraft.kt` |
 | The table | `core/db/.../EditDraftRow.kt`, `core/db/.../EditDraftDao.kt` |
+| Saving in steps | `core/data/.../EditSaver.kt`, `core/data/.../PhotoCopies.kt` |
+| Writing the picture | `app/.../media/MediaStorePhotoCopies.kt` |
 | The kinds of edits | `core/model/.../EditOperation.kt` |
 | The frame and its rules | `core/model/.../CropFrame.kt` |
 | Watching the back stack | `app/.../App.kt`, `app/.../MainActivity.kt` |

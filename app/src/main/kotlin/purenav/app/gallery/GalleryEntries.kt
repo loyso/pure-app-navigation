@@ -30,7 +30,7 @@ fun EntryProviderScope<NavKey>.galleryEntries(navigator: Navigator, gridState: L
     entry<Route.Editor> { route ->
         BackHandler(enabled = isArriving(), onBack = navigator::leaveEditor)
         Box(Modifier.touchableWhile(!isLeaving())) {
-            EditorScreen(vm = hiltViewModel<EditorViewModel, EditorViewModel.Factory> { it.create(route) }, onCancel = navigator::leaveEditor)
+            EditorScreen(vm = hiltViewModel<EditorViewModel, EditorViewModel.Factory> { it.create(route) }, onLeave = navigator::leaveEditor)
         }
     }
 }

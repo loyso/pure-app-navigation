@@ -6,6 +6,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import purenav.core.db.MediaDao
@@ -42,6 +44,14 @@ class MediaIndexer(
     fun refresh() {
         lastFailure.value = null
         source.refresh()
+    }
+
+    suspend fun awaitStored(id: Long) {
+        if (permissions.access.value == Access.NeedsPermission) return
+        ensureStarted()
+        refresh()
+        val row = dao.observe(id).catch { error -> if (isDatabaseError(error)) emit(null) else throw error }
+        combine(row, failure) { stored, failure -> stored != null || failure != null }.first { it }
     }
 
     private suspend fun store(photos: List<MediaWire>) {

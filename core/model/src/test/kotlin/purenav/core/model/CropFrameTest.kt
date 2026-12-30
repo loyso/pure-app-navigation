@@ -8,6 +8,19 @@ class CropFrameTest {
     private val frame = CropFrame(0.2f, 0.2f, 0.8f, 0.8f)
 
     @Test
+    fun aFrameBecomesWholePixels() {
+        assertEquals(CropPixels(80, 60, 320, 240), frame.inPixels(400, 300))
+        assertEquals(CropPixels(0, 0, 400, 300), CropFrame.WholePhoto.inPixels(400, 300))
+        assertEquals(240 to 180, frame.inPixels(400, 300).run { width to height })
+    }
+
+    @Test
+    fun aFrameHoldsAtLeastOnePixelInsideThePhoto() {
+        assertEquals(CropPixels(1, 1, 2, 2), CropFrame(0.99f, 0.99f, 1f, 1f).inPixels(2, 2))
+        assertEquals(CropPixels(0, 0, 1, 1), CropFrame(0.1f, 0.1f, 0.2f, 0.2f).inPixels(1, 1))
+    }
+
+    @Test
     fun aCornerMovesTwoEdges() {
         assertFrame(CropFrame(0.3f, 0.4f, 0.8f, 0.8f), frame.dragged(CropGrip(CropEdge.Start, CropEdge.Start), 0.1f, 0.2f, 0.1f, 0.1f))
         assertFrame(CropFrame(0.2f, 0.2f, 0.7f, 0.6f), frame.dragged(CropGrip(CropEdge.End, CropEdge.End), -0.1f, -0.2f, 0.1f, 0.1f))

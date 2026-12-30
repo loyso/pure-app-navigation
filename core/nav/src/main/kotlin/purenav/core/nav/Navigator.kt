@@ -10,6 +10,14 @@ class Navigator(private val stack: RouteStack) {
         if (stack.routes.last() != viewer) stack.push(viewer)
     }
 
+    fun openEditor(mediaId: MediaId) {
+        if (stack.routes.last() == Route.Viewer(mediaId)) stack.push(Route.Editor(mediaId))
+    }
+
+    fun leaveEditor() {
+        if (stack.routes.last() is Route.Editor) stack.pop()
+    }
+
     fun back(): Boolean = stack.pop()
 
     fun openDeepLink(url: String, testLinks: Boolean = false): Boolean {

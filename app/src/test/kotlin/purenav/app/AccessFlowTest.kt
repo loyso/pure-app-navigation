@@ -30,8 +30,10 @@ import purenav.app.di.DatabaseModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
 import purenav.core.data.MediaSource
+import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.model.MediaWire
+import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 
@@ -52,6 +54,9 @@ class AccessFlowTest {
     @BindValue
     val source: MediaSource =
         FakeMediaSource(listOf(MediaWire(7, "content://media/external/images/media/7", 100, 100, 0, 0, "image/jpeg", null)))
+
+    @BindValue
+    val drafts: EditDraftDao = FakeEditDraftDao()
 
     @BindValue
     val dao: MediaDao = FakeMediaDao()

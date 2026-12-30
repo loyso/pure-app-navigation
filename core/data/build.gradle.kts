@@ -10,6 +10,7 @@ dependencies {
     api(project(":core:model"))
     api(project(":core:db"))
     api(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(kotlin("test"))
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlinx.coroutines.test)

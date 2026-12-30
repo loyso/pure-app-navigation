@@ -18,6 +18,8 @@ see Android.
 | `MediaId.kt` | the id of a photo, with a type of its own | 3 |
 | `MediaWire.kt` | a photo as the gallery delivers it | 6 |
 | `MediaData.kt` | a photo as the screens want it | 6 |
+| `EditOperation.kt` | the kinds of edits: a crop | 16 |
+| `CropFrame.kt` | the kept part of a photo, and how a finger changes it | 16 |
 | `PhotoName.kt` | the name of a file, split into the original's name and the number of the edit | 7 |
 | `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
 | `ThumbnailSize.kt` | small, medium or large | 10 |
@@ -26,7 +28,7 @@ see Android.
 
 | File | What it is | Chapter |
 |---|---|---|
-| `Route.kt` | the two places in the app, as values | 3, 5 |
+| `Route.kt` | the three places in the app, as values | 3, 5 |
 | `RouteStack.kt` | what the rules need from a back stack | 3 |
 | `Navigator.kt` | the only writer of the back stack | 3 |
 | `NavBackStackAdapter.kt` | Navigation 3's list behind that interface | 3 |
@@ -39,8 +41,9 @@ see Android.
 | `MediaRow.kt` | a photo as a row of the table | 6 |
 | `Mappers.kt` | the two translations, and the place where rotation is fixed | 6 |
 | `MediaDao.kt` | the queries, and replacing the whole snapshot at once | 7 |
+| `EditDraftRow.kt`, `EditDraftDao.kt` | the table of unfinished edits | 16 |
 | `PureDatabase.kt` | the database and its version | 6 |
-| `schemas/.../1.json`, `2.json` | the written layout of each version | 6 |
+| `schemas/.../1.json` to `3.json` | the written layout of each version | 6 |
 
 ### `core/data`: how photos get in and out
 
@@ -52,6 +55,7 @@ see Android.
 | `MediaIndexer.kt` | copies the gallery into the database | 7 |
 | `MediaRepository.kt` | the only door through which screens get photos | 7 |
 | `PhotoLookup.kt` | one photo: found, waiting, missing | 7, 4 |
+| `ContinuationStore.kt`, `EditDraft.kt` | an unfinished edit, stored until its editor leaves the back stack | 16 |
 | `EditStack.kt` | which photos are edits of which original, and the version to show | 7 |
 | `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
@@ -65,7 +69,7 @@ see Android.
 | File | Stands in for | Chapter |
 |---|---|---|
 | `FakeRouteStack.kt` | the back stack | 3, 12 |
-| `FakeMediaDao.kt` | the database | 12 |
+| `FakeMediaDao.kt`, `FakeEditDraftDao.kt` | the database | 12 |
 | `FakeMediaSource.kt` | the gallery | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
 | `FakeThumbnailSizeSetting.kt` | the chosen size | 12 |
@@ -118,10 +122,21 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 |---|---|---|
 | `ViewerUiState.kt` | everything that the photo screen can show | 10 |
 | `ViewerViewModel.kt` | makes that state, for one route | 10, 9 |
-| `PhotoStripViewModel.kt` | keeps that row of photos for one visit | 10 |
+| `PhotoStripUiState.kt`, `PhotoStripViewModel.kt` | the row of photos for one visit | 10 |
+| `EditButton.kt` | opens the editor | 16 |
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
 | `ViewerContent.kt` | draws | 10, 11 |
 | `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
+
+### `editor`: cropping
+
+| File | What it is | Chapter |
+|---|---|---|
+| `EditorUiState.kt` | everything that the editor can show | 16 |
+| `EditorViewModel.kt` | begins a draft or finds one, and stores each new frame | 16 |
+| `EditorScreen.kt` | connects the state to the drawing | 16 |
+| `EditorContent.kt` | draws the photo and the buttons | 16 |
+| `CropFrameLayer.kt` | draws the frame and follows the finger | 16 |
 
 ### `media` and `permission`: where Android is asked
 
@@ -184,9 +199,10 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `AppTest.kt` | the real app: tap, back, rotation, scrolling, and the start of the flight | 5, 12, 13 |
 | `DeepLinkTest.kt` | links, before the start and while running | 4 |
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
+| `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
 | `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |
 | `AppGraphTest.kt` | everything can be built from the instructions | 9 |
-| `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt` | each state looks as it did | 12, 13 |
+| `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt`, `EditorContentScreenshotTest.kt` | each state looks as it did | 12, 13 |
 | `TransitionGoldenTest.kt` | the flight looks as it did, at eight moments | 11, 12 |
 | `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
 | `PhotoFlightFramesTest.kt` | every frame of the flight, only on demand | 11 |

@@ -29,9 +29,11 @@ import purenav.app.testing.PicturesRule
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
+import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.toRow
 import purenav.core.model.MediaWire
+import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
@@ -55,6 +57,9 @@ class DeepLinkTest {
 
     @BindValue
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
+
+    @BindValue
+    val drafts: EditDraftDao = FakeEditDraftDao()
 
     @BindValue
     val dao: MediaDao = FakeMediaDao()

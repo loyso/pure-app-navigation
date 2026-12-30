@@ -124,6 +124,16 @@ function ends with the process.
 
 More in [chapter 5](05-surviving-the-end-of-the-process.md).
 
+### The back stack owns an unfinished edit
+
+An unfinished edit is a row in the database. It lives as long as its editor is on the back stack. The app watches the
+list and deletes the rest.
+
+We turned down deleting it in each way out, such as Cancel, Back, a link or the end of the app. One of them is always
+forgotten, and an app removed from recents can't run code.
+
+More in [chapter 16](16-an-edit-waits-in-the-database.md).
+
 ### Lifetimes follow the process and the back stack
 
 The database and the repository live as long as the process. A view model lives as long as its place in the
@@ -151,6 +161,6 @@ Android is a thin layer around them. The compiler guards the border, because And
 classpath.
 
 We turned down a rule that asks people not to import Android. People forget rules. And we split by what code
-needs in order to run, not by feature, because two screens don't need feature modules.
+needs in order to run, not by feature, because three screens don't need feature modules.
 
 More in [chapter 2](02-the-pure-core.md).

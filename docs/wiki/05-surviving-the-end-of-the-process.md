@@ -44,6 +44,9 @@ So the app writes down by hand what a paused function would have remembered:
 | which call this is | the id inside the route |
 | its local variables | rows in the database |
 
+An unfinished edit adds a local variable that isn't a photo. [Chapter 16](16-an-edit-waits-in-the-database.md) tells
+where it goes.
+
 These are plain values. They can be written to storage and read back by a
 process that has never seen them before.
 

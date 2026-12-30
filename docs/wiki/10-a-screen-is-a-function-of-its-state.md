@@ -107,7 +107,7 @@ permission and no navigation. A test hands it a state and looks at the result, s
 rare states are one line away. Nobody has to delete a photo at the right moment to see
 what "This photo is no longer in your gallery" looks like.
 
-That is why every state of both screens has a saved picture. The build draws each one
+That is why every state of every screen has a saved picture. The build draws each one
 again and compares. A change that nobody intended shows up as a changed picture.
 
 ## Where the state is made
@@ -286,7 +286,7 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
 - **Every color comes from the library,** Material 3 Expressive, by day and at night. The same goes for
   letters, shapes and the sizes of buttons. What it doesn't offer, such as the gap between photos, has a
   name in one place.
-- **There is one background,** under both screens. A photo flies over a surface that doesn't change.
+- **There is one background,** under all screens. A photo flies over a surface that doesn't change.
 - **The window is painted before the app draws anything,** and the library can't reach it there. It takes
   Android's own white or black, so a start in the dark doesn't flash white.
 - **The phone decides between light and dark.** When night falls while a photo is open, Android
@@ -295,7 +295,7 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
 
 ## How it was checked
 
-- Each state of both screens has a test for its words and buttons, and a saved picture.
+- Each state of every screen has a test for its words and buttons, and a saved picture.
 - The grid's view model, with the clock in the test's hands: a first read that is quick,
   slow, empty or fails, trying again, stored photos during all of that, no access with
   rows in the database, and access that grows.

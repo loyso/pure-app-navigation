@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -31,12 +32,16 @@ fun App(
     startRoutes: List<Route> = listOf(Route.Grid),
     links: Flow<String> = emptyFlow(),
     testLinks: Boolean = false,
+    onRoutes: suspend (List<Route>) -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(*startRoutes.toTypedArray())
     val navigator = remember(backStack) { Navigator(NavBackStackAdapter(backStack)) }
     val gridState = rememberLazyGridState()
     LaunchedEffect(navigator, links, testLinks) {
         links.collect { navigator.openDeepLink(it, testLinks) }
+    }
+    LaunchedEffect(backStack, onRoutes) {
+        snapshotFlow { backStack.filterIsInstance<Route>() }.collect(onRoutes)
     }
     PureTheme {
         val motion = MaterialTheme.motionScheme

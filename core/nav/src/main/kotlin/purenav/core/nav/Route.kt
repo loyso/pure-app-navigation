@@ -11,4 +11,7 @@ sealed interface Route : NavKey {
 
     @Serializable
     data class Viewer(val mediaId: MediaId) : Route
+
+    @Serializable
+    data class Editor(val mediaId: MediaId) : Route
 }

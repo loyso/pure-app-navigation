@@ -39,7 +39,7 @@ class PhotoRequestsTest {
 
     @Test
     fun theViewerNeverStoresItsFullImageUnderTheThumbnailKey() {
-        val request = viewerPhotoRequest(app, photo)
+        val request = viewerPhotoRequest(app, photo.contentUri)
         assertNotEquals(THUMBNAIL, request.memoryCacheKey)
         assertEquals(MemoryCache.Key(THUMBNAIL), request.placeholderMemoryCacheKey)
     }
@@ -48,13 +48,13 @@ class PhotoRequestsTest {
     fun theViewerStartsOnTheGridsCachedThumbnail() = runTest {
         val thumbnail = ColorDrawable(Color.MAGENTA).asImage()
         loader.memoryCache!![MemoryCache.Key(THUMBNAIL)] = MemoryCache.Value(thumbnail)
-        assertSame(thumbnail, firstImageOf(viewerPhotoRequest(app, photo)))
+        assertSame(thumbnail, firstImageOf(viewerPhotoRequest(app, photo.contentUri)))
     }
 
     @Test
     fun withoutAThumbnailTheViewerStartsEmpty() = runTest {
         loader.memoryCache!!.clear()
-        assertNull(firstImageOf(viewerPhotoRequest(app, photo)))
+        assertNull(firstImageOf(viewerPhotoRequest(app, photo.contentUri)))
     }
 
     @Test

@@ -46,12 +46,13 @@ Navigation 3's `NavDisplay` draws the list. Screens never see it. They receive f
 death. When each screen saves and restores its own state, mistakes stay hidden, because the process rarely dies during
 development.
 
-**Solution.** What must survive is data, in two places:
+**Solution.** What must survive is data:
 
 | State | Where it lives | Who keeps it |
 |---|---|---|
 | Where the user is | the list of routes | Android, as saved instance state |
 | The photos | a Room table | the database file |
+| An unfinished crop | a Room table | the database file, while the editor is on the back stack |
 
 Screens are not saved. They are built again from the route and the database. `rememberNavBackStack` serializes the
 routes and gives them to Android.
@@ -177,7 +178,7 @@ adb shell am start -a android.intent.action.VIEW -d "pureapp-test://photo/42"
 
 ## Limits
 
-- **No editing.** A photo can be viewed, not changed. A crop editor is the first idea on the list of
+- **A crop can't be saved yet.** Saving is the first idea on the list of
   [possible future developments](docs/potential-future-developments.md).
 - **Process death is not yet checked on a real phone.** Automated tests cover saving and restoring. The script above is
   written, but has not been run on a device.

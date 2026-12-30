@@ -42,7 +42,7 @@ fun ViewerContent(
         is ViewerUiState.Ready -> {
             val context = LocalPlatformContext.current
             AsyncImage(
-                model = remember(state.media) { viewerPhotoRequest(context, state.media) },
+                model = remember(state.media) { viewerPhotoRequest(context, state.media.contentUri) },
                 contentDescription = "Photo ${state.media.id.value}, ${state.media.width} × ${state.media.height}",
                 onError = { onPictureFailed(state.media) },
                 contentScale = ContentScale.Crop,

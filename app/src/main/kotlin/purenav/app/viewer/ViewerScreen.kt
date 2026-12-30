@@ -1,6 +1,10 @@
 package purenav.app.viewer
 
+import android.os.Build
 import androidx.compose.animation.EnterExitState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -14,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,14 +28,18 @@ import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import purenav.app.insets.insideSafeArea
 import purenav.app.permission.rememberAccessRequest
+import purenav.app.transition.abovePhotos
+import purenav.app.ui.Spacing
 import purenav.core.model.MediaId
 import purenav.core.nav.Route
 
 @Composable
-fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: (Int) -> Unit) {
+fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: (Int) -> Unit, onEdit: (MediaId) -> Unit) {
     val strip = hiltViewModel<PhotoStripViewModel, PhotoStripViewModel.Factory> { it.create(route) }
-    val photos by strip.photos.collectAsStateWithLifecycle()
+    val state by strip.state.collectAsStateWithLifecycle()
+    val photos = state.photos
     LaunchedEffect(strip, route) { strip.onShown(route.mediaId) }
     val atRest = isAtRest()
     var hasArrived by remember { mutableStateOf(false) }
@@ -38,14 +48,24 @@ fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: 
         if (atRest) hasArrived = true
         if (atRest && index >= 0) onPlaced(index)
     }
-    PhotoPager(
-        pages = if (route.mediaId in photos) photos else listOf(route.mediaId),
-        current = route.mediaId,
-        neighbours = if (hasArrived) 1 else 0,
-        canSwipe = atRest,
-        onShowPhoto = onShowPhoto,
-    )
+    Box(Modifier.fillMaxSize()) {
+        PhotoPager(
+            pages = if (route.mediaId in photos) photos else listOf(route.mediaId),
+            current = route.mediaId,
+            neighbours = if (hasArrived) 1 else 0,
+            canSwipe = atRest,
+            onShowPhoto = onShowPhoto,
+        )
+        if (state.isStored && canWriteEdits()) {
+            EditButton(
+                onClick = { onEdit(route.mediaId) },
+                modifier = Modifier.align(Alignment.BottomEnd).insideSafeArea().abovePhotos().padding(Spacing.screenMargin),
+            )
+        }
+    }
 }
+
+private fun canWriteEdits() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
 @Composable
 private fun PhotoPager(pages: List<MediaId>, current: MediaId, neighbours: Int, canSwipe: Boolean, onShowPhoto: (MediaId) -> Unit) {

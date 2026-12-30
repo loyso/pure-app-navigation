@@ -5,18 +5,18 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import purenav.core.model.MediaData
 
-fun gridCacheKey(media: MediaData): String = "grid-${media.contentUri}"
+fun gridCacheKey(contentUri: String): String = "grid-$contentUri"
 
 fun gridPhotoRequest(context: PlatformContext, media: MediaData): ImageRequest =
     ImageRequest.Builder(context)
         .data(media.contentUri)
-        .memoryCacheKey(gridCacheKey(media))
-        .placeholderMemoryCacheKey(gridCacheKey(media))
+        .memoryCacheKey(gridCacheKey(media.contentUri))
+        .placeholderMemoryCacheKey(gridCacheKey(media.contentUri))
         .build()
 
-fun viewerPhotoRequest(context: PlatformContext, media: MediaData): ImageRequest =
+fun viewerPhotoRequest(context: PlatformContext, contentUri: String): ImageRequest =
     ImageRequest.Builder(context)
-        .data(media.contentUri)
-        .placeholderMemoryCacheKey(gridCacheKey(media))
+        .data(contentUri)
+        .placeholderMemoryCacheKey(gridCacheKey(contentUri))
         .crossfade(false)
         .build()

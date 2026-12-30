@@ -8,6 +8,7 @@ interface PhotoCopies {
     suspend fun publish(copy: String): Boolean
     suspend fun isPublished(copy: String): Boolean
     suspend fun discardUnpublished(copy: String)
+    suspend fun deleteOwn(photo: String)
 }
 
 data class CopyPlace(val volume: String?, val folder: String, val name: String)

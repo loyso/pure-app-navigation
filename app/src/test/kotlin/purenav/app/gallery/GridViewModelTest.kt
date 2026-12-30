@@ -31,6 +31,7 @@ import purenav.core.model.ThumbnailSize
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeShownVersionDao
 import purenav.core.testing.FakeThumbnailSizeSetting
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -251,7 +252,7 @@ class GridViewModelTest {
 
     private fun TestScope.viewModel(dao: FakeMediaDao = FakeMediaDao(), gallery: MediaSource = source): GridViewModel {
         val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
-        return GridViewModel(MediaRepository(dao, indexer) { it is SQLException }, indexer, permissions, thumbnailSize)
+        return GridViewModel(MediaRepository(dao, FakeShownVersionDao(), indexer) { it is SQLException }, indexer, permissions, thumbnailSize)
     }
 
     private fun TestScope.collect(vm: GridViewModel): List<GridUiState> {

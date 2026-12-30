@@ -56,9 +56,11 @@ fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: 
             canSwipe = atRest,
             onShowPhoto = onShowPhoto,
         )
-        if (state.isStored && canWriteEdits()) {
-            EditButton(
-                onClick = { onEdit(route.mediaId) },
+        val shown = state.shown?.takeIf { it.id == route.mediaId && canWriteEdits() }
+        if (shown != null) {
+            EditBar(
+                photo = shown,
+                actions = EditActions(edit = { onEdit(shown.id) }, undo = strip::onUndo, redo = strip::onRedo),
                 modifier = Modifier.align(Alignment.BottomEnd).insideSafeArea().abovePhotos().padding(Spacing.screenMargin),
             )
         }

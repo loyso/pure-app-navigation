@@ -10,6 +10,32 @@ import purenav.core.model.MediaId
 
 class EditStackTest {
     @Test
+    fun anUndoneEditIsNotShownAndStaysInTheStack() {
+        val photos = listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit3.jpg"))
+        fun shown(edit: Int?) = editStacks(photos, edit?.let { mapOf(1L to it) }.orEmpty()).single().run { shown.id to toMediaData().run { version to versions } }
+        assertEquals(3L to (2 to 3), shown(null))
+        assertEquals(3L to (2 to 3), shown(3))
+        assertEquals(2L to (1 to 3), shown(1))
+        assertEquals(1L to (0 to 3), shown(0))
+    }
+
+    @Test
+    fun aShownEditThatWasDeletedGivesWayToTheOneBelow() {
+        val stack = editStacks(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(4, "IMG_1_edit3.jpg")), mapOf(1L to 2)).single()
+        assertEquals(2L, stack.shown.id)
+    }
+
+    @Test
+    fun undoneEditsLieAboveTheirSource() {
+        val stack = editStacks(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit2.jpg"))).single()
+        fun undoneSince(id: Long) = stack.undoneSince("content://media/external/images/media/$id").map { it.id }
+        assertEquals(listOf(2L, 3L), undoneSince(1))
+        assertEquals(listOf(3L), undoneSince(2))
+        assertEquals(emptyList(), undoneSince(3))
+        assertEquals(emptyList(), undoneSince(9))
+    }
+
+    @Test
     fun theNextEditGetsTheNextNumberBesideItsOriginal() {
         assertEquals(CopyPlace("external_primary", "DCIM/Camera/", "IMG_1_edit1.jpg"), placeAfter(photo(1, "IMG_1.heic")))
         assertEquals("IMG_1_edit8.jpg", placeAfter(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit7.jpg"), photo(3, "IMG_1_edit2.jpg"))?.name)

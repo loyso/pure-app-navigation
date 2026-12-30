@@ -10,4 +10,5 @@ object NoPhotoCopies : PhotoCopies {
     override suspend fun publish(copy: String) = false
     override suspend fun isPublished(copy: String) = false
     override suspend fun discardUnpublished(copy: String) = Unit
+    override suspend fun deleteOwn(photo: String) = Unit
 }

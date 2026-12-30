@@ -22,6 +22,7 @@ import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
@@ -41,12 +42,14 @@ import purenav.core.data.PermissionStatus
 import purenav.core.data.PhotoCopies
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
+import purenav.core.db.ShownVersionDao
 import purenav.core.model.MediaWire
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakePhotoCopies
+import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(CopiesModule::class, DatabaseModule::class, SourceModule::class, PermissionModule::class)
@@ -67,7 +70,11 @@ class EditorVisitTest {
     @BindValue
     val source: MediaSource = FakeMediaSource(gallery)
 
-    private val written = FakePhotoCopies { id, place -> (source as FakeMediaSource).publish(gallery + wire(id, place.name, width = 75)) }
+    private var photos = gallery
+
+    private val written = FakePhotoCopies(onDeleted = { id -> galleryBecomes(photos.filter { it.id != id }) }) { id, place ->
+        galleryBecomes(photos + wire(id, place.name, width = 175 - id.toInt()))
+    }
 
     @BindValue
     val copies: PhotoCopies = written
@@ -78,10 +85,59 @@ class EditorVisitTest {
     private val stored = FakeEditDraftDao()
 
     @BindValue
+    val shownVersions: ShownVersionDao = FakeShownVersionDao()
+
+    @BindValue
     val drafts: EditDraftDao = stored
 
     @BindValue
     val dao: MediaDao = FakeMediaDao()
+
+    @Test
+    fun undoShowsTheOriginalAndRedoTheCrop() {
+        val app = inTheEditor()
+        cropAndSave()
+        awaitNode("Photo 5, 75 × 100")
+        compose.onNodeWithContentDescription("Redo").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Undo").performClick()
+        awaitNode(VIEWED)
+        compose.onNodeWithContentDescription("Undo").assertIsNotEnabled()
+        app.recreate()
+        awaitNode(VIEWED)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Redo").performClick()
+        awaitNode("Photo 5, 75 × 100")
+        assertEquals(0, written.deleted.size)
+    }
+
+    @Test
+    fun aCropAfterAnUndoReplacesTheUndoneOne() {
+        inTheEditor()
+        cropAndSave()
+        awaitNode("Photo 5, 75 × 100")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Undo").performClick()
+        awaitNode(VIEWED)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Edit").performClick()
+        awaitNode("Photo 5 to crop")
+        compose.waitForIdle()
+        assertEquals("100 × 100", keptSize())
+        cropAndSave()
+        awaitNode("Photo 5, 74 × 100")
+        compose.waitForIdle()
+        assertEquals(listOf("content://media/external/images/media/100"), written.deleted.toList())
+        assertEquals(10, photos.size)
+        compose.onNodeWithContentDescription("Redo").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Undo").performClick()
+        awaitNode(VIEWED)
+    }
+
+    @Test
+    fun aPhotoWithoutEditsHasNothingToUndo() {
+        onPhoto5()
+        compose.onNodeWithContentDescription("Undo").assertDoesNotExist()
+    }
 
     @Test
     fun saveShowsTheCropOnThePhotoAndInItsCell() {
@@ -134,7 +190,9 @@ class EditorVisitTest {
         cropTheTopLeftCorner()
         val cropped = keptSize()
         compose.onNodeWithText("Save").performClick()
-        compose.waitUntil(5_000) { stored.rows.single().copyUri != null }
+        awaitNode("Saving")
+        compose.waitForIdle()
+        assertNotNull(stored.rows.single().copyUri)
         endAndRestart(app)
         awaitNode("Photo 5 to crop")
         compose.waitForIdle()
@@ -219,6 +277,11 @@ class EditorVisitTest {
         awaitNoDraft()
     }
 
+    private fun galleryBecomes(photos: List<MediaWire>) {
+        this.photos = photos
+        (source as FakeMediaSource).publish(photos)
+    }
+
     private fun wire(id: Long, name: String, width: Int = 100) =
         MediaWire(id, "content://media/external/images/media/$id", width, 100, 0, id, "image/jpeg", null, name, "DCIM/")
 
@@ -227,6 +290,11 @@ class EditorVisitTest {
         compose.onNodeWithContentDescription(VIEWED).assertIsDisplayed()
         compose.onNodeWithContentDescription("Photo 5 to crop").assertDoesNotExist()
         awaitNoDraft()
+    }
+
+    private fun cropAndSave() {
+        cropTheTopLeftCorner()
+        compose.onNodeWithText("Save").performClick()
     }
 
     private fun cropTheTopLeftCorner() {

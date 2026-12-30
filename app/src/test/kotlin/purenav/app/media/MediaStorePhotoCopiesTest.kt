@@ -75,6 +75,12 @@ class MediaStorePhotoCopiesTest {
         copies.publish(published)
         copies.discardUnpublished(published)
         assertEquals(1, gallery.rows.size)
+        gallery.refuses = true
+        copies.deleteOwn(published)
+        assertEquals(1, gallery.rows.size)
+        gallery.refuses = false
+        copies.deleteOwn(published)
+        assertEquals(0, gallery.rows.size)
     }
 
     @Test
@@ -160,7 +166,7 @@ class FileGallery : ContentProvider() {
         return 1
     }
 
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = if (rows.remove(ContentUris.parseId(uri)) == null) 0 else 1
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = if (refuses) throw SecurityException("Not yours") else if (rows.remove(ContentUris.parseId(uri)) == null) 0 else 1
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor = ParcelFileDescriptor.open(fileOf(uri), ParcelFileDescriptor.parseMode(mode))
 

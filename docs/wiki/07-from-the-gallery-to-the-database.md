@@ -120,7 +120,9 @@ list of places to remember.
 
 An edit is a file of its own. The original stays as it is, and the edited copy lies next to it. Without help, the
 grid would fill up with near twins. So the repository hands out a photo and its edits as **one photo with several
-versions**, and the newest version is the picture that people see. The grid puts the number of versions on the cell.
+versions**. People see the newest version, or an older one after an undo
+([chapter 16](16-an-edit-waits-in-the-database.md)). The grid puts the number of versions on the cell, the undone ones
+included.
 
 **The file names say what belongs together.** `IMG_1_edit1.jpg` is the first edit of `IMG_1.jpg` in the same folder,
 and `IMG_1_edit2.jpg` is the second. We turned down a table that remembers the pairs. After a new installation the

@@ -12,11 +12,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import purenav.app.state.WhileOnScreen
 import purenav.core.data.Access
+import purenav.core.data.EditHistory
 import purenav.core.data.MediaRepository
 import purenav.core.data.PermissionStatus
 import purenav.core.data.photoStrip
+import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.nav.Route
 
@@ -25,10 +28,11 @@ class PhotoStripViewModel @AssistedInject constructor(
     @Assisted opened: Route.Viewer,
     repository: MediaRepository,
     permissions: PermissionStatus,
+    private val history: EditHistory,
 ) : ViewModel() {
     private val current = MutableStateFlow(opened.mediaId)
 
-    private val stored = repository.all.map { all -> all.photos.map { it.id } }.distinctUntilChanged()
+    private val stored = repository.all.map { it.photos }.distinctUntilChanged()
 
     val state: StateFlow<PhotoStripUiState> = combine(current, permissions.access, stored, ::stripOf)
         .stateIn(viewModelScope, WhileOnScreen, PhotoStripUiState(listOf(opened.mediaId)))
@@ -37,11 +41,19 @@ class PhotoStripViewModel @AssistedInject constructor(
         current.value = photo
     }
 
-    private fun stripOf(current: MediaId, access: Access, stored: List<MediaId>): PhotoStripUiState =
+    fun onUndo() {
+        viewModelScope.launch { history.undo(current.value) }
+    }
+
+    fun onRedo() {
+        viewModelScope.launch { history.redo(current.value) }
+    }
+
+    private fun stripOf(current: MediaId, access: Access, stored: List<MediaData>): PhotoStripUiState =
         if (access == Access.NeedsPermission) {
             PhotoStripUiState(listOf(current))
         } else {
-            PhotoStripUiState(photoStrip(stored, current, previous = state.value.photos), isStored = current in stored)
+            PhotoStripUiState(photoStrip(stored.map { it.id }, current, previous = state.value.photos), shown = stored.find { it.id == current })
         }
 
     @AssistedFactory

@@ -16,11 +16,13 @@ import purenav.core.model.MediaWire
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaRepositoryTest {
     private val source = FakeMediaSource(listOf(wire(1, dateTakenMs = 10), wire(2, dateTakenMs = 20)))
     private val dao = FakeMediaDao()
+    private val shownVersions = FakeShownVersionDao()
     private val permissions = FakePermissionStatus(Access.Granted)
 
     @Test
@@ -188,6 +190,7 @@ class MediaRepositoryTest {
 
     private fun TestScope.repository() = MediaRepository(
         dao,
+        shownVersions,
         MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope) { it is DatabaseIsFull },
     ) { it is DatabaseIsFull }
 

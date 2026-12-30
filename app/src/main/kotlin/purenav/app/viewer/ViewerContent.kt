@@ -4,11 +4,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import coil3.memory.MemoryCache
 import purenav.app.permission.AccessNeeded
 import purenav.app.transition.FlightLayer
 import purenav.app.transition.sharedMedia
@@ -41,9 +45,11 @@ fun ViewerContent(
         is ViewerUiState.NeedsAccess -> AccessNeeded("Allow access to show this photo", state.dialog, onRequestAccess, onOpenSettings)
         is ViewerUiState.Ready -> {
             val context = LocalPlatformContext.current
+            var lastSeen by remember(state.media.id) { mutableStateOf<MemoryCache.Key?>(null) }
             AsyncImage(
-                model = remember(state.media) { viewerPhotoRequest(context, state.media.contentUri) },
+                model = remember(state.media) { lastSeen?.let { viewerPhotoRequest(context, state.media.contentUri, until = it) } ?: viewerPhotoRequest(context, state.media.contentUri) },
                 contentDescription = "Photo ${state.media.id.value}, ${state.media.width} × ${state.media.height}",
+                onSuccess = { lastSeen = it.result.memoryCacheKey },
                 onError = { onPictureFailed(state.media) },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

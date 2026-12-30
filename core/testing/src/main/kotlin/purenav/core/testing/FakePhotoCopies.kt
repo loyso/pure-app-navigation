@@ -1,11 +1,15 @@
 package purenav.core.testing
 
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import purenav.core.data.CopyPlace
 import purenav.core.data.PhotoCopies
 import purenav.core.model.EditOperation
 
-class FakePhotoCopies(private val onPublished: (id: Long, place: CopyPlace) -> Unit = { _, _ -> }) : PhotoCopies {
+class FakePhotoCopies(
+    private val onDeleted: (id: Long) -> Unit = {},
+    private val onPublished: (id: Long, place: CopyPlace) -> Unit = { _, _ -> },
+) : PhotoCopies {
     data class Copy(val place: CopyPlace, val operation: EditOperation? = null, val isPublished: Boolean = false)
 
     val all = ConcurrentHashMap<String, Copy>()
@@ -37,6 +41,13 @@ class FakePhotoCopies(private val onPublished: (id: Long, place: CopyPlace) -> U
 
     override suspend fun discardUnpublished(copy: String) {
         if (!isPublished(copy)) all.remove(copy)
+    }
+
+    val deleted = CopyOnWriteArrayList<String>()
+
+    override suspend fun deleteOwn(photo: String) {
+        deleted += photo
+        onDeleted(photo.substringAfterLast('/').toLong())
     }
 
     private companion object {

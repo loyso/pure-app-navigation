@@ -94,7 +94,7 @@ More in [chapter 7](07-from-the-gallery-to-the-database.md).
 ### An edit is a new file on top of its original
 
 The app never changes a photo. An edit is a copy next to it, and the names say which files belong together. The
-screens get one photo with several versions, and the newest one is shown.
+screens get one photo with several versions. Undo and redo only choose which one is shown.
 
 We turned down changing the original, because then nobody can go back. We also turned down keeping the edit as numbers
 in the database. Other gallery apps couldn't show it, and a new installation would lose it.

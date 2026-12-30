@@ -27,6 +27,7 @@ import purenav.core.nav.Route
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ViewerViewModelTest {
@@ -296,7 +297,7 @@ class ViewerViewModelTest {
         permissions.set(access)
         source.publish(gallery)
         val indexer = MediaIndexer(source, dao, permissions, main, backgroundScope) { it is SQLException }
-        val repository = MediaRepository(dao, indexer) { it is SQLException }
+        val repository = MediaRepository(dao, FakeShownVersionDao(), indexer) { it is SQLException }
         if (listed) {
             val grid = backgroundScope.launch { repository.all.collect {} }
             runCurrent()

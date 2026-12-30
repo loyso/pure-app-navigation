@@ -42,8 +42,9 @@ see Android.
 | `Mappers.kt` | the two translations, and the place where rotation is fixed | 6 |
 | `MediaDao.kt` | the queries, and replacing the whole snapshot at once | 7 |
 | `EditDraftRow.kt`, `EditDraftDao.kt` | the table of unfinished edits | 16 |
+| `ShownVersionRow.kt`, `ShownVersionDao.kt` | the version to show after an undo | 16 |
 | `PureDatabase.kt` | the database and its version | 6 |
-| `schemas/.../1.json` to `4.json` | the written layout of each version | 6 |
+| `schemas/.../1.json` to `5.json` | the written layout of each version | 6 |
 
 ### `core/data`: how photos get in and out
 
@@ -57,7 +58,8 @@ see Android.
 | `PhotoLookup.kt` | one photo: found, waiting, missing | 7, 4 |
 | `ContinuationStore.kt`, `EditDraft.kt` | an unfinished edit, stored until its editor leaves the back stack | 16 |
 | `EditSaver.kt` | saves an edit in steps, and finds out how far an earlier save got | 16 |
-| `PhotoCopies.kt` | what the app needs to write a new picture | 16 |
+| `EditHistory.kt` | undo and redo | 16 |
+| `PhotoCopies.kt` | what the app needs to write and delete its own pictures | 16 |
 | `EditStack.kt` | which photos are edits of which original, and the version to show | 7 |
 | `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
@@ -71,7 +73,7 @@ see Android.
 | File | Stands in for | Chapter |
 |---|---|---|
 | `FakeRouteStack.kt` | the back stack | 3, 12 |
-| `FakeMediaDao.kt`, `FakeEditDraftDao.kt` | the database | 12 |
+| `FakeMediaDao.kt`, `FakeEditDraftDao.kt`, `FakeShownVersionDao.kt` | the database | 12 |
 | `FakeMediaSource.kt` | the gallery | 12 |
 | `FakePhotoCopies.kt` | the pictures that the app writes | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
@@ -127,7 +129,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `ViewerUiState.kt` | everything that the photo screen can show | 10 |
 | `ViewerViewModel.kt` | makes that state, for one route | 10, 9 |
 | `PhotoStripUiState.kt`, `PhotoStripViewModel.kt` | the row of photos for one visit | 10 |
-| `EditButton.kt` | opens the editor | 16 |
+| `EditBar.kt` | undo, redo, and the button that opens the editor | 16 |
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
 | `ViewerContent.kt` | draws | 10, 11 |
 | `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
@@ -147,7 +149,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `media/MediaStoreSource.kt` | reads the phone's gallery | 7, 6 |
-| `media/MediaStorePhotoCopies.kt` | crops a photo and writes the copy | 16 |
+| `media/MediaStorePhotoCopies.kt` | crops a photo, writes the copy, and deletes undone ones | 16 |
 | `media/NoPhotoCopies.kt` | the same before Android 10: no copies | 16 |
 | `permission/AndroidPermissionStatus.kt` | asks Android what is allowed | 8 |
 | `permission/AccessRequest.kt` | shows the dialog, or opens the settings | 8 |

@@ -64,7 +64,11 @@ class MediaStorePhotoCopies(
     }
 
     override suspend fun discardUnpublished(copy: String) {
-        if (!isPublished(copy)) withContext(io) { unlessRefused { resolver.delete(Uri.parse(copy), null, null) } }
+        if (!isPublished(copy)) deleteOwn(copy)
+    }
+
+    override suspend fun deleteOwn(photo: String) {
+        withContext(io) { unlessRefused { resolver.delete(Uri.parse(photo), null, null) } }
     }
 
     private fun <T> unlessRefused(request: () -> T): T? = try {

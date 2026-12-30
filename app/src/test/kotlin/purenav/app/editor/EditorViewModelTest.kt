@@ -16,7 +16,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import purenav.core.data.Access
 import purenav.core.data.ContinuationStore
+import purenav.core.data.CopyPlace
 import purenav.core.data.EditDraft
+import purenav.core.data.EditSaver
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.model.CropFrame
@@ -28,13 +30,15 @@ import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakePhotoCopies
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorViewModelTest {
     private val main = StandardTestDispatcher()
-    private val gallery = FakeMediaSource(listOf(MediaWire(7, URI, 400, 300, 0, 0, "image/jpeg", null)))
+    private val gallery = FakeMediaSource(listOf(MediaWire(7, URI, 400, 300, 0, 0, "image/jpeg", null, "IMG_7.jpg", "DCIM/")))
     private val drafts = FakeEditDraftDao()
-    private val continuations = ContinuationStore(drafts) { it is SQLException }
+    private val copies = FakePhotoCopies()
+    private val continuations = ContinuationStore(drafts, copies) { it is SQLException }
     private val moved = CropFrame(0.1f, 0.2f, 0.9f, 0.8f)
 
     @BeforeTest
@@ -45,6 +49,40 @@ class EditorViewModelTest {
     @AfterTest
     fun resetMain() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun theWholePhotoIsNothingToSave() = runTest(main) {
+        val vm = viewModel()
+        runCurrent()
+        vm.onSave()
+        runCurrent()
+        assertEquals(Save.NotStarted, (vm.state.value as EditorUiState.Cropping).save)
+        assertEquals(0, copies.all.size)
+    }
+
+    @Test
+    fun aFailedSaveKeepsTheFrameAndCanBeTriedAgain() = runTest(main) {
+        copies.canWrite = false
+        val vm = viewModel()
+        runCurrent()
+        vm.onFrameMoved(moved)
+        vm.onSave()
+        assertEquals(Save.Running, (vm.state.value as EditorUiState.Cropping).save)
+        runCurrent()
+        assertEquals(EditorUiState.Cropping(draft(CropFrame.WholePhoto), moved, Save.Failed), vm.state.value)
+        assertEquals(0, copies.all.size)
+        assertEquals(true, (vm.state.value as EditorUiState.Cropping).canSave)
+    }
+
+    @Test
+    fun aCropThatWasSavedBeforeTheProcessEndedIsDone() = runTest(main) {
+        val copy = checkNotNull(copies.create(CopyPlace(null, "DCIM/", "IMG_7_edit1.jpg")))
+        copies.publish(copy)
+        continuations.begin(draft(moved).copy(copy = copy))
+        val vm = viewModel()
+        runCurrent()
+        assertEquals(Save.Done, (vm.state.value as EditorUiState.Cropping).save)
     }
 
     @Test
@@ -110,7 +148,7 @@ class EditorViewModelTest {
     private fun draft(frame: CropFrame) = EditDraft(MediaId(7), URI, 400, 300, EditOperation.Crop(frame))
 
     private fun TestScope.viewModel(photo: Long = 7, repository: MediaRepository = repository()) =
-        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository)
+        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository, EditSaver(continuations, copies, repository))
 
     private fun TestScope.repository(): MediaRepository {
         val dao = FakeMediaDao()

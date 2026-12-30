@@ -9,12 +9,28 @@ import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
 import purenav.core.model.MediaId
 import purenav.core.testing.FakeEditDraftDao
+import purenav.core.testing.FakePhotoCopies
 
 class ContinuationStoreTest {
     private val dao = FakeEditDraftDao()
-    private val store = ContinuationStore(dao) { it is DatabaseIsFull }
+    private val copies = FakePhotoCopies()
+    private val store = ContinuationStore(dao, copies) { it is DatabaseIsFull }
     private val draft = EditDraft(MediaId(7), "content://media/external/images/media/7", 400, 300, EditOperation.Crop(CropFrame.WholePhoto))
     private val crop = EditOperation.Crop(CropFrame(0.25f, 0f, 0.75f, 0.5f))
+
+    @Test
+    fun aDraftThatIsNotKeptTakesItsUnfinishedCopyAlong() = runTest {
+        val unfinished = checkNotNull(copies.create(CopyPlace(null, "DCIM/", "a_edit1.jpg")))
+        val finished = checkNotNull(copies.create(CopyPlace(null, "DCIM/", "b_edit1.jpg")))
+        copies.publish(finished)
+        store.begin(draft)
+        store.noteCopy(MediaId(7), unfinished)
+        store.begin(draft.copy(photo = MediaId(8), copy = finished))
+        assertEquals(unfinished, store.find(MediaId(7))?.copy)
+        store.keepOnly(emptyList())
+        assertEquals(setOf(finished), copies.all.keys)
+        assertNull(store.find(MediaId(8)))
+    }
 
     @Test
     fun aDraftComesBackAsItWasLastChanged() = runTest {

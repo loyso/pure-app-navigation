@@ -10,4 +10,5 @@ data class EditDraftRow(
     val width: Int,
     val height: Int,
     val operation: String,
+    val copyUri: String? = null,
 )

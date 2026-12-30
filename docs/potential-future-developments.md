@@ -14,44 +14,31 @@ What this app could grow into, in the order we would build it.
 
 | # | Item | Needs first |
 |---|------|-------------|
-| 1 | [A crop editor](#1-a-crop-editor) | nothing |
-| 2 | [A fuller interface](#2-a-fuller-interface) | nothing |
-| 3 | [Video](#3-video) | nothing; easier after 2 |
-| 4 | [Paging for very large galleries](#4-paging-for-very-large-galleries) | nothing |
-| 5 | [An offline archive on memory cards](#5-an-offline-archive-on-memory-cards) | 4 for big archives |
-| 6 | [Storage that users own](#6-storage-that-users-own) | the groundwork of 5 |
-| 7 | [Background sync with WorkManager](#7-background-sync-with-workmanager) | 6 |
-| 8 | [Accounts on a small backend](#8-accounts-on-a-small-backend) | nothing |
-| 9 | [Baseline Profiles and Macrobenchmark](#9-baseline-profiles-and-macrobenchmark) | a phone to measure on |
-| 10 | [Two-phase start and prefetching](#10-two-phase-start-and-prefetching) | the numbers from 9 |
-| 11 | [Settings with DataStore](#11-settings-with-datastore) | nothing |
-| 12 | [Tablet layouts](#12-tablet-layouts) | nothing |
-| 13 | [One module per feature](#13-one-module-per-feature) | more screens |
-| 14 | [Glide in place of Coil](#14-glide-in-place-of-coil) | a reason |
+| 1 | [A fuller interface](#1-a-fuller-interface) | nothing |
+| 2 | [Video](#2-video) | nothing; easier after 1 |
+| 3 | [Paging for very large galleries](#3-paging-for-very-large-galleries) | nothing |
+| 4 | [An offline archive on memory cards](#4-an-offline-archive-on-memory-cards) | 3 for big archives |
+| 5 | [Storage that users own](#5-storage-that-users-own) | the groundwork of 4 |
+| 6 | [Background sync with WorkManager](#6-background-sync-with-workmanager) | 5 |
+| 7 | [Accounts on a small backend](#7-accounts-on-a-small-backend) | nothing |
+| 8 | [Baseline Profiles and Macrobenchmark](#8-baseline-profiles-and-macrobenchmark) | a phone to measure on |
+| 9 | [Two-phase start and prefetching](#9-two-phase-start-and-prefetching) | the numbers from 8 |
+| 10 | [Settings with DataStore](#10-settings-with-datastore) | nothing |
+| 11 | [Tablet layouts](#11-tablet-layouts) | nothing |
+| 12 | [One module per feature](#12-one-module-per-feature) | more screens |
+| 13 | [Glide in place of Coil](#13-glide-in-place-of-coil) | a reason |
 
-**Why this order.** The crop editor comes first, because only saving is missing. The interface follows, because it touches every screen and every
+**Why this order.** The interface comes first, because it touches every screen and every
 screenshot, and there will never be fewer of them. Video builds on the photo screen. Paging prepares the
 grid for an archive that is larger than one phone. Memory cards and user-owned storage follow,
 because both ask the same question:
 how can several sources share one database, when some of them are away? Speed work comes
 after there is something to measure, and structure work after there are enough screens to need it.
 
-**Items 6 and 8 are two possible directions,** and which one to take, or both, is
+**Items 5 and 7 are two possible directions,** and which one to take, or both, is
 [not decided](#two-possible-developments-not-decided). Their order here is no preference.
 
-## 1. A crop editor
-
-**Adds:** saving. The editor lets the user crop a photo, and an unfinished crop survives the end of the process. It has no
-Save button yet.
-
-**Ready:** the draft names the picture and the frame. A photo and its edits already share one cell in the grid, so a saved
-crop only needs the right file name.
-**Missing:** writing the copy. A file can't be part of a database transaction, so a process that ends in the middle must
-leave neither half a picture nor a second one.
-
-The same store could later carry an answer from one screen to another, for example from a photo picker.
-
-## 2. A fuller interface
+## 1. A fuller interface
 
 **Adds:** an About page, a manual theme switch, and layouts for languages that read from right to left.
 
@@ -102,7 +89,7 @@ Every screen in two themes and two directions would make far more pictures than 
 picture has to be able to find a mistake that no other one finds. For right to left, that is the grid with photos and the
 open menu. A plain test, without a picture, checks that every text comes from resources.
 
-## 3. Video
+## 2. Video
 
 **Adds:** videos in the grid, playback with Media3 ExoPlayer, and maybe later playback
 in the background with controls on the lock screen.
@@ -127,7 +114,7 @@ that lives without any screen.
 **Who owns the player:** several pages of the photo screen are alive at once, and only the one in the
 middle may play. **Proposal:** one player for the whole screen, handed to the page that settles.
 
-## 4. Paging for very large galleries
+## 3. Paging for very large galleries
 
 **Adds:** loading tens of thousands of photos in pieces, with Paging 3.
 
@@ -140,7 +127,7 @@ storing it writes the full list every time. Paging alone fixes only the last ste
 phone would tell. But an archive on memory cards (the next item) makes a huge grid normal.
 The photo screen would have to load its neighbors from the same pages.
 
-## 5. An offline archive on memory cards
+## 4. An offline archive on memory cards
 
 **Adds:** a family's photos on memory cards, gigabytes on each, with no network. There may be
 many cards, and only one is in the phone at a time. **The app remembers all of them:** every
@@ -216,7 +203,7 @@ way is to keep cards inside the gallery reading: less work, reading only, and no
 **Why it comes here:** its groundwork is a snapshot per source and ids of our own. Every later
 source needs both.
 
-## 6. Storage that users own
+## 5. Storage that users own
 
 **Adds:** images, videos, audio and other media in storage that belongs to the user: a
 folder, a home server, a cloud drive, a bucket. "Bring your own cloud", BYOC for short.
@@ -351,7 +338,7 @@ A folder on a memory card is a good second case, because it can disappear at any
 It needs no account, no server and no network code, and it tests the hardest part: an
 interface for a storage that promises little.
 
-## 7. Background sync with WorkManager
+## 6. Background sync with WorkManager
 
 **Adds:** work that finishes even if Android ends the app: uploads, downloads, retries.
 
@@ -360,10 +347,10 @@ interface for a storage that promises little.
 **Missing:** today it runs in the process and ends with it. That is fine for reading a
 gallery, which can start again, and wrong for a half-finished upload.
 
-**Why after 6:** nothing needs it before there is something to send. The commit design makes
+**Why after 5:** nothing needs it before there is something to send. The commit design makes
 it simpler: a worker that is stopped halfway can start again and harm nothing.
 
-## 8. Accounts on a small backend
+## 7. Accounts on a small backend
 
 **Adds:** the app's own user accounts, signed in with OAuth ("Sign in with Google" and its
 relatives), on a lightweight Firebase backend. The backend holds the account and small
@@ -409,14 +396,14 @@ to the storage. Two ways to combine them:
 Signing in to the app and giving it access to a storage remain **two different grants**.
 Someone can sign in with Google and keep the photos on a server at home.
 
-## 9. Baseline Profiles and Macrobenchmark
+## 8. Baseline Profiles and Macrobenchmark
 
 **Adds:** a faster first start, and numbers that prove it.
 
 **Ready:** one emulator test of the real app runs in CI. **Missing:** a benchmark module and a
 real phone, because an emulator's times say little.
 
-## 10. Two-phase start and prefetching
+## 9. Two-phase start and prefetching
 
 **Adds two things:**
 - **A start in phases:** building objects stays cheap, and the warm-up work runs later, off
@@ -425,15 +412,15 @@ real phone, because an emulator's times say little.
   is. Near ones get warmed up, and far ones keep only their route.
 
 **Ready:** constructors only store references, and the back stack is a list that can be
-measured. **Missing:** the numbers from 9. Without them this is speed work in the dark.
+measured. **Missing:** the numbers from 8. Without them this is speed work in the dark.
 
-## 11. Settings with DataStore
+## 10. Settings with DataStore
 
 **Adds:** more settings, such as the theme from section 2 and "sync only on Wi-Fi" from section 7.
 **Ready:** the thumbnail size is stored this way, as a live value behind an interface.
 Credentials are not settings and don't belong here in plain form.
 
-## 12. Tablet layouts
+## 11. Tablet layouts
 
 **Adds:** the grid and the photo side by side on a wide screen.
 
@@ -441,7 +428,7 @@ Credentials are not settings and don't belong here in plain form.
 **Missing:** a layout, its screenshots, and a flight that works inside one screen.
 The selected photo in the grid and the photo that a swipe ends on have to be the same one.
 
-## 13. One module per feature
+## 12. One module per feature
 
 **Adds:** faster builds and clear ownership in a larger team.
 
@@ -450,7 +437,7 @@ The selected photo in the grid and the photo that a swipe ends on have to be the
 would have to open up, and saving the back stack would have to learn about each module's
 routes. With three screens this costs more than it gives.
 
-## 14. Glide in place of Coil
+## 13. Glide in place of Coil
 
 **Adds:** closer integration with Google components that are built on Glide.
 

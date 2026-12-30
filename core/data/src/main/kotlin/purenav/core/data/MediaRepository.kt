@@ -4,6 +4,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -35,6 +36,10 @@ class MediaRepository(
         .distinctUntilChanged()
 
     fun alreadySeen(id: MediaId): MediaData? = lastSeen.find { it.id == id }
+
+    suspend fun placeOfNextEdit(id: MediaId): CopyPlace? = stackWith(id).orOnDatabaseError(null).first()?.placeOfNextEdit()
+
+    suspend fun awaitStored(contentUri: String) = indexer.awaitStored(contentUri.substringAfterLast('/').toLong())
 
     private fun stackWith(id: MediaId): Flow<EditStack?> = dao.observe(id.value)
         .map { photo -> photo?.let { nameBeforeEdits(it.displayName) } }

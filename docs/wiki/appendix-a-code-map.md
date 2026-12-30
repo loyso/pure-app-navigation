@@ -43,7 +43,7 @@ see Android.
 | `MediaDao.kt` | the queries, and replacing the whole snapshot at once | 7 |
 | `EditDraftRow.kt`, `EditDraftDao.kt` | the table of unfinished edits | 16 |
 | `PureDatabase.kt` | the database and its version | 6 |
-| `schemas/.../1.json` to `3.json` | the written layout of each version | 6 |
+| `schemas/.../1.json` to `4.json` | the written layout of each version | 6 |
 
 ### `core/data`: how photos get in and out
 
@@ -56,6 +56,8 @@ see Android.
 | `MediaRepository.kt` | the only door through which screens get photos | 7 |
 | `PhotoLookup.kt` | one photo: found, waiting, missing | 7, 4 |
 | `ContinuationStore.kt`, `EditDraft.kt` | an unfinished edit, stored until its editor leaves the back stack | 16 |
+| `EditSaver.kt` | saves an edit in steps, and finds out how far an earlier save got | 16 |
+| `PhotoCopies.kt` | what the app needs to write a new picture | 16 |
 | `EditStack.kt` | which photos are edits of which original, and the version to show | 7 |
 | `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
@@ -71,6 +73,7 @@ see Android.
 | `FakeRouteStack.kt` | the back stack | 3, 12 |
 | `FakeMediaDao.kt`, `FakeEditDraftDao.kt` | the database | 12 |
 | `FakeMediaSource.kt` | the gallery | 12 |
+| `FakePhotoCopies.kt` | the pictures that the app writes | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
 | `FakeThumbnailSizeSetting.kt` | the chosen size | 12 |
 
@@ -95,6 +98,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 |---|---|---|
 | `CoroutinesModule.kt` | the dispatchers, and the scope that lives as long as the process | 9 |
 | `DatabaseModule.kt` | the database | 9 |
+| `CopiesModule.kt` | what writes new pictures, or nothing before Android 10 | 9, 16 |
 | `SettingsModule.kt` | the store for settings | 9 |
 | `SourceModule.kt` | the real gallery | 9 |
 | `PermissionModule.kt` | the real permissions | 9 |
@@ -143,6 +147,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `media/MediaStoreSource.kt` | reads the phone's gallery | 7, 6 |
+| `media/MediaStorePhotoCopies.kt` | crops a photo and writes the copy | 16 |
+| `media/NoPhotoCopies.kt` | the same before Android 10: no copies | 16 |
 | `permission/AndroidPermissionStatus.kt` | asks Android what is allowed | 8 |
 | `permission/AccessRequest.kt` | shows the dialog, or opens the settings | 8 |
 | `permission/AccessNeeded.kt` | the text and the buttons for it | 8 |

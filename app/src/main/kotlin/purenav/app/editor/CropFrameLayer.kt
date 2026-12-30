@@ -32,7 +32,7 @@ import purenav.app.ui.Spacing
 import purenav.core.model.CropFrame
 
 @Composable
-fun CropFrameLayer(frame: CropFrame, picture: () -> Rect, size: String, onFrameMoved: (CropFrame) -> Unit, modifier: Modifier) {
+fun CropFrameLayer(frame: CropFrame, picture: () -> Rect, size: String, canMove: Boolean, onFrameMoved: (CropFrame) -> Unit, modifier: Modifier) {
     var moved by remember { mutableStateOf<CropFrame?>(null) }
     val shown = moved ?: frame
     val latest by rememberUpdatedState(shown)
@@ -46,7 +46,8 @@ fun CropFrameLayer(frame: CropFrame, picture: () -> Rect, size: String, onFrameM
                 contentDescription = "Crop frame"
                 stateDescription = size
             }
-            .pointerInput(touchTarget) {
+            .pointerInput(touchTarget, canMove) {
+                if (!canMove) return@pointerInput
                 val target = touchTarget.toPx()
                 awaitEachGesture {
                     val finger = awaitFirstDown()

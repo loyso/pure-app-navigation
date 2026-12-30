@@ -9,10 +9,12 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import purenav.core.data.ContinuationStore
+import purenav.core.data.EditSaver
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
+import purenav.core.data.PhotoCopies
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 
@@ -35,7 +37,11 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun continuationStore(dao: EditDraftDao): ContinuationStore = ContinuationStore(dao, ::isDatabaseError)
+    fun continuationStore(dao: EditDraftDao, copies: PhotoCopies): ContinuationStore = ContinuationStore(dao, copies, ::isDatabaseError)
+
+    @Provides
+    fun editSaver(continuations: ContinuationStore, copies: PhotoCopies, repository: MediaRepository): EditSaver =
+        EditSaver(continuations, copies, repository)
 
     private fun isDatabaseError(error: Throwable) = error is SQLException
 }

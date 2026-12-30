@@ -134,6 +134,16 @@ forgotten, and an app removed from recents can't run code.
 
 More in [chapter 16](16-an-edit-waits-in-the-database.md).
 
+### Saving an edit is a log of small steps
+
+A file can't take part in a database transaction. So the copy is created hidden, noted in the draft, written, and then
+published. After a restart, the app asks whether the copy is published. The answer says whether to finish or to start over.
+
+We turned down writing the picture first and noting it later. A process that ends in between would leave a picture that
+nobody knows.
+
+More in [chapter 16](16-an-edit-waits-in-the-database.md).
+
 ### Lifetimes follow the process and the back stack
 
 The database and the repository live as long as the process. A view model lives as long as its place in the

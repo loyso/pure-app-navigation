@@ -37,5 +37,4 @@ What you need to know before you change this repository. The [README](README.md)
 
 ## Pull requests
 
-One change per pull request, with its tests. Write the description as
-[skills/pr-description/SKILL.md](skills/pr-description/SKILL.md) says.
+Each one brings its tests. Write the description as [skills/pr-description/SKILL.md](skills/pr-description/SKILL.md) says.

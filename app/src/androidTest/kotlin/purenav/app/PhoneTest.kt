@@ -8,16 +8,19 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.provider.MediaStore
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -51,7 +54,7 @@ class PhoneTest {
     }
 
     @Test
-    fun picksLargeThumbnailsOpensAPhotoSwipesToTheNextAndGoesBack() {
+    fun picksLargeThumbnailsPinchesThemSmallerOpensAPhotoSwipesToTheNextAndGoesBack() {
         await("Photo $olderId", substring = false)
         await("Photo $newerId", substring = false)
         val small = widthOf("Photo $newerId")
@@ -60,6 +63,11 @@ class PhoneTest {
         compose.waitUntil(10_000) { widthOf("Photo $newerId") > small }
         InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         compose.waitUntil(10_000) { compose.onAllNodes(isPopup()).fetchSemanticsNodes().isEmpty() }
+        val large = widthOf("Photo $newerId")
+        compose.onNode(hasScrollAction()).performTouchInput {
+            pinch(start0 = center - Offset(width / 3f, 0f), end0 = center - Offset(width / 5f, 0f), start1 = center + Offset(width / 3f, 0f), end1 = center + Offset(width / 5f, 0f))
+        }
+        compose.waitUntil(10_000) { widthOf("Photo $newerId") < large }
         compose.onNodeWithContentDescription("Photo $newerId").performClick()
         await("Photo $newerId, ", substring = true)
         compose.waitForIdle()

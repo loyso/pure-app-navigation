@@ -133,7 +133,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `GridContent.kt` | draws | 10, 11 |
 | `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
 | `GridMenu.kt` | the button and the menu with the sizes, the themes and the languages | 10 |
-| `GridAnchor.kt` | keeps the middle photo in place when the thumbnails change size | 10 |
+| `GridAnchor.kt` | keeps the middle photo, or the one between two fingers, in place when the thumbnails change size | 10 |
+| `Pinch.kt` | tells a pinch from a scroll and turns it into a size | 10 |
 | `GridFlight.kt` | draws the photos on their way to their new cells when the thumbnails change size, and takes the taps meanwhile | 10 |
 | `StatusBarShade.kt` | keeps the clock readable over photos | 10 |
 

@@ -185,6 +185,15 @@ places that the photos have.*
 layer looks for the photo under the finger and opens that one, from the place where it is drawn. A scroll moves the old places
 and the new ones together, so the whole flight follows the finger.
 
+**Two fingers change the size, too.** A pinch goes through the same three sizes. The next one is chosen when the fingers have
+spread as much as the photos will grow, and from then on the photos fly there by themselves. The way back takes the same distance,
+so a trembling hand doesn't flip the size. The photo between the fingers holds still, and not the one in the middle of the screen.
+The menu shows the new size, and it stays the way for everybody who can't pinch.
+
+A pinch and a scroll can begin alike, since the fingers never land together. So a second finger stops everything for a moment. If the
+fingers then move apart or together, it is a pinch until the last one is lifted. If they move side by side, the grid scrolls on. Photos
+under them don't open.
+
 **The choice is stored, and the grid waits for it.** Reading a file takes a moment. A grid that didn't wait would
 start small and jump to large at every start. If the choice can't be saved, it holds until the app ends.
 
@@ -347,6 +356,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
   emulator changes it with the real Android. The menu fits a narrow screen in Russian, and a low one.
 - From right to left: a swipe, the flight between sizes and a tap in the middle of it, and pictures of the menu and the edit bar. Nobody who
   reads Arabic or Hebrew has seen the app.
+- A pinch: through all sizes and back, upright, with one finger at rest, out of a scroll, in the middle of a flight and from right to left.
+  Two fingers side by side still scroll. The emulator pinches once. How it feels on a phone, no test can tell.
 - Bars and a camera that the test makes up: at rest, scrolled, at the end, in landscape, and
   with some photos allowed. In the whole app, the first row doesn't move in any frame while a
   photo flies back.
@@ -367,6 +378,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredLanguage.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
+| The pinch | `app/.../gallery/Pinch.kt` |
 | The free area and the shade | `app/.../insets/SafeArea.kt`, `app/.../gallery/StatusBarShade.kt` |
 | The one image loader | `app/.../di/ImageModule.kt`, `app/.../PureApplication.kt` |
 | The saved pictures | `app/src/test/screenshots/` |

@@ -103,8 +103,8 @@ in its name.
 
 After every merge that touches code, one test runs on an emulator with the real Android
 14, the real gallery and the real database. It puts two photos into the gallery, starts
-the app, picks large thumbnails in the menu, closes it with the phone's own Back, opens a photo
-from the grid, swipes to the other, and goes back to its cell.
+the app, picks large thumbnails in the menu, closes it with the phone's own Back, pinches
+them smaller, opens a photo from the grid, swipes to the other, and goes back to its cell.
 
 It is a single path, on purpose. It exists for what no simulation can show: that the
 pieces work with the real Android. The simulated Android can't even open the app's real

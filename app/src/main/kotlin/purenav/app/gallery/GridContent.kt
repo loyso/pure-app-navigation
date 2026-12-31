@@ -83,7 +83,6 @@ fun GridContent(
     onOpenViewer: (MediaId) -> Unit,
     gridState: LazyGridState = rememberLazyGridState(),
     onChooseSize: (ThumbnailSize) -> Unit = {},
-    theme: ThemeChoice = ThemeChoice.System,
     onChooseTheme: (ThemeChoice) -> Unit = {},
     onChooseLanguage: (Language) -> Unit = {},
     onOpenAbout: () -> Unit = {},
@@ -110,7 +109,7 @@ fun GridContent(
                     GridMenu(
                         size = state.size,
                         onChooseSize = onChooseSize,
-                        theme = theme,
+                        theme = state.theme,
                         onChooseTheme = onChooseTheme,
                         onChooseLanguage = onChooseLanguage,
                         onOpenAbout = onOpenAbout,

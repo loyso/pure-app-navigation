@@ -36,7 +36,7 @@ import purenav.core.model.ThumbnailSize
 import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeThumbnailSizeSetting
+import purenav.core.testing.FakeSettingsStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +47,7 @@ class GridViewModelTest {
     private val dao by lazy { inMemoryDatabase(main, driver).mediaDao() }
     private val errors = DatabaseErrors { it is SQLException }
     private val permissions = FakePermissionStatus(Access.NeedsPermission)
-    private var thumbnailSize = FakeThumbnailSizeSetting()
+    private var settings = FakeSettingsStore()
 
     @BeforeTest
     fun setMain() {
@@ -74,11 +74,11 @@ class GridViewModelTest {
     @Test
     fun noPhotoIsShownBeforeTheSizeIsKnown() = runTest(main) {
         permissions.set(Access.Granted)
-        thumbnailSize = FakeThumbnailSizeSetting(initial = null)
+        settings = FakeSettingsStore(initial = null)
         val seen = collect(viewModel())
         advanceTimeBy(5_000)
         assertEquals(listOf<GridPhotos>(GridPhotos.Starting), seen.map { it.photos })
-        thumbnailSize.choose(ThumbnailSize.Large)
+        settings.change { it.copy(size = ThumbnailSize.Large) }
         runCurrent()
         assertEquals(ThumbnailSize.Large, seen.last().size)
         assertEquals(listOf(MediaId(2), MediaId(1)), seen.last().ids())
@@ -261,7 +261,7 @@ class GridViewModelTest {
     private suspend fun TestScope.viewModel(stored: List<MediaRow> = emptyList(), gallery: MediaSource = source): GridViewModel {
         dao.replaceSnapshot(stored)
         val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope, errors)
-        return GridViewModel(MediaRepository(dao, indexer, main, errors), indexer, permissions, thumbnailSize)
+        return GridViewModel(MediaRepository(dao, indexer, main, errors), indexer, permissions, settings)
     }
 
     private fun TestScope.collect(vm: GridViewModel): List<GridUiState> {

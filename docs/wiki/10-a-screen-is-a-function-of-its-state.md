@@ -373,9 +373,9 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The half that knows where things come from | `app/.../gallery/GridScreen.kt`, `app/.../viewer/ViewerScreen.kt` |
 | The half that draws | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The theme, messages and buttons | `app/.../ui/` |
-| The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredTheme.kt` |
+| The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredSettings.kt` |
 | The texts | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-ru/strings.xml` |
-| The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredLanguage.kt` |
+| The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredSettings.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
 | The pinch | `app/.../gallery/Pinch.kt` |

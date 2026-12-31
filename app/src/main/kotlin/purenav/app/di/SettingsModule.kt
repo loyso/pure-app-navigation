@@ -20,12 +20,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import purenav.app.settings.AndroidLanguage
-import purenav.app.settings.StoredLanguage
-import purenav.app.settings.StoredTheme
-import purenav.app.settings.StoredThumbnailSize
-import purenav.core.data.LanguageSetting
-import purenav.core.data.ThemeSetting
-import purenav.core.data.ThumbnailSizeSetting
+import purenav.app.settings.StoredSettings
+import purenav.core.data.SettingsStore
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -39,16 +35,10 @@ object SettingsModule {
 
     @Provides
     @Singleton
-    fun thumbnailSizeSetting(settings: DataStore<Preferences>): ThumbnailSizeSetting = StoredThumbnailSize(settings)
-
-    @Provides
-    @Singleton
-    fun themeSetting(settings: DataStore<Preferences>): ThemeSetting = StoredTheme(settings)
-
-    @Provides
-    @Singleton
-    fun languageSetting(@ApplicationContext context: Context, settings: DataStore<Preferences>): LanguageSetting =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) AndroidLanguage(context.getSystemService(LocaleManager::class.java)) else StoredLanguage(settings)
+    fun settingsStore(@ApplicationContext context: Context, settings: DataStore<Preferences>): SettingsStore {
+        val stored = StoredSettings(settings)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) AndroidLanguage(stored, context.getSystemService(LocaleManager::class.java)) else stored
+    }
 
     fun settings(scope: CoroutineScope, file: () -> File): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }, scope = scope, produceFile = file)

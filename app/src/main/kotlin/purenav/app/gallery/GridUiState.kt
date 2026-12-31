@@ -3,6 +3,7 @@ package purenav.app.gallery
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
 import purenav.core.model.MediaData
+import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
 data class GridUiState(
@@ -10,6 +11,7 @@ data class GridUiState(
     val photos: GridPhotos,
     val dialog: AccessDialog = AccessDialog.Expected,
     val size: ThumbnailSize = ThumbnailSize.Small,
+    val theme: ThemeChoice = ThemeChoice.System,
 )
 
 sealed interface GridPhotos {

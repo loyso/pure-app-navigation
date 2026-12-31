@@ -38,22 +38,18 @@ import purenav.app.testing.capturePixels
 import purenav.app.testing.inMemoryDatabase
 import purenav.app.transition.flightTime
 import purenav.core.data.Access
-import purenav.core.data.LanguageSetting
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
-import purenav.core.data.ThemeSetting
-import purenav.core.data.ThumbnailSizeSetting
+import purenav.core.data.SettingsStore
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.PureDatabase
 import purenav.core.db.ShownVersionDao
 import purenav.core.db.StackRow
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeLanguageSetting
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeThemeSetting
-import purenav.core.testing.FakeThumbnailSizeSetting
+import purenav.core.testing.FakeSettingsStore
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, DaoModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class)
@@ -77,13 +73,7 @@ class PhotoFlightTest {
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
     @BindValue
-    val sizes: ThumbnailSizeSetting = FakeThumbnailSizeSetting()
-
-    @BindValue
-    val theme: ThemeSetting = FakeThemeSetting()
-
-    @BindValue
-    val language: LanguageSetting = FakeLanguageSetting()
+    val settings: SettingsStore = FakeSettingsStore()
 
     @BindValue
     val database: PureDatabase = inMemoryDatabase()

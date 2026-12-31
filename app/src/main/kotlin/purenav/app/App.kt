@@ -7,9 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -26,7 +24,6 @@ import purenav.app.transition.LocalSharedTransitionScope
 import purenav.app.transition.flight
 import purenav.app.ui.PureTheme
 import purenav.app.ui.WindowFollows
-import purenav.core.model.Language
 import purenav.core.model.ThemeChoice
 import purenav.core.nav.NavBackStackAdapter
 import purenav.core.nav.Navigator
@@ -36,8 +33,6 @@ import purenav.core.nav.Route
 @Composable
 fun App(
     theme: ThemeChoice,
-    onChooseTheme: (ThemeChoice) -> Unit,
-    onChooseLanguage: (Language) -> Unit,
     startRoutes: List<Route> = listOf(Route.Grid),
     links: Flow<String> = emptyFlow(),
     testLinks: Boolean = false,
@@ -46,7 +41,6 @@ fun App(
     val backStack = rememberNavBackStack(*startRoutes.toTypedArray())
     val navigator = remember(backStack) { Navigator(NavBackStackAdapter(backStack)) }
     val gridState = rememberLazyGridState()
-    val latestTheme by rememberUpdatedState(theme)
     LaunchedEffect(navigator, links, testLinks) {
         links.collect { navigator.openDeepLink(it, testLinks) }
     }
@@ -69,7 +63,7 @@ fun App(
                     popTransitionSpec = { motion.flight() },
                     predictivePopTransitionSpec = { motion.flight() },
                     entryProvider = entryProvider {
-                        galleryEntries(navigator, gridState, { latestTheme }, onChooseTheme, onChooseLanguage)
+                        galleryEntries(navigator, gridState)
                         aboutEntry(navigator)
                     },
                 )

@@ -68,6 +68,7 @@ import purenav.app.ui.Message
 import purenav.app.ui.MessageWithActions
 import purenav.app.ui.Spacing
 import purenav.core.data.Access
+import purenav.core.model.Language
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.model.PhotoTransitionKey
@@ -86,6 +87,7 @@ fun GridContent(
     onChooseSize: (ThumbnailSize) -> Unit = {},
     theme: ThemeChoice = ThemeChoice.System,
     onChooseTheme: (ThemeChoice) -> Unit = {},
+    onChooseLanguage: (Language) -> Unit = {},
     onOpenAbout: () -> Unit = {},
 ) {
     if (state.access == Access.NeedsPermission) {
@@ -112,6 +114,7 @@ fun GridContent(
                         onChooseSize = onChooseSize,
                         theme = theme,
                         onChooseTheme = onChooseTheme,
+                        onChooseLanguage = onChooseLanguage,
                         onOpenAbout = onOpenAbout,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)

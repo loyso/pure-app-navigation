@@ -26,6 +26,7 @@ import purenav.app.transition.LocalSharedTransitionScope
 import purenav.app.transition.flight
 import purenav.app.ui.PureTheme
 import purenav.app.ui.WindowFollows
+import purenav.core.model.Language
 import purenav.core.model.ThemeChoice
 import purenav.core.nav.NavBackStackAdapter
 import purenav.core.nav.Navigator
@@ -36,6 +37,7 @@ import purenav.core.nav.Route
 fun App(
     theme: ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    onChooseLanguage: (Language) -> Unit,
     startRoutes: List<Route> = listOf(Route.Grid),
     links: Flow<String> = emptyFlow(),
     testLinks: Boolean = false,
@@ -67,7 +69,7 @@ fun App(
                     popTransitionSpec = { motion.flight() },
                     predictivePopTransitionSpec = { motion.flight() },
                     entryProvider = entryProvider {
-                        galleryEntries(navigator, gridState, { latestTheme }, onChooseTheme)
+                        galleryEntries(navigator, gridState, { latestTheme }, onChooseTheme, onChooseLanguage)
                         aboutEntry(navigator)
                     },
                 )

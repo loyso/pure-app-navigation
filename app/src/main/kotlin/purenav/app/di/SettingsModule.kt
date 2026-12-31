@@ -1,6 +1,8 @@
 package purenav.app.di
 
+import android.app.LocaleManager
 import android.content.Context
+import android.os.Build
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -17,8 +19,11 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import purenav.app.settings.AndroidLanguage
+import purenav.app.settings.StoredLanguage
 import purenav.app.settings.StoredTheme
 import purenav.app.settings.StoredThumbnailSize
+import purenav.core.data.LanguageSetting
 import purenav.core.data.ThemeSetting
 import purenav.core.data.ThumbnailSizeSetting
 
@@ -39,6 +44,11 @@ object SettingsModule {
     @Provides
     @Singleton
     fun themeSetting(settings: DataStore<Preferences>): ThemeSetting = StoredTheme(settings)
+
+    @Provides
+    @Singleton
+    fun languageSetting(@ApplicationContext context: Context, settings: DataStore<Preferences>): LanguageSetting =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) AndroidLanguage(context.getSystemService(LocaleManager::class.java)) else StoredLanguage(settings)
 
     fun settings(scope: CoroutineScope, file: () -> File): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }, scope = scope, produceFile = file)

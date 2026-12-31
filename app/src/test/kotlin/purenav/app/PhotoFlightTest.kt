@@ -36,6 +36,7 @@ import purenav.app.testing.PicturesRule
 import purenav.app.testing.capturePixels
 import purenav.app.transition.flightTime
 import purenav.core.data.Access
+import purenav.core.data.LanguageSetting
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
 import purenav.core.data.ThemeSetting
@@ -46,6 +47,7 @@ import purenav.core.db.MediaRow
 import purenav.core.db.ShownVersionDao
 import purenav.core.model.MediaWire
 import purenav.core.testing.FakeEditDraftDao
+import purenav.core.testing.FakeLanguageSetting
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
@@ -79,6 +81,9 @@ class PhotoFlightTest {
 
     @BindValue
     val theme: ThemeSetting = FakeThemeSetting()
+
+    @BindValue
+    val language: LanguageSetting = FakeLanguageSetting()
 
     private val slowRead = SlowDao(FakeMediaDao())
 

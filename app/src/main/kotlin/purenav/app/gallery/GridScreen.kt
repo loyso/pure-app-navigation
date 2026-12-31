@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import purenav.app.permission.rememberAccessRequest
+import purenav.core.model.Language
 import purenav.core.model.MediaId
 import purenav.core.model.ThemeChoice
 
@@ -16,6 +17,7 @@ fun GridScreen(
     onOpenViewer: (MediaId) -> Unit,
     theme: ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    onChooseLanguage: (Language) -> Unit,
     onOpenAbout: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -34,6 +36,7 @@ fun GridScreen(
         onChooseSize = vm::onChooseSize,
         theme = theme,
         onChooseTheme = onChooseTheme,
+        onChooseLanguage = onChooseLanguage,
         onOpenAbout = onOpenAbout,
     )
 }

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">ru</string>
+
+    <string name="back">Назад</string>
+    <string name="try_again">Повторить попытку</string>
+
+    <string name="allow_access">Разрешить доступ</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="pick_more">Выбрать ещё</string>
+    <string name="access_for_photos">Разрешите доступ, чтобы увидеть здесь свои фото</string>
+    <string name="access_for_photo">Разрешите доступ, чтобы увидеть это фото</string>
+
+    <string name="loading_photos">Загрузка фото…</string>
+    <string name="loading_photo">Загрузка фото…</string>
+    <string name="gallery_unreadable">Не удалось прочитать галерею</string>
+    <string name="gallery_unstorable">Не удалось сохранить список фото. Возможно, в памяти нет места</string>
+    <string name="no_photos">Фото пока нет</string>
+    <string name="showing_picked">Показаны выбранные вами фото</string>
+
+    <string name="menu">Меню</string>
+    <string name="photo_size">Размер фото</string>
+    <string name="photo_size_small">Мелкий</string>
+    <string name="photo_size_medium">Средний</string>
+    <string name="photo_size_large">Крупный</string>
+    <string name="theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="language">Язык</string>
+
+    <string name="photo">Фото %1$d</string>
+    <plurals name="photo_with_versions">
+        <item quantity="one">Фото %1$d, %2$d версия</item>
+        <item quantity="few">Фото %1$d, %2$d версии</item>
+        <item quantity="many">Фото %1$d, %2$d версий</item>
+        <item quantity="other">Фото %1$d, %2$d версии</item>
+    </plurals>
+    <string name="version_count">%1$d</string>
+    <string name="photo_with_dimensions">Фото %1$d, %2$d × %3$d</string>
+    <string name="photo_position">%1$d из %2$d</string>
+    <string name="next_photo">Следующее фото</string>
+    <string name="previous_photo">Предыдущее фото</string>
+    <string name="photo_unopenable">Не удалось открыть это фото</string>
+    <string name="photo_not_found">Этого фото больше нет в галерее</string>
+    <string name="photo_not_among_picked">Это фото удалено, или вы не разрешили приложению его видеть</string>
+
+    <string name="edit">Изменить</string>
+    <string name="undo">Отменить</string>
+    <string name="redo">Вернуть</string>
+    <string name="rotate">Повернуть</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="saving">Сохранение</string>
+    <string name="save_failed">Не удалось сохранить фото. Возможно, в памяти нет места</string>
+    <string name="photo_to_crop">Фото %1$d, обрезка</string>
+    <string name="photo_rotated">Фото %1$d, повёрнуто на %2$d°</string>
+    <string name="crop_frame">Рамка обрезки</string>
+    <string name="crop_dimensions">%1$d × %2$d</string>
+
+    <string name="about">О приложении</string>
+    <string name="about_app">Просмотр, обрезка и поворот фото на этом телефоне. Приложение не может выходить в интернет.</string>
+    <string name="version">Версия %1$s</string>
+    <string name="libraries">Библиотеки</string>
+    <string name="license_public_domain">Общественное достояние</string>
+</resources>

@@ -23,6 +23,7 @@ see Android.
 | `PhotoName.kt` | the name of a file, split into the original's name and the number of the edit | 7 |
 | `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
 | `ThumbnailSize.kt` | small, medium or large | 10 |
+| `Language.kt` | English or Russian | 10 |
 | `ThemeChoice.kt` | light, dark, or whatever the phone has | 10 |
 
 ### `core/nav`: where the user is
@@ -67,7 +68,7 @@ see Android.
 | `Access.kt` | which permissions to ask for, and what the answer means | 8 |
 | `PermissionStatus.kt` | access as a value that can be watched | 8 |
 | `ThumbnailSizeSetting.kt` | the promise to know the chosen size | 10 |
-| `ThemeSetting.kt` | the same for the theme | 10 |
+| `ThemeSetting.kt`, `LanguageSetting.kt` | the same for the theme and the language | 10 |
 | `AccessDialog.kt` | whether Android will still show its dialog | 8 |
 
 ### `core/testing`: stand-ins
@@ -79,7 +80,7 @@ see Android.
 | `FakeMediaSource.kt` | the gallery | 12 |
 | `FakePhotoCopies.kt` | the pictures that the app writes | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
-| `FakeThumbnailSizeSetting.kt`, `FakeThemeSetting.kt` | the chosen size and theme | 12 |
+| `FakeThumbnailSizeSetting.kt`, `FakeThemeSetting.kt`, `FakeLanguageSetting.kt` | the chosen size, theme and language | 12 |
 
 ## The app
 
@@ -90,12 +91,13 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `App.kt` | the back stack, the shared layer, and the display | 1, 3, 11 |
-| `AppViewModel.kt` | the chosen theme, for the whole app | 10 |
+| `AppUiState.kt`, `AppViewModel.kt` | the chosen theme and language, for the whole app | 10 |
 | `MainActivity.kt` | the window, and the door for links | 4, 9 |
 | `PureApplication.kt` | the process: it gives Coil the one image loader | 9, 10 |
 | `AndroidManifest.xml` in `app/src/main` | permissions, and the addresses that open the app | 4, 8 |
 | `themes.xml` in `app/src/main/res/values` and `values-night` | the window's color before the app draws, by day and at night | 10 |
-| `strings.xml` in `app/src/main/res/values` | every text of the app | 10 |
+| `strings.xml` in `app/src/main/res/values` and `values-ru` | every text of the app, in English and in Russian | 10 |
+| `languages.xml` in `app/src/main/res/xml` | the languages that the phone's settings offer for the app | 10 |
 | `AndroidManifest.xml` in `app/src/debug` | the test address, in debug builds only | 4 |
 
 ### `di`: how things are built
@@ -130,7 +132,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `GridScreen.kt` | connects the state to the drawing | 10, 8 |
 | `GridContent.kt` | draws | 10, 11 |
 | `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
-| `GridMenu.kt` | the button and the menu with the sizes and the themes | 10 |
+| `GridMenu.kt` | the button and the menu with the sizes, the themes and the languages | 10 |
 | `GridAnchor.kt` | keeps the middle photo in place when the thumbnails change size | 10 |
 | `GridFlight.kt` | draws the photos on their way to their new cells when the thumbnails change size, and takes the taps meanwhile | 10 |
 | `StatusBarShade.kt` | keeps the clock readable over photos | 10 |
@@ -177,6 +179,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 |---|---|---|
 | `ui/PureTheme.kt` | colors, letters and shapes for the whole app | 10 |
 | `ui/WindowFollows.kt` | the icons of the bars, and the next start, in the chosen theme | 10 |
+| `ui/Speak.kt` | the language in use, and changing it before Android 13 | 10 |
 | `ui/Spacing.kt` | the three distances that the library doesn't give | 10 |
 | `ui/Message.kt` | one text in the middle of the screen | 10 |
 | `ui/MessageWithActions.kt` | a text with something to tap under it | 10 |
@@ -193,7 +196,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `StoredChoice.kt` | one choice out of a few, kept in DataStore | 10 |
-| `StoredThumbnailSize.kt`, `StoredTheme.kt` | the two choices | 10 |
+| `StoredThumbnailSize.kt`, `StoredTheme.kt`, `StoredLanguage.kt` | the three choices | 10 |
+| `AndroidLanguage.kt` | the language from Android 13 on, kept by Android | 10 |
 
 ### `insets`: the edge of the screen
 
@@ -228,6 +232,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
 | `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
 | `ThemeTest.kt` | a chosen theme against the phone's, in the real app | 10 |
+| `LanguageTest.kt` | a change of the language in the running app | 10 |
 | `TextsTest.kt` | no text is fixed in the code | 10 |
 | `LibrariesTest.kt` | the About page names every library that the release contains | 12 |
 | `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |

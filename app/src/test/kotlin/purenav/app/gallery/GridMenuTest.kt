@@ -24,6 +24,8 @@ import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import purenav.core.model.Language
 import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
@@ -34,6 +36,7 @@ class GridMenuTest {
 
     private var size by mutableStateOf(ThumbnailSize.Small)
     private var theme by mutableStateOf(ThemeChoice.System)
+    private var language: Language? = null
     private var aboutOpened = 0
 
     @Test
@@ -48,7 +51,7 @@ class GridMenuTest {
     fun holdsTheSizesTheThemesAndAbout() {
         show()
         open()
-        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size + 1)
+        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size + Language.entries.size + 1)
         (ThumbnailSize.entries + ThemeChoice.entries).forEach {
             compose.onNodeWithText(it.name).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
         }
@@ -87,6 +90,24 @@ class GridMenuTest {
     }
 
     @Test
+    fun theLanguagesAreSmallLettersAndTheOneInUseIsMarked() {
+        show()
+        open()
+        compose.onNodeWithText("en").assertIsSelected()
+        compose.onNodeWithText("ru").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Русский").performClick()
+        assertEquals(Language.Russian, language)
+    }
+
+    @Test
+    @Config(qualifiers = "ru")
+    fun onARussianPhoneRussianIsMarked() {
+        compose.setContent { GridMenu(size, onChooseSize = {}, theme, onChooseTheme = {}, onChooseLanguage = {}, onOpenAbout = {}) }
+        compose.onNodeWithContentDescription("Меню").performClick()
+        compose.onNodeWithText("ru").assertIsSelected()
+    }
+
+    @Test
     fun aboutClosesTheMenuAndOpensThePage() {
         show()
         open()
@@ -98,13 +119,13 @@ class GridMenuTest {
     @Test
     fun closedAfterARestore() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onOpenAbout = { aboutOpened++ }) }
+        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onChooseLanguage = { language = it }, onOpenAbout = { aboutOpened++ }) }
         open()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNode(isPopup()).assertDoesNotExist()
     }
 
-    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onOpenAbout = { aboutOpened++ }) }
+    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onChooseLanguage = { language = it }, onOpenAbout = { aboutOpened++ }) }
 
     private fun open() {
         compose.onNodeWithContentDescription("Menu").performClick()

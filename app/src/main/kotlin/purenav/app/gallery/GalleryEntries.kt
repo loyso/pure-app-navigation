@@ -13,6 +13,7 @@ import purenav.app.transition.isArriving
 import purenav.app.transition.isLeaving
 import purenav.app.transition.touchableWhile
 import purenav.app.viewer.ViewerScreen
+import purenav.core.model.Language
 import purenav.core.model.ThemeChoice
 import purenav.core.nav.Navigator
 import purenav.core.nav.Route
@@ -22,6 +23,7 @@ fun EntryProviderScope<NavKey>.galleryEntries(
     gridState: LazyGridState,
     theme: () -> ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    onChooseLanguage: (Language) -> Unit,
 ) {
     entry<Route.Grid> {
         GridScreen(
@@ -30,6 +32,7 @@ fun EntryProviderScope<NavKey>.galleryEntries(
             onOpenViewer = navigator::openViewer,
             theme = theme(),
             onChooseTheme = onChooseTheme,
+            onChooseLanguage = onChooseLanguage,
             onOpenAbout = navigator::openAbout,
         )
     }

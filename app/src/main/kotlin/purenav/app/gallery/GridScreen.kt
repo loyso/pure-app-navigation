@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import purenav.app.permission.AskForVideosOnce
 import purenav.app.permission.rememberAccessRequest
 import purenav.core.model.MediaId
 
@@ -16,6 +17,7 @@ fun GridScreen(vm: GridViewModel, gridState: LazyGridState, onOpenViewer: (Media
         vm.onResume()
         onPauseOrDispose {}
     }
+    AskForVideosOnce(state.access, request.ask)
     GridContent(
         state = state,
         onRequestAccess = request.ask,

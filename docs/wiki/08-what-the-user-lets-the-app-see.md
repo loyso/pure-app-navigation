@@ -28,8 +28,8 @@ way to pick more.
 Which permission to ask for depends on the Android version:
 
 - **Up to 12:** one permission for the phone's shared storage.
-- **13:** one for images.
-- **14 and later:** the one for images, together with the one for picked photos.
+- **13:** one for images and one for videos, asked together in one dialog.
+- **14 and later:** the same two, together with the one for picked photos.
 
 Then the answers have to be read, and that depends on the version too. An old
 storage permission means nothing on a new phone.
@@ -42,6 +42,14 @@ it runs in milliseconds.
 
 What remains on the Android side is one question, asked for each name on the
 list: granted or not? It contains no decision, so there is little to get wrong.
+
+## Someone who allowed photos before there were videos
+
+The first versions asked only for images. After an update, such a phone still shows its photos, and no videos. Android
+leaves them out without an error, so the grid would look complete.
+
+`Granted` still means that the app sees the photos. If the permission for videos is missing next to it, the grid
+asks for it by itself, once for each start. If the answer is no, the photos stay as they were.
 
 ## Nobody rings when it changes
 
@@ -176,6 +184,7 @@ is only as complete as the access behind it.**
 
 - The rules: a table of versions and permissions, and one rule for all versions:
   granting everything the app asks for gives full access.
+- Someone who allowed only photos is asked for videos once.
 - The Android side, on a simulated Android: nothing, all, picked photos, and a
   later grant and withdrawal noticed after looking again.
 - The grid: no photos without access even with rows in the table, picked photos,
@@ -200,8 +209,9 @@ is only as complete as the access behind it.**
 | Asking Android | `app/.../permission/AndroidPermissionStatus.kt` |
 | Will the dialog still come? | `core/data/.../AccessDialog.kt` |
 | Asking, and opening the settings | `app/.../permission/AccessRequest.kt` |
+| Asking for videos after an update | `app/.../permission/AskForVideosOnce.kt` |
 | The buttons | `app/.../permission/AccessNeeded.kt` |
 | Looking again | `app/.../gallery/GridScreen.kt`, `app/.../viewer/ViewerScreen.kt` |
 | What the grid shows | `app/.../gallery/GridViewModel.kt`, `app/.../gallery/GridContent.kt` |
 | When the photo screen asks, and what it says | `app/.../viewer/ViewerViewModel.kt`, `app/.../viewer/ViewerContent.kt` |
-| The three permissions | `app/src/main/AndroidManifest.xml` |
+| The permissions | `app/src/main/AndroidManifest.xml` |

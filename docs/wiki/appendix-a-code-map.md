@@ -134,6 +134,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `GridScreen.kt` | connects the state to the drawing | 10, 8 |
 | `GridContent.kt` | draws | 10, 11 |
 | `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
+| `VideoLength.kt` | the length of a video, on its cell and in words | 10 |
 | `GridMenu.kt` | the button and the menu with the sizes, the themes and the languages | 10 |
 | `GridAnchor.kt` | keeps the middle photo, or the one between two fingers, in place when the thumbnails change size | 10 |
 | `Pinch.kt` | tells a pinch from a scroll and turns it into a size | 10 |
@@ -174,6 +175,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `media/NoPhotoCopies.kt` | the same before Android 10: no copies | 16 |
 | `permission/AndroidPermissionStatus.kt` | asks Android what is allowed | 8 |
 | `permission/AccessRequest.kt` | shows the dialog, or opens the settings | 8 |
+| `permission/AskForVideosOnce.kt` | asks for videos when only photos were allowed | 8 |
 | `permission/AccessNeeded.kt` | the text and the buttons for it | 8 |
 
 ### `ui`: parts that several screens share

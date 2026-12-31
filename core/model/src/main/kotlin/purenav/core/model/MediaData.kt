@@ -8,7 +8,10 @@ data class MediaData(
     val takenAtEpochMs: Long,
     val versions: Int = 1,
     val version: Int = versions - 1,
+    val lengthMs: Long? = null,
 ) {
+    val isVideo: Boolean get() = lengthMs != null
+
     val aspectRatio: Float get() = aspectRatioOf(width, height)
 }
 

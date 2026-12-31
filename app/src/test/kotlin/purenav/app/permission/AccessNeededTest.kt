@@ -44,6 +44,6 @@ class AccessNeededTest {
     }
 
     private fun show(dialog: AccessDialog) {
-        compose.setContent { AccessNeeded("Allow access to show your photos here", dialog, { asked++ }, { opened++ }) }
+        compose.setContent { AccessNeeded("Allow access to show your photos and videos here", dialog, { asked++ }, { opened++ }) }
     }
 }

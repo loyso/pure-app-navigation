@@ -203,7 +203,7 @@ The button is there only with photos, the last row can be scrolled clear of it, 
 ## Descriptions do double duty
 
 Every photo has a description for people who use a screen reader: "Photo 42" in the
-grid, "Photo 42, 3 versions" if it has edits, and "Photo 42, 4000 × 3000" on the photo screen. The tests find photos by the same
+grid, "Photo 42, 3 versions" if it has edits, "Video 43, 1 minute, 5 seconds" for a video, and "Photo 42, 4000 × 3000" on the photo screen. The tests find photos by the same
 words, and so does the script that runs on a phone.
 
 There are no hidden marks in the app that exist only for tests. **If a test can find
@@ -211,8 +211,7 @@ something, so can a person who can't see the screen.** The words could be better
 A number says little about a photo to someone who can't see it.
 
 A screen reader takes over the swipe: the same finger movement jumps from one thing on the screen
-to the next. So **the photo says where it stands, "3 of 60", and offers "Next photo" and "Previous
-photo" as actions of its own.** The first and the last photo offer only one. A page that shows a
+to the next. So **the photo says where it stands, "3 of 60", and offers "Next" and "Previous" as actions of its own.** The first and the last photo offer only one. A page that shows a
 message instead of a photo has them too, or a damaged photo would be a dead end. An action calls
 the same function as a swipe, and the pager follows the back stack.
 

@@ -9,7 +9,7 @@
     <string name="allow_access">Allow access</string>
     <string name="open_settings">Open settings</string>
     <string name="pick_more">Pick more</string>
-    <string name="access_for_photos">Allow access to show your photos here</string>
+    <string name="access_for_photos">Allow access to show your photos and videos here</string>
     <string name="access_for_photo">Allow access to show this photo</string>
 
     <string name="loading_photos">Loading photos</string>
@@ -17,7 +17,7 @@
     <string name="gallery_unreadable">Couldn\'t read your gallery</string>
     <string name="gallery_unstorable">Couldn\'t save your list of photos. Your storage may be full</string>
     <string name="no_photos">No photos yet</string>
-    <string name="showing_picked">Showing the photos you picked</string>
+    <string name="showing_picked">Showing the photos and videos you picked</string>
 
     <string name="menu">Menu</string>
     <string name="photo_size">Photo size</string>
@@ -39,9 +39,13 @@
     </plurals>
     <string name="version_count">%1$d</string>
     <string name="photo_with_dimensions">Photo %1$d, %2$d × %3$d</string>
+    <string name="video">Video %1$d</string>
+    <string name="video_with_length">Video %1$d, %2$s</string>
+    <string name="video_with_dimensions">Video %1$d, %2$d × %3$d</string>
+    <string name="video_unopenable">Couldn\'t open this video</string>
     <string name="photo_position">%1$d of %2$d</string>
-    <string name="next_photo">Next photo</string>
-    <string name="previous_photo">Previous photo</string>
+    <string name="next_photo">Next</string>
+    <string name="previous_photo">Previous</string>
     <string name="photo_unopenable">Couldn\'t open this photo</string>
     <string name="photo_not_found">This photo is no longer in your gallery</string>
     <string name="photo_not_among_picked">This photo was deleted, or you haven\'t allowed the app to see it</string>
@@ -60,7 +64,7 @@
     <string name="crop_dimensions">%1$d × %2$d</string>
 
     <string name="about">About</string>
-    <string name="about_app">Browse, crop and rotate the photos on this phone. The app can\'t use the internet.</string>
+    <string name="about_app">Browse the photos and videos on this phone. Crop and rotate photos. The app can\'t use the internet.</string>
     <string name="version">Version %1$s</string>
     <string name="libraries">Libraries</string>
     <string name="license_apache_2" translatable="false">Apache License 2.0</string>

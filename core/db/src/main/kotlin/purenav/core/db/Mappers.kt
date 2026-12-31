@@ -15,6 +15,7 @@ fun MediaWire.toRow(): MediaRow = MediaRow(
     volume = volume,
     displayName = displayName,
     folder = folder,
+    lengthMs = lengthMs,
 )
 
 fun StackRow.toMediaData(): MediaData {
@@ -27,6 +28,7 @@ fun StackRow.toMediaData(): MediaData {
         takenAtEpochMs = dateTakenMs,
         versions = versions,
         version = version,
+        lengthMs = lengthMs,
     )
 }
 

@@ -341,10 +341,10 @@ class ViewerVisitTest {
     @Test
     fun aScreenReaderStepsThroughThePhotosWithoutSwiping() {
         val app = onPhoto(59)
-        assertSteps(hasContentDescription("Photo 59, 100 × 100"), "2 of 60", "Next photo", "Previous photo")
-        step(hasContentDescription("Photo 59, 100 × 100"), "Next photo")
+        assertSteps(hasContentDescription("Photo 59, 100 × 100"), "2 of 60", "Next", "Previous")
+        step(hasContentDescription("Photo 59, 100 × 100"), "Next")
         assertShown("Photo 58, 100 × 100")
-        step(hasContentDescription("Photo 58, 100 × 100"), "Previous photo")
+        step(hasContentDescription("Photo 58, 100 × 100"), "Previous")
         assertShown("Photo 59, 100 × 100")
         app.get().onBackPressedDispatcher.onBackPressed()
         assertLandsWithoutMoving("Photo 59")
@@ -353,22 +353,22 @@ class ViewerVisitTest {
     @Test
     fun theFirstAndTheLastPhotoOfferOneStep() {
         val app = onPhoto(60)
-        assertSteps(hasContentDescription("Photo 60, 100 × 100"), "1 of 60", "Next photo")
+        assertSteps(hasContentDescription("Photo 60, 100 × 100"), "1 of 60", "Next")
         app.newIntent(link(1))
         awaitPhoto("Photo 1, 100 × 100")
         compose.waitForIdle()
-        assertSteps(hasContentDescription("Photo 1, 100 × 100"), "60 of 60", "Previous photo")
+        assertSteps(hasContentDescription("Photo 1, 100 × 100"), "60 of 60", "Previous")
     }
 
     @Test
     fun aDamagedPhotoDoesNotTrapAScreenReader() {
         pictures.damaged = setOf(58)
         onPhoto(59)
-        step(hasContentDescription("Photo 59, 100 × 100"), "Next photo")
+        step(hasContentDescription("Photo 59, 100 × 100"), "Next")
         val message = hasText("Couldn't open this photo")
         compose.waitUntil(5_000) { compose.onAllNodes(message).fetchSemanticsNodes().isNotEmpty() }
-        assertSteps(message, "3 of 60", "Next photo", "Previous photo")
-        step(message, "Next photo")
+        assertSteps(message, "3 of 60", "Next", "Previous")
+        step(message, "Next")
         assertShown("Photo 57, 100 × 100")
     }
 

@@ -4,6 +4,7 @@ import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -25,18 +26,22 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import coil3.imageLoader
+import coil3.memory.MemoryCache
 import org.junit.After
 import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import purenav.app.transition.gridCacheKey
 
 @RunWith(AndroidJUnit4::class)
 class PhoneTest {
     private val resolver = InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
     private val older: Uri = insertPhoto()
     private val newer: Uri = insertPhoto()
+    private val video: Uri = insertVideo()
     private val olderId = ContentUris.parseId(older)
     private val newerId = ContentUris.parseId(newer)
 
@@ -51,6 +56,7 @@ class PhoneTest {
     fun removePhotos() {
         resolver.delete(older, null, null)
         resolver.delete(newer, null, null)
+        resolver.delete(video, null, null)
     }
 
     @Test
@@ -78,8 +84,26 @@ class PhoneTest {
         await("Photo $olderId", substring = false)
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Photo $olderId").assertIsDisplayed()
-        compose.onAllNodes(hasContentDescription(", ", substring = true)).assertCountEquals(0)
+        compose.onAllNodes(hasContentDescription(" × ", substring = true)).assertCountEquals(0)
         changesTheThemeAndTheLanguageUnderTheOpenMenu()
+    }
+
+    @Test
+    fun aVideoStandsInTheGridAndOpensAsItsFirstFrame() {
+        val id = ContentUris.parseId(video)
+        await("Video $id, 3 seconds", substring = false)
+        compose.waitUntil(10_000) { compose.activity.imageLoader.memoryCache?.get(MemoryCache.Key(gridCacheKey(video.toString()))) != null }
+        compose.onNodeWithContentDescription("Video $id, 3 seconds").performClick()
+        await("Video $id, 320 × 240", substring = false)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Video $id, 320 × 240").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Edit").assertDoesNotExist()
+    }
+
+    @Test
+    fun someoneWhoAllowedPhotosGetsVideosWithoutADialog() {
+        await("Photo $newerId", substring = false)
+        compose.waitUntil(10_000) { compose.activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED }
     }
 
     private fun changesTheThemeAndTheLanguageUnderTheOpenMenu() {
@@ -106,6 +130,19 @@ class PhoneTest {
         compose.waitUntil(10_000) {
             compose.onAllNodes(hasContentDescription(description, substring = substring)).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun insertVideo(): Uri {
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "purenav-phone-test-${System.nanoTime()}.mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val uri = requireNotNull(resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values))
+        val threeSeconds = InstrumentationRegistry.getInstrumentation().context.assets.open("three-seconds.mp4")
+        resolver.openOutputStream(uri).use { requireNotNull(it); threeSeconds.copyTo(it) }
+        resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+        return uri
     }
 
     private fun insertPhoto(): Uri {

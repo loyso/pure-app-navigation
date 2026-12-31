@@ -18,4 +18,5 @@ data class MediaRow(
     val folder: String? = null,
     val stackId: Long = id,
     val edit: Int = 0,
+    val lengthMs: Long? = null,
 )

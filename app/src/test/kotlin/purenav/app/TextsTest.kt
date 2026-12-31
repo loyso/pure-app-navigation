@@ -29,6 +29,7 @@ import purenav.app.gallery.GridContent
 import purenav.app.gallery.GridPhotos
 import purenav.app.gallery.GridUiState
 import purenav.app.gallery.photos
+import purenav.app.gallery.video
 import purenav.app.testing.WithFakePhotos
 import purenav.app.ui.PureTheme
 import purenav.app.viewer.EditActions
@@ -60,7 +61,7 @@ class TextsTest {
         GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Reading)),
         GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Storing)),
         GridUiState(Access.Partial, GridPhotos.Ready(emptyList())),
-        GridUiState(Access.Granted, GridPhotos.Ready(photos)),
+        GridUiState(Access.Granted, GridPhotos.Ready(photos + video(3, 65_000) + video(4, 0))),
     ) { state -> GridContent(state, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onOpenViewer = {}) }
 
     @Test
@@ -75,7 +76,9 @@ class TextsTest {
     fun aPhotoSpeaksTheUsersLanguage() = inEveryState(
         ViewerUiState.Ready(photos.first()),
         ViewerUiState.Loading,
+        ViewerUiState.Ready(video(3, 65_000)),
         ViewerUiState.Unopenable,
+        ViewerUiState.VideoUnopenable,
         ViewerUiState.NotFound,
         ViewerUiState.NotAmongPicked,
         ViewerUiState.Failed(IndexFailure.Reading),

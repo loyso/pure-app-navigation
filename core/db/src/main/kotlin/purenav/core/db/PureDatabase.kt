@@ -1,12 +1,14 @@
 package purenav.core.db
 
+import androidx.room3.AutoMigration
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 
 @Database(
     entities = [MediaRow::class, EditDraftRow::class, ShownVersionRow::class],
     views = [StackRow::class],
-    version = 8,
+    version = 9,
+    autoMigrations = [AutoMigration(from = 8, to = 9)],
 )
 abstract class PureDatabase : RoomDatabase() {
     abstract fun mediaDao(): MediaDao

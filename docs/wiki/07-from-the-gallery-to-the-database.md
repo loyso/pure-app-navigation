@@ -38,6 +38,9 @@ the old list, comparing, and getting every case right: added, edited, deleted,
 and all three at once. **A complete list has no cases.** It is simply how things
 are now.
 
+Android keeps photos and videos in two lists, so one read asks twice. If one of the two fails, the whole read has
+failed. Half a list would look like deleted files.
+
 Many changes can come in a burst, for example when fifty pictures are downloaded.
 While one read is running, new signals collapse into a single one. Fifty signals
 lead to a few reads, not fifty.
@@ -143,6 +146,7 @@ don't write one, and the app doesn't touch the original.
 The rule, in full:
 
 - An edit belongs to the **one** photo that has the first part of its name, whatever its file type is.
+- A video is never an edit, and never has edits.
 - If two photos fit, for example a JPEG and a raw file from the same shot, the app doesn't guess. The edit stays an
   ordinary photo.
 - If the original is gone, its edits are ordinary photos, too.
@@ -263,6 +267,7 @@ get a finished list.
   couldn't read the gallery, and trying again brings the photo. The same holds for a first
   start with a database that can neither be read nor written.
 - **Not checked yet:** a real phone with full storage.
+- Videos, against the same gallery: both lists are read, and one that fails fails the read.
 - On an emulator: one real photo goes from Android's gallery to the grid.
 - **Not checked yet:** a gallery with thousands of photos on a real phone. The
   comparison has been timed with 100,000 made-up rows, but only on a computer.

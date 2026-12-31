@@ -56,7 +56,7 @@ fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: 
             canSwipe = atRest,
             onShowPhoto = onShowPhoto,
         )
-        val shown = state.shown?.takeIf { it.id == route.mediaId && canWriteEdits() }
+        val shown = state.shown?.takeIf { it.id == route.mediaId && !it.isVideo && canWriteEdits() }
         if (shown != null) {
             EditBar(
                 photo = shown,

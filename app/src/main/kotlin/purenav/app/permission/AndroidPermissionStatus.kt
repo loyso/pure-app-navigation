@@ -33,11 +33,9 @@ class AndroidPermissionStatus(private val context: Context) : PermissionStatus {
         if (current.value == Access.NeedsPermission) currentDialog.update { it.afterRefusal(rationaleBefore, rationaleAfter) }
     }
 
-    private fun read(): Access {
-        val sdkInt = Build.VERSION.SDK_INT
-        val granted = requiredPermissions(sdkInt).filterTo(mutableSetOf()) {
-            context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
-        }
-        return interpretAccess(sdkInt, granted)
-    }
+    private fun read(): Access = interpretAccess(Build.VERSION.SDK_INT, context.grantedPermissions())
+}
+
+fun Context.grantedPermissions(): Set<String> = requiredPermissions(Build.VERSION.SDK_INT).filterTo(mutableSetOf()) {
+    checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
 }

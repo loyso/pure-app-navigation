@@ -9,9 +9,12 @@ import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.MediaStore.Images.Media
+import android.provider.MediaStore.Video.Media as Video
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterIsInstance
@@ -27,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.Shadows.shadowOf
 import purenav.core.data.GalleryRead
 import purenav.core.model.MediaWire
@@ -64,6 +68,42 @@ class MediaStoreSourceTest {
             ),
             seen.last().single(),
         )
+    }
+
+    @Test
+    fun videosAreReadBesideThePhotos() = runTest {
+        gallery.rows += photo(id = 1)
+        gallery.videos += photo(id = 2, orientation = 90) + mapOf(Media.MIME_TYPE to "video/mp4", Video.DURATION to 65_000L)
+        val (photo, video) = assertIs<GalleryRead.Complete>(source().read()).photos
+        assertEquals(null, photo.lengthMs)
+        assertEquals("content://media/external/video/media/2", video.contentUri)
+        assertEquals(listOf(65_000L, 90, "video/mp4"), listOf(video.lengthMs, video.orientation, video.mimeType))
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun androidWithoutTheRotationOfVideosIsNotAskedForIt() = runTest {
+        gallery.videos += photo(id = 2)
+        source().read()
+        assertFalse(Video.ORIENTATION in gallery.askedOfVideos)
+        assertTrue(Video.DURATION in gallery.askedOfVideos)
+    }
+
+    @Test
+    fun videosThatCannotBeReadFailTheWholeRead() = runTest {
+        gallery.rows += photo(id = 1)
+        gallery.videoFailure = { null }
+        assertEquals(GalleryRead.Failed, source().read())
+    }
+
+    @Test
+    fun aNewVideoIsAChange() = runTest {
+        val seen = collect()
+        runCurrent()
+        gallery.videos += photo(id = 2)
+        resolver.notifyChange(Video.EXTERNAL_CONTENT_URI, null)
+        runCurrent()
+        assertEquals(listOf(2L), seen.last().map { it.id })
     }
 
     @Test
@@ -164,7 +204,10 @@ class MediaStoreSourceTest {
 
 class FakeGalleryProvider : ContentProvider() {
     val rows = mutableListOf<Map<String, Any?>>()
+    val videos = mutableListOf<Map<String, Any?>>()
     var failure: (() -> Cursor?)? = null
+    var videoFailure: (() -> Cursor?)? = null
+    var askedOfVideos = emptyList<String>()
 
     override fun onCreate() = true
 
@@ -176,9 +219,14 @@ class FakeGalleryProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         failure?.let { return it() }
-        val columns = projection ?: rows.firstOrNull()?.keys?.toTypedArray() ?: emptyArray()
+        val isVideo = uri == Video.EXTERNAL_CONTENT_URI
+        val columns = checkNotNull(projection)
+        if (isVideo) {
+            askedOfVideos = columns.toList()
+            videoFailure?.let { return it() }
+        }
         return MatrixCursor(columns).apply {
-            rows.forEach { row -> addRow(columns.map { row[it] }) }
+            (if (isVideo) videos else rows).forEach { row -> addRow(columns.map { row[it] }) }
         }
     }
 

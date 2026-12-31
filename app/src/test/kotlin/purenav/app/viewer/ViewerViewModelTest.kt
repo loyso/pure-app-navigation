@@ -290,6 +290,16 @@ class ViewerViewModelTest {
     }
 
     @Test
+    fun aVideoThatCannotBeOpenedIsCalledAVideo() = runTest(main) {
+        val vm = viewModel(gallery = listOf(wire(42).copy(lengthMs = 1_000)), access = Access.Granted)
+        val seen = collect(vm)
+        runCurrent()
+        vm.onPictureFailed((seen.last() as ViewerUiState.Ready).media)
+        runCurrent()
+        assertEquals(ViewerUiState.VideoUnopenable, seen.last())
+    }
+
+    @Test
     fun withoutAccessAPictureThatFailedAsksForAccess() = runTest(main) {
         val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)

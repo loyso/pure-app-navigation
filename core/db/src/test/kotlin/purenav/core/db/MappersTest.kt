@@ -18,14 +18,15 @@ class MappersTest {
         volume = "external_primary",
         displayName = "IMG_42.jpg",
         folder = "DCIM/Camera/",
+        lengthMs = 65_000,
     )
 
-    private val stack = StackRow(42, "content://media/external/images/media/42", 4000, 3000, 0, 1_700_000_000_000, versions = 3, version = 1)
+    private val stack = StackRow(42, "content://media/external/images/media/42", 4000, 3000, 0, 1_700_000_000_000, versions = 3, version = 1, lengthMs = 65_000)
 
     @Test
     fun wireToRowCopiesEveryField() {
         assertEquals(
-            MediaRow(42, "content://media/external/images/media/42", 4000, 3000, 0, 1_700_000_000_000, "image/jpeg", "external_primary", "IMG_42.jpg", "DCIM/Camera/"),
+            MediaRow(42, "content://media/external/images/media/42", 4000, 3000, 0, 1_700_000_000_000, "image/jpeg", "external_primary", "IMG_42.jpg", "DCIM/Camera/", lengthMs = 65_000),
             wire.toRow(),
         )
     }
@@ -33,7 +34,7 @@ class MappersTest {
     @Test
     fun aStackMapsToMediaData() {
         assertEquals(
-            MediaData(MediaId(42), "content://media/external/images/media/42", 4000, 3000, 1_700_000_000_000, versions = 3, version = 1),
+            MediaData(MediaId(42), "content://media/external/images/media/42", 4000, 3000, 1_700_000_000_000, versions = 3, version = 1, lengthMs = 65_000),
             stack.toMediaData(),
         )
     }

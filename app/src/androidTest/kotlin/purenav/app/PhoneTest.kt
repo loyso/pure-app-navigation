@@ -11,6 +11,7 @@ import android.provider.MediaStore
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -70,19 +71,24 @@ class PhoneTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Photo $olderId").assertIsDisplayed()
         compose.onAllNodes(hasContentDescription(", ", substring = true)).assertCountEquals(0)
-        speaksRussianAndEnglishWithoutARestart()
+        changesTheThemeAndTheLanguageUnderTheOpenMenu()
     }
 
-    private fun speaksRussianAndEnglishWithoutARestart() {
+    private fun changesTheThemeAndTheLanguageUnderTheOpenMenu() {
         val activity = compose.activity
         compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("Dark").performClick()
+        compose.waitUntil(10_000) { activity.resources.configuration.isNightModeActive }
+        assertSame(activity, compose.activity)
+        compose.onNodeWithText("System").performClick()
         compose.onNodeWithText("ru").performClick()
         await("Фото $olderId", substring = false)
-        compose.onNodeWithText("Тема").assertIsDisplayed()
+        assertSame(activity, compose.activity)
+        compose.waitUntil(10_000) { compose.onNodeWithText("Тема").isDisplayed() }
         compose.onNodeWithText("en").performClick()
         await("Photo $olderId", substring = false)
-        compose.onNodeWithText("Theme").assertIsDisplayed()
         assertSame(activity, compose.activity)
+        compose.waitUntil(10_000) { compose.onNodeWithText("Theme").isDisplayed() }
     }
 
     private fun widthOf(description: String): Float =

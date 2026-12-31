@@ -15,7 +15,7 @@
         android:theme="@style/PureWindow">
         <activity
             android:name=".MainActivity"
-            android:configChanges="layoutDirection|locale|uiMode"
+            android:configChanges="layoutDirection|locale|screenLayout|uiMode"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>

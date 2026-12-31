@@ -23,6 +23,7 @@ see Android.
 | `PhotoName.kt` | the name of a file, split into the original's name and the number of the edit | 7 |
 | `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
 | `ThumbnailSize.kt` | small, medium or large | 10 |
+| `ThemeChoice.kt` | light, dark, or whatever the phone has | 10 |
 
 ### `core/nav`: where the user is
 
@@ -66,6 +67,7 @@ see Android.
 | `Access.kt` | which permissions to ask for, and what the answer means | 8 |
 | `PermissionStatus.kt` | access as a value that can be watched | 8 |
 | `ThumbnailSizeSetting.kt` | the promise to know the chosen size | 10 |
+| `ThemeSetting.kt` | the same for the theme | 10 |
 | `AccessDialog.kt` | whether Android will still show its dialog | 8 |
 
 ### `core/testing`: stand-ins
@@ -77,7 +79,7 @@ see Android.
 | `FakeMediaSource.kt` | the gallery | 12 |
 | `FakePhotoCopies.kt` | the pictures that the app writes | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
-| `FakeThumbnailSizeSetting.kt` | the chosen size | 12 |
+| `FakeThumbnailSizeSetting.kt`, `FakeThemeSetting.kt` | the chosen size and theme | 12 |
 
 ## The app
 
@@ -88,6 +90,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `App.kt` | the back stack, the shared layer, and the display | 1, 3, 11 |
+| `AppViewModel.kt` | the chosen theme, for the whole app | 10 |
 | `MainActivity.kt` | the window, and the door for links | 4, 9 |
 | `PureApplication.kt` | the process: it gives Coil the one image loader | 9, 10 |
 | `AndroidManifest.xml` in `app/src/main` | permissions, and the addresses that open the app | 4, 8 |
@@ -117,7 +120,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `GridScreen.kt` | connects the state to the drawing | 10, 8 |
 | `GridContent.kt` | draws | 10, 11 |
 | `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
-| `SizeMenu.kt` | the button and the menu with the three sizes | 10 |
+| `GridMenu.kt` | the button and the menu with the sizes and the themes | 10 |
 | `GridAnchor.kt` | keeps the middle photo in place when the thumbnails change size | 10 |
 | `GridFlight.kt` | draws the photos on their way to their new cells when the thumbnails change size, and takes the taps meanwhile | 10 |
 | `StatusBarShade.kt` | keeps the clock readable over photos | 10 |
@@ -163,6 +166,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it does | Chapter |
 |---|---|---|
 | `ui/PureTheme.kt` | colors, letters and shapes for the whole app | 10 |
+| `ui/WindowFollows.kt` | the icons of the bars, and the next start, in the chosen theme | 10 |
 | `ui/Spacing.kt` | the three distances that the library doesn't give | 10 |
 | `ui/Message.kt` | one text in the middle of the screen | 10 |
 | `ui/MessageWithActions.kt` | a text with something to tap under it | 10 |
@@ -178,7 +182,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 
 | File | What it is | Chapter |
 |---|---|---|
-| `StoredThumbnailSize.kt` | the size of the thumbnails, kept in DataStore | 10 |
+| `StoredChoice.kt` | one choice out of a few, kept in DataStore | 10 |
+| `StoredThumbnailSize.kt`, `StoredTheme.kt` | the two choices | 10 |
 
 ### `insets`: the edge of the screen
 
@@ -211,6 +216,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `DeepLinkTest.kt` | links, before the start and while running | 4 |
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
 | `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
+| `ThemeTest.kt` | a chosen theme against the phone's, in the real app | 10 |
 | `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |
 | `AppGraphTest.kt` | everything can be built from the instructions | 9 |
 | `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt`, `EditorContentScreenshotTest.kt` | each state looks as it did | 12, 13 |

@@ -69,6 +69,7 @@ import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.model.PhotoTransitionKey
 import purenav.core.model.PhotoTransitionRole
+import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
 @Composable
@@ -80,6 +81,8 @@ fun GridContent(
     onOpenViewer: (MediaId) -> Unit,
     gridState: LazyGridState = rememberLazyGridState(),
     onChooseSize: (ThumbnailSize) -> Unit = {},
+    theme: ThemeChoice = ThemeChoice.System,
+    onChooseTheme: (ThemeChoice) -> Unit = {},
 ) {
     if (state.access == Access.NeedsPermission) {
         AccessNeeded("Allow access to show your photos here", state.dialog, onRequestAccess, onOpenSettings)
@@ -100,9 +103,11 @@ fun GridContent(
                     var menuHeight by rememberSaveable { mutableIntStateOf(0) }
                     Photos(photos.items, state.size, barsOver, menuHeight, gridState, onOpenViewer)
                     if (!picked) StatusBarShade()
-                    SizeMenu(
+                    GridMenu(
                         size = state.size,
                         onChooseSize = onChooseSize,
+                        theme = theme,
+                        onChooseTheme = onChooseTheme,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .windowInsetsPadding(barsOver)

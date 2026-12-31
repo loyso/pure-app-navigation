@@ -17,7 +17,9 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import purenav.app.settings.StoredTheme
 import purenav.app.settings.StoredThumbnailSize
+import purenav.core.data.ThemeSetting
 import purenav.core.data.ThumbnailSizeSetting
 
 @Module
@@ -25,10 +27,18 @@ import purenav.core.data.ThumbnailSizeSetting
 object SettingsModule {
     @Provides
     @Singleton
-    fun thumbnailSizeSetting(
+    fun settings(
         @ApplicationContext context: Context,
         @Dispatcher(PureDispatchers.IO) io: CoroutineDispatcher,
-    ): ThumbnailSizeSetting = StoredThumbnailSize(settings(CoroutineScope(SupervisorJob() + io)) { context.preferencesDataStoreFile("settings") })
+    ): DataStore<Preferences> = settings(CoroutineScope(SupervisorJob() + io)) { context.preferencesDataStoreFile("settings") }
+
+    @Provides
+    @Singleton
+    fun thumbnailSizeSetting(settings: DataStore<Preferences>): ThumbnailSizeSetting = StoredThumbnailSize(settings)
+
+    @Provides
+    @Singleton
+    fun themeSetting(settings: DataStore<Preferences>): ThemeSetting = StoredTheme(settings)
 
     fun settings(scope: CoroutineScope, file: () -> File): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(ReplaceFileCorruptionHandler { emptyPreferences() }, scope = scope, produceFile = file)

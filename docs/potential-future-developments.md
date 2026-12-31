@@ -40,10 +40,10 @@ after there is something to measure, and structure work after there are enough s
 
 ## 1. A fuller interface
 
-**Adds:** an About page, a manual theme switch, and layouts for languages that read from right to left.
+**Adds:** an About page, and layouts for languages that read from right to left.
 
 **Ready:** the Material 3 Expressive theme in light and dark, and a menu button whose menu holds the thumbnail
-size. Every screen is drawn from one value and lambdas, so it can be dressed without touching its logic.
+size and the theme. Every screen is drawn from one value and lambdas, so it can be dressed without touching its logic.
 Paddings are the same on both sides, and the grid follows the reading direction by itself.
 **Missing:** texts in resource files. All of them are in the code, so nothing can be translated. The app also never
 tells Android that it supports the other direction, and the default is no.
@@ -55,10 +55,6 @@ without any data, one more operation in the navigator, and one registration in t
 core learns that the place exists and nothing about how it looks. If it needed more
 than that, the navigation design would be weaker than it claims.
 The page itself holds the version, a sentence about the app and the licenses of its libraries.
-
-### A manual theme switch
-
-The app follows the phone. A switch (light, dark, system) is one more stored setting and one more entry in the menu.
 
 ### A second way to change the thumbnail size
 
@@ -416,8 +412,8 @@ measured. **Missing:** the numbers from 8. Without them this is speed work in th
 
 ## 10. Settings with DataStore
 
-**Adds:** more settings, such as the theme from section 2 and "sync only on Wi-Fi" from section 7.
-**Ready:** the thumbnail size is stored this way, as a live value behind an interface.
+**Adds:** more settings, such as "sync only on Wi-Fi" from section 7.
+**Ready:** the thumbnail size and the theme are stored this way, each as a live value behind an interface.
 Credentials are not settings and don't belong here in plain form.
 
 ## 11. Tablet layouts

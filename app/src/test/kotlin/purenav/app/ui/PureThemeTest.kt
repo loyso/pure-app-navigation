@@ -17,6 +17,7 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import purenav.core.model.ThemeChoice
 
 @RunWith(RobolectricTestRunner::class)
 class PureThemeTest {
@@ -39,8 +40,20 @@ class PureThemeTest {
         assertTrue(themeColor.luminance() < DARK && windowBackground().luminance() < DARK)
     }
 
-    private fun themeBackground(): Color {
-        compose.setContent { PureTheme { themeColor = MaterialTheme.colorScheme.background } }
+    @Test
+    @Config(qualifiers = "notnight")
+    fun darkIsDarkByDay() {
+        assertEquals(darkColorScheme().background, themeBackground(ThemeChoice.Dark))
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    fun lightIsLightAtNight() {
+        assertEquals(expressiveLightColorScheme().background, themeBackground(ThemeChoice.Light))
+    }
+
+    private fun themeBackground(theme: ThemeChoice = ThemeChoice.System): Color {
+        compose.setContent { PureTheme(theme) { themeColor = MaterialTheme.colorScheme.background } }
         compose.waitForIdle()
         return themeColor
     }

@@ -2,7 +2,11 @@ package purenav.app.gallery
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -28,10 +32,17 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import purenav.app.R
 import purenav.app.ui.Spacing
+import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
 @Composable
-fun SizeMenu(size: ThumbnailSize, onChooseSize: (ThumbnailSize) -> Unit, modifier: Modifier = Modifier) {
+fun GridMenu(
+    size: ThumbnailSize,
+    onChooseSize: (ThumbnailSize) -> Unit,
+    theme: ThemeChoice,
+    onChooseTheme: (ThemeChoice) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         FloatingActionButton(onClick = { open = true }) { Icon(painterResource(R.drawable.menu), "Menu") }
@@ -40,26 +51,29 @@ fun SizeMenu(size: ThumbnailSize, onChooseSize: (ThumbnailSize) -> Unit, modifie
             onDismissRequest = { open = false },
             popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Above),
         ) {
-            DropdownMenuGroup(MenuDefaults.groupShapes()) { Sizes(size, onChooseSize) }
+            DropdownMenuGroup(MenuDefaults.groupShape(0, GROUPS), Modifier.fillMaxWidth()) { Choices("Photo size", ThumbnailSize.entries, size, onChooseSize) }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices("Theme", ThemeChoice.entries, theme, onChooseTheme) }
         }
     }
 }
 
 @Composable
-private fun Sizes(size: ThumbnailSize, onChooseSize: (ThumbnailSize) -> Unit) {
+private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, onChoose: (T) -> Unit) {
+    MenuDefaults.DropdownMenuGroupLabel(padding = PaddingValues(horizontal = Spacing.screenMargin)) { Text(label) }
     Row(
         modifier = Modifier.padding(horizontal = Spacing.screenMargin).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        ThumbnailSize.entries.forEach { choice ->
+        choices.forEach { choice ->
             ToggleButton(
-                checked = choice == size,
-                onCheckedChange = { onChooseSize(choice) },
+                checked = choice == chosen,
+                onCheckedChange = { onChoose(choice) },
                 modifier = Modifier.semantics {
                     role = Role.RadioButton
-                    selected = choice == size
+                    selected = choice == chosen
                 },
-                shapes = choice.shapes(),
+                shapes = connectedShapes(choice, choices),
             ) {
                 Text(choice.name)
             }
@@ -68,8 +82,10 @@ private fun Sizes(size: ThumbnailSize, onChooseSize: (ThumbnailSize) -> Unit) {
 }
 
 @Composable
-private fun ThumbnailSize.shapes(): ToggleButtonShapes = when (this) {
-    ThumbnailSize.Small -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-    ThumbnailSize.Medium -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-    ThumbnailSize.Large -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+private fun <T> connectedShapes(choice: T, choices: List<T>): ToggleButtonShapes = when (choice) {
+    choices.first() -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+    choices.last() -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
 }
+
+private const val GROUPS = 2

@@ -1,6 +1,7 @@
 package purenav.app.viewer
 
 import android.database.SQLException
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -16,22 +17,29 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
+import purenav.core.data.DatabaseErrors
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.db.MediaRow
 import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
 import purenav.core.nav.Route
-import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class ViewerViewModelTest {
     private val main = StandardTestDispatcher()
+    private val driver = FailingDriver(AndroidSQLiteDriver())
+    private val dao by lazy { inMemoryDatabase(main, driver).mediaDao() }
+    private val errors = DatabaseErrors { it is SQLException }
     private val permissions = FakePermissionStatus(Access.NeedsPermission)
     private val source = FakeMediaSource()
 
@@ -47,25 +55,25 @@ class ViewerViewModelTest {
 
     @Test
     fun startsLoading() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))))
+        val vm = viewModel(listOf(row(42)))
         assertEquals(ViewerUiState.Loading, vm.state.value)
     }
 
     @Test
     fun aPhotoTheGridHasListedIsThereFromTheFirstMoment() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), gallery = listOf(wire(42)), access = Access.Granted, listed = true)
+        val vm = viewModel(listOf(row(42)), gallery = listOf(wire(42)), access = Access.Granted, listed = true)
         assertEquals(MediaId(42), (vm.state.value as ViewerUiState.Ready).media.id)
     }
 
     @Test
     fun aListedPhotoIsNotShownWithoutAccess() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), listed = true)
+        val vm = viewModel(listOf(row(42)), listed = true)
         assertEquals(ViewerUiState.Loading, vm.state.value)
     }
 
     @Test
     fun aStoredPhotoIsReady() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), gallery = listOf(wire(42)), access = Access.Granted)
+        val vm = viewModel(listOf(row(42)), gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         assertEquals(listOf(ViewerUiState.Loading::class, ViewerUiState.Ready::class), seen.map { it::class })
@@ -74,7 +82,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aMissingPhotoIsNotFound() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), access = Access.Granted)
+        val vm = viewModel(access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         assertEquals(ViewerUiState.NotFound, seen.last())
@@ -82,7 +90,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aFreshInstallShowsThePhotoAndNeverNotFound() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)), access = Access.Granted)
+        val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         assertEquals(listOf(ViewerUiState.Loading::class, ViewerUiState.Ready::class), seen.map { it::class })
@@ -90,7 +98,7 @@ class ViewerViewModelTest {
 
     @Test
     fun withoutGalleryAccessAMissingPhotoAsksForAccess() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)))
+        val vm = viewModel(gallery = listOf(wire(42)))
         val seen = collect(vm)
         runCurrent()
         assertEquals(NEEDS_ACCESS, seen.last())
@@ -98,7 +106,7 @@ class ViewerViewModelTest {
 
     @Test
     fun withoutGalleryAccessAStoredPhotoAsksForItUntilItIsBack() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), gallery = listOf(wire(42)))
+        val vm = viewModel(listOf(row(42)), gallery = listOf(wire(42)))
         val seen = collect(vm)
         runCurrent()
         assertEquals(NEEDS_ACCESS, seen.last())
@@ -110,7 +118,7 @@ class ViewerViewModelTest {
 
     @Test
     fun losingAccessWhileThePhotoIsOpenAsksForIt() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), gallery = listOf(wire(42)), access = Access.Granted)
+        val vm = viewModel(listOf(row(42)), gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         assertIs<ViewerUiState.Ready>(seen.last())
@@ -121,7 +129,7 @@ class ViewerViewModelTest {
 
     @Test
     fun grantingAccessFromTheViewerIndexesAndShowsThePhoto() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)))
+        val vm = viewModel(gallery = listOf(wire(42)))
         val seen = collect(vm)
         runCurrent()
         permissions.set(Access.Granted)
@@ -134,7 +142,7 @@ class ViewerViewModelTest {
 
     @Test
     fun withPartialAccessAPhotoThatIsNotPickedMayBeDeletedOrNotAllowed() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), gallery = listOf(wire(7)), access = Access.Partial)
+        val vm = viewModel(listOf(row(42)), gallery = listOf(wire(7)), access = Access.Partial)
         val seen = collect(vm)
         runCurrent()
         assertEquals(ViewerUiState.NotAmongPicked, seen.last())
@@ -143,7 +151,7 @@ class ViewerViewModelTest {
 
     @Test
     fun pickingThePhotoShowsIt() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(7)), access = Access.Partial)
+        val vm = viewModel(gallery = listOf(wire(7)), access = Access.Partial)
         val seen = collect(vm)
         runCurrent()
         source.publish(listOf(wire(7), wire(42)))
@@ -155,7 +163,7 @@ class ViewerViewModelTest {
 
     @Test
     fun allowingAllPhotosNeverCallsAPhotoGoneBeforeTheGalleryIsReadAgain() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(7)), access = Access.Partial)
+        val vm = viewModel(gallery = listOf(wire(7)), access = Access.Partial)
         val seen = collect(vm)
         runCurrent()
         permissions.set(Access.Granted)
@@ -168,7 +176,7 @@ class ViewerViewModelTest {
 
     @Test
     fun comingBackReadsTheGalleryAgainOnlyForAPhotoThatIsNotPicked() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(7)), access = Access.Partial)
+        val vm = viewModel(gallery = listOf(wire(7)), access = Access.Partial)
         vm.onResume()
         assertEquals(0, source.refreshCount)
         collect(vm)
@@ -179,7 +187,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aFailedFirstReadSaysSoAndTryingAgainShowsThePhoto() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), access = Access.Granted)
+        val vm = viewModel(access = Access.Granted)
         source.fail()
         val seen = collect(vm)
         runCurrent()
@@ -194,12 +202,12 @@ class ViewerViewModelTest {
 
     @Test
     fun aPhotoThatCannotBeStoredSaysSoAndComingBackTriesAgain() = runTest(main) {
-        val dao = FakeMediaDao().apply { storeFailure = SQLException() }
-        val vm = viewModel(dao, gallery = listOf(wire(42)), access = Access.Granted)
+        driver.fail(SQLException(), "INTO `media`")
+        val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         assertEquals(ViewerUiState.Unstorable, seen.last())
-        dao.storeFailure = null
+        driver.work()
         vm.onResume()
         runCurrent()
         assertIs<ViewerUiState.Ready>(seen.last())
@@ -207,7 +215,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aStoredPhotoStaysWhenAReadFails() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(listOf(row(42))), access = Access.Granted)
+        val vm = viewModel(listOf(row(42)), access = Access.Granted)
         source.fail()
         val seen = collect(vm)
         runCurrent()
@@ -216,7 +224,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aMissingPhotoIsNotCalledGoneWhileTheLastReadFailed() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), access = Access.Granted)
+        val vm = viewModel(access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         assertEquals(ViewerUiState.NotFound, seen.last())
@@ -230,7 +238,7 @@ class ViewerViewModelTest {
 
     @Test
     fun comingBackReadsTheGalleryAgainAfterAFailedRead() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), access = Access.Granted)
+        val vm = viewModel(access = Access.Granted)
         source.fail()
         collect(vm)
         runCurrent()
@@ -240,7 +248,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aBlockedDialogIsSaidUntilAccessComesFromSettings() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)))
+        val vm = viewModel(gallery = listOf(wire(42)))
         val seen = collect(vm)
         runCurrent()
         vm.onAccessAnswer(rationaleBefore = true, rationaleAfter = false)
@@ -254,7 +262,7 @@ class ViewerViewModelTest {
 
     @Test
     fun aPictureThatCannotBeOpenedSaysSoUntilThePhotoChanges() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)), access = Access.Granted)
+        val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         vm.onPictureFailed((seen.last() as ViewerUiState.Ready).media)
@@ -267,7 +275,7 @@ class ViewerViewModelTest {
 
     @Test
     fun comingBackTriesToOpenThePictureAgain() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)), access = Access.Granted)
+        val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         vm.onPictureFailed((seen.last() as ViewerUiState.Ready).media)
@@ -279,7 +287,7 @@ class ViewerViewModelTest {
 
     @Test
     fun withoutAccessAPictureThatFailedAsksForAccess() = runTest(main) {
-        val vm = viewModel(FakeMediaDao(), gallery = listOf(wire(42)), access = Access.Granted)
+        val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
         vm.onPictureFailed((seen.last() as ViewerUiState.Ready).media)
@@ -288,16 +296,17 @@ class ViewerViewModelTest {
         assertEquals(NEEDS_ACCESS, seen.last())
     }
 
-    private fun TestScope.viewModel(
-        dao: FakeMediaDao,
+    private suspend fun TestScope.viewModel(
+        stored: List<MediaRow> = emptyList(),
         gallery: List<MediaWire> = emptyList(),
         access: Access = Access.NeedsPermission,
         listed: Boolean = false,
     ): ViewerViewModel {
         permissions.set(access)
         source.publish(gallery)
-        val indexer = MediaIndexer(source, dao, permissions, main, backgroundScope) { it is SQLException }
-        val repository = MediaRepository(dao, FakeShownVersionDao(), indexer, main) { it is SQLException }
+        dao.replaceSnapshot(stored)
+        val indexer = MediaIndexer(source, dao, permissions, main, backgroundScope, errors)
+        val repository = MediaRepository(dao, indexer, main, errors)
         if (listed) {
             val grid = backgroundScope.launch { repository.all.collect {} }
             runCurrent()

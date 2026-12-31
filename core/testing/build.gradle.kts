@@ -9,6 +9,7 @@ kotlin {
 dependencies {
     api(project(":core:nav"))
     api(project(":core:data"))
+    implementation(libs.sqlite)
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
 }

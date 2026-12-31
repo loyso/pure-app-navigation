@@ -19,11 +19,16 @@ class ShownVersionDaoTest {
 
     @Test
     fun aPhotoHasOneShownVersionThatCanBeForgotten() = runBlocking {
-        dao.put(ShownVersionRow(1, edit = 2))
+        db.mediaDao().replaceSnapshot(listOf(version(1, 0), version(2, 1), version(3, 2)))
+        dao.put(ShownVersionRow(1, edit = 1))
+        assertEquals(1, shownVersion())
         dao.put(ShownVersionRow(1, edit = 0))
-        dao.put(ShownVersionRow(3, edit = 1))
-        assertEquals(setOf(ShownVersionRow(1, 0), ShownVersionRow(3, 1)), dao.observeAll().first().toSet())
+        assertEquals(0, shownVersion())
         dao.delete(1)
-        assertEquals(listOf(ShownVersionRow(3, 1)), dao.observeAll().first())
+        assertEquals(2, shownVersion())
     }
+
+    private suspend fun shownVersion() = db.mediaDao().observe(1).first()?.version
+
+    private fun version(id: Long, edit: Int) = MediaRow(id, "content://media/external/images/media/$id", 100, 100, 0, 0, "image/jpeg", null, stackId = 1, edit = edit)
 }

@@ -1,6 +1,7 @@
 package purenav.app.editor
 
 import android.database.SQLException
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -14,9 +15,13 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.ContinuationStore
 import purenav.core.data.CopyPlace
+import purenav.core.data.DatabaseErrors
 import purenav.core.data.EditDraft
 import purenav.core.data.EditHistory
 import purenav.core.data.EditSaver
@@ -28,21 +33,21 @@ import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
 import purenav.core.model.QuarterTurn
 import purenav.core.nav.Route
-import purenav.core.testing.FakeEditDraftDao
-import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakePhotoCopies
-import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class EditorViewModelTest {
     private val main = StandardTestDispatcher()
     private val gallery = FakeMediaSource(listOf(MediaWire(7, URI, 400, 300, 0, 0, "image/jpeg", null, "IMG_7.jpg", "DCIM/")))
-    private val drafts = FakeEditDraftDao()
+    private val driver = FailingDriver(AndroidSQLiteDriver())
+    private val database by lazy { inMemoryDatabase(main, driver) }
+    private val errors = DatabaseErrors { it is SQLException }
     private val copies = FakePhotoCopies()
-    private val shownVersions = FakeShownVersionDao()
-    private val continuations = ContinuationStore(drafts, copies) { it is SQLException }
+    private val continuations by lazy { ContinuationStore(database.editDraftDao(), copies, errors) }
     private val moved = CropFrame(0.1f, 0.2f, 0.9f, 0.8f)
 
     @BeforeTest
@@ -149,7 +154,7 @@ class EditorViewModelTest {
 
     @Test
     fun aFullDatabaseDoesNotStopTheEdit() = runTest(main) {
-        drafts.failure = SQLException()
+        driver.fail(SQLException(), "FROM edit_draft", "INTO `edit_draft`", "UPDATE edit_draft")
         val vm = viewModel()
         runCurrent()
         vm.onFrameMoved(moved)
@@ -175,11 +180,11 @@ class EditorViewModelTest {
     private fun draft(frame: CropFrame) = EditDraft(MediaId(7), URI, 400, 300, EditOperation.Crop(frame))
 
     private fun TestScope.viewModel(photo: Long = 7, repository: MediaRepository = repository()) =
-        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository, EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository) { it is SQLException }))
+        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository, EditSaver(continuations, copies, repository, EditHistory(database.shownVersionDao(), repository, errors)))
 
     private fun TestScope.repository(): MediaRepository {
-        val dao = FakeMediaDao(shownVersions = shownVersions)
-        return MediaRepository(dao, shownVersions, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }, main) { it is SQLException }
+        val indexer = MediaIndexer(gallery, database.mediaDao(), FakePermissionStatus(Access.Granted), main, backgroundScope, errors)
+        return MediaRepository(database.mediaDao(), indexer, main, errors)
     }
 
     private companion object {

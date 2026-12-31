@@ -6,7 +6,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -20,7 +19,7 @@ class MediaIndexer(
     private val permissions: PermissionStatus,
     private val io: CoroutineDispatcher,
     private val scope: CoroutineScope,
-    private val isDatabaseError: (Throwable) -> Boolean,
+    private val errors: DatabaseErrors,
 ) {
     private var job: Job? = null
     private val lastIndex = MutableStateFlow<Access?>(null)
@@ -60,14 +59,11 @@ class MediaIndexer(
     }
 
     private suspend fun isStored(id: Long): Boolean =
-        dao.observe(id).catch { error -> if (isDatabaseError(error)) emit(null) else throw error }.first() != null
+        errors.nullOnError { dao.observe(id).first() } != null
 
     private suspend fun store(photos: List<MediaWire>) {
         val rows = photos.map(MediaWire::toRow).inStacks()
-        try {
-            dao.replaceSnapshot(rows)
-        } catch (error: Exception) {
-            if (!isDatabaseError(error)) throw error
+        if (errors.nullOnError { dao.replaceSnapshot(rows) } == null) {
             lastFailure.value = IndexFailure.Storing
             return
         }

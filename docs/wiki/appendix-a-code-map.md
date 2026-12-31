@@ -56,6 +56,7 @@ see Android.
 | `GalleryRead.kt` | one read: complete, or failed | 7 |
 | `IndexFailure.kt` | which half of the copying failed: reading or storing | 7, 10 |
 | `MediaIndexer.kt` | copies the gallery into the database | 7 |
+| `DatabaseErrors.kt` | what to do when the database fails | 7 |
 | `MediaRepository.kt` | the only door through which screens get photos | 7 |
 | `PhotoLookup.kt` | one photo: found, waiting, missing | 7, 4 |
 | `ContinuationStore.kt`, `EditDraft.kt` | an unfinished edit, stored until its editor leaves the back stack | 16 |
@@ -76,7 +77,7 @@ see Android.
 | File | Stands in for | Chapter |
 |---|---|---|
 | `FakeRouteStack.kt` | the back stack | 3, 12 |
-| `FakeMediaDao.kt`, `FakeEditDraftDao.kt`, `FakeShownVersionDao.kt` | the database | 12 |
+| `FailingDriver.kt` | a database that refuses to work | 12 |
 | `FakeMediaSource.kt` | the gallery | 12 |
 | `FakePhotoCopies.kt` | the pictures that the app writes | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
@@ -106,6 +107,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 |---|---|---|
 | `CoroutinesModule.kt` | the dispatchers, and the scope that lives as long as the process | 9 |
 | `DatabaseModule.kt` | the database | 9 |
+| `DaoModule.kt` | the queries of its tables | 9 |
 | `CopiesModule.kt` | what writes new pictures, or nothing before Android 10 | 9, 16 |
 | `SettingsModule.kt` | the store for settings | 9 |
 | `SourceModule.kt` | the real gallery | 9 |
@@ -244,7 +246,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `PhoneTest.kt`, in `app/src/androidTest` | a real photo on an emulated phone | 12 |
 
 A few files help the app's tests: `TestPhotos.kt` and `FakePhotos.kt` make photos, and
-`PicturesRule.kt` decides whether a picture can be opened. For this book, `PaintedPhoto.kt` paints numbered
+`PicturesRule.kt` decides whether a picture can be opened. `InMemoryDatabase.kt`, here and in `core/data`, makes the database. For this book, `PaintedPhoto.kt` paints numbered
 photos and `Strip.kt` lays screens side by side.
 
 ## Around the code

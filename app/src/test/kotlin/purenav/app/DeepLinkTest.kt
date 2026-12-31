@@ -26,19 +26,15 @@ import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
-import purenav.core.db.EditDraftDao
-import purenav.core.db.MediaDao
-import purenav.core.db.ShownVersionDao
+import purenav.core.db.PureDatabase
 import purenav.core.db.toRow
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeEditDraftDao
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, SourceModule::class, PermissionModule::class)
@@ -61,13 +57,7 @@ class DeepLinkTest {
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
-
-    @BindValue
-    val drafts: EditDraftDao = FakeEditDraftDao()
-
-    @BindValue
-    val dao: MediaDao = FakeMediaDao(shownVersions = shownVersions)
+    val database: PureDatabase = inMemoryDatabase()
 
     @Test
     fun aLinkOpensThatPhotoOverTheGrid() {
@@ -94,7 +84,7 @@ class DeepLinkTest {
     fun aStoredPhotoWithoutGalleryAccessAsksForItThenIsShown() {
         val access = permissions as FakePermissionStatus
         access.set(Access.NeedsPermission)
-        runBlocking { dao.replaceSnapshot(listOf(wire(2).toRow())) }
+        runBlocking { database.mediaDao().replaceSnapshot(listOf(wire(2).toRow())) }
         launch("https://pureapp.example/photo/2").use {
             compose.waitUntil(5_000) { compose.onAllNodesWithText("Allow access to show this photo").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithContentDescription("Photo 2, 100 × 100").assertDoesNotExist()

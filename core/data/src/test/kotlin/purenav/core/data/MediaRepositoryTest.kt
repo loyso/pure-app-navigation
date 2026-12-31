@@ -1,6 +1,8 @@
 package purenav.core.data
 
 import kotlin.coroutines.CoroutineContext
+import androidx.sqlite.SQLiteException
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,34 +18,35 @@ import purenav.core.db.toRow
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaRepositoryTest {
     private val source = FakeMediaSource(listOf(wire(1, dateTakenMs = 10), wire(2, dateTakenMs = 20)))
-    private val shownVersions = FakeShownVersionDao()
-    private val dao = FakeMediaDao(shownVersions = shownVersions)
+    private val dispatcher = StandardTestDispatcher()
+    private val driver = FailingDriver(BundledSQLiteDriver())
+    private val errors = DatabaseErrors { it is SQLiteException }
+    private val dao = inMemoryDatabase(dispatcher, driver).mediaDao()
     private val permissions = FakePermissionStatus(Access.Granted)
 
     @Test
-    fun oneReachesThePhotoWithoutAnyGrid() = runTest {
+    fun oneReachesThePhotoWithoutAnyGrid() = runTest(dispatcher) {
         val photo = collected(repository().one(MediaId(2)))
         runCurrent()
         assertEquals(MediaId(2), (photo.last() as PhotoLookup.Found).media.id)
     }
 
     @Test
-    fun allIsNewestFirst() = runTest {
+    fun allIsNewestFirst() = runTest(dispatcher) {
         val photos = collected(repository().all)
         runCurrent()
         assertEquals(listOf(MediaId(2), MediaId(1)), photos.last().photos.map { it.id })
     }
 
     @Test
-    fun aPhotoOnceListedIsKnownAtOnce() = runTest {
+    fun aPhotoOnceListedIsKnownAtOnce() = runTest(dispatcher) {
         val repository = repository()
         assertEquals(null, repository.alreadySeen(MediaId(2)))
         collected(repository.all)
@@ -55,7 +58,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun allSaysWithWhichAccessItWasRead() = runTest {
+    fun allSaysWithWhichAccessItWasRead() = runTest(dispatcher) {
         permissions.set(Access.NeedsPermission)
         source.publish(emptyList())
         val stored = collected(repository().all)
@@ -67,7 +70,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun rowsArriveAsMediaDataWithRotationApplied() = runTest {
+    fun rowsArriveAsMediaDataWithRotationApplied() = runTest(dispatcher) {
         source.publish(listOf(wire(1, width = 400, height = 300, orientation = 90)))
         val photo = collected(repository().one(MediaId(1)))
         runCurrent()
@@ -76,7 +79,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun aPhotoAndItsEditsAreOnePhotoWithTheNewestPicture() = runTest {
+    fun aPhotoAndItsEditsAreOnePhotoWithTheNewestPicture() = runTest(dispatcher) {
         source.publish(listOf(named(1, "IMG_1.jpg"), named(2, "IMG_1_edit1.jpg"), named(3, "IMG_1_edit2.jpg")))
         val repository = repository()
         val all = collected(repository.all)
@@ -90,7 +93,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun anOpenPhotoShowsANewEditAndLosesADeletedOne() = runTest {
+    fun anOpenPhotoShowsANewEditAndLosesADeletedOne() = runTest(dispatcher) {
         source.publish(listOf(named(1, "IMG_1.jpg")))
         val photo = collected(repository().one(MediaId(1)))
         runCurrent()
@@ -102,14 +105,14 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun aPhotoTheGalleryDoesNotHaveIsMissing() = runTest {
+    fun aPhotoTheGalleryDoesNotHaveIsMissing() = runTest(dispatcher) {
         val photo = collected(repository().one(MediaId(99)))
         runCurrent()
         assertEquals(PhotoLookup.Missing(Access.Granted), photo.last())
     }
 
     @Test
-    fun aMissingPhotoWaitsForTheFirstIndex() = runTest {
+    fun aMissingPhotoWaitsForTheFirstIndex() = runTest(dispatcher) {
         permissions.set(Access.NeedsPermission)
         val photo = collected(repository().one(MediaId(2)))
         runCurrent()
@@ -121,7 +124,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun aStoredPhotoIsAnsweredBeforeTheFirstIndex() = runTest {
+    fun aStoredPhotoIsAnsweredBeforeTheFirstIndex() = runTest(dispatcher) {
         permissions.set(Access.NeedsPermission)
         dao.replaceSnapshot(listOf(wire(1).toRow()))
         val photo = collected(repository().one(MediaId(1)))
@@ -130,7 +133,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun aPhotoTheFirstIndexDoesNotFindIsMissing() = runTest {
+    fun aPhotoTheFirstIndexDoesNotFindIsMissing() = runTest(dispatcher) {
         permissions.set(Access.NeedsPermission)
         val photo = collected(repository().one(MediaId(99)))
         runCurrent()
@@ -140,7 +143,7 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun aPhotoPickedLaterIsFound() = runTest {
+    fun aPhotoPickedLaterIsFound() = runTest(dispatcher) {
         permissions.set(Access.Partial)
         source.publish(listOf(wire(1)))
         val photo = collected(repository().one(MediaId(2)))
@@ -152,19 +155,17 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun aDatabaseThatCannotBeOpenedHoldsNothingUntilASnapshotIsStored() = runTest {
+    fun aDatabaseThatCannotBeOpenedHoldsNothingUntilASnapshotIsStored() = runTest(dispatcher) {
         permissions.set(Access.Granted)
         source.publish(listOf(wire(1)))
-        dao.readFailure = DatabaseIsFull()
-        dao.storeFailure = DatabaseIsFull()
+        driver.fail(SQLiteException("no database"))
         val repository = repository()
         val all = collected(repository.all)
         val photo = collected(repository.one(MediaId(1)))
         runCurrent()
         assertEquals(listOf(StoredPhotos(emptyList(), indexedWith = null)), all)
         assertEquals(listOf<PhotoLookup>(PhotoLookup.WaitingForIndex), photo)
-        dao.readFailure = null
-        dao.storeFailure = null
+        driver.work()
         source.refresh()
         runCurrent()
         assertEquals(listOf(MediaId(1)), all.last().photos.map { it.id })
@@ -172,27 +173,27 @@ class MediaRepositoryTest {
     }
 
     @Test
-    fun manyReadersStartTheIndexerOnce() = runTest {
+    fun manyReadersStartTheIndexerOnce() = runTest(dispatcher) {
         val repository = repository()
         collected(repository.all)
         collected(repository.one(MediaId(1)))
         collected(repository.one(MediaId(2)))
         runCurrent()
-        assertEquals(1, dao.replaceCount)
+        assertEquals(1, source.collectors)
     }
 
     @Test
-    fun nothingIsIndexedUntilSomeoneReads() = runTest {
+    fun nothingIsIndexedUntilSomeoneReads() = runTest(dispatcher) {
         val repository = repository()
         runCurrent()
-        assertEquals(0, dao.replaceCount)
+        assertEquals(0, source.collectors)
         collected(repository.all)
         runCurrent()
-        assertEquals(1, dao.replaceCount)
+        assertEquals(1, source.collectors)
     }
 
     @Test
-    fun stacksAreBuiltInTheBackground() = runTest {
+    fun stacksAreBuiltInTheBackground() = runTest(dispatcher) {
         val background = HeldBack()
         val repository = repository(background)
         val all = collected(repository.all)
@@ -209,10 +210,10 @@ class MediaRepositoryTest {
 
     private fun TestScope.repository(background: CoroutineDispatcher = StandardTestDispatcher(testScheduler)) = MediaRepository(
         dao,
-        shownVersions,
-        MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope) { it is DatabaseIsFull },
+        MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope, errors),
         background,
-    ) { it is DatabaseIsFull }
+        errors,
+    )
 
     private companion object {
         const val ROUNDS_BETWEEN_THE_TWO = 5
@@ -229,8 +230,6 @@ class MediaRepositoryTest {
             while (waiting.isNotEmpty()) waiting.removeFirst().run()
         }
     }
-
-    private class DatabaseIsFull : RuntimeException()
 
     private fun <T> TestScope.collected(flow: Flow<T>): List<T> {
         val seen = mutableListOf<T>()

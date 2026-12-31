@@ -224,6 +224,8 @@ So the core is handed a small function that says "yes, this is a database error"
 app module, which knows Android, provides it. **What only the platform knows comes in from
 outside, even if it is a single question.**
 
+One small class, `DatabaseErrors`, asks that question for the indexer, the repository, the drafts and the undo.
+
 Any other error still passes through.
 
 ## Where the work runs
@@ -273,6 +275,7 @@ get a finished list.
 | The only door | `core/data/.../MediaRepository.kt` |
 | Complete or failed | `core/data/.../GalleryRead.kt` |
 | Which half of the copying failed | `core/data/.../IndexFailure.kt` |
+| What happens after a database error | `core/data/.../DatabaseErrors.kt` |
 | What a database error looks like on Android | `app/.../di/RepositoryModule.kt` |
 | Which photo is an edit of which | `core/data/.../EditStack.kt`, `core/model/.../PhotoName.kt` |
 | One row for one cell | `core/db/.../StackRow.kt` |

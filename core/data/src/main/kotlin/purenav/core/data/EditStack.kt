@@ -6,9 +6,7 @@ import purenav.core.model.editedName
 import purenav.core.model.photoName
 import purenav.core.model.withoutExtension
 
-data class EditStack(val original: MediaRow, val edits: List<MediaRow>, private val shownEdit: Int? = null) {
-    val version: Int get() = if (shownEdit == null) edits.size else edits.count { it.edit <= shownEdit }
-
+data class EditStack(val original: MediaRow, val edits: List<MediaRow>, val version: Int = edits.size) {
     fun editAt(version: Int): Int = if (version == 0) 0 else edits[version - 1].edit
 
     fun placeOfNextEdit(): CopyPlace? {

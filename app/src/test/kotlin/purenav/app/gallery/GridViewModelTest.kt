@@ -1,6 +1,7 @@
 package purenav.app.gallery
 
 import android.database.SQLException
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -18,8 +19,12 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
+import purenav.core.data.DatabaseErrors
 import purenav.core.data.GalleryRead
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
@@ -28,16 +33,19 @@ import purenav.core.db.MediaRow
 import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
 import purenav.core.model.ThumbnailSize
-import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 import purenav.core.testing.FakeThumbnailSizeSetting
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class GridViewModelTest {
     private val main = StandardTestDispatcher()
     private val source = FakeMediaSource(listOf(wire(1, takenAt = 10), wire(2, takenAt = 20)))
+    private val driver = FailingDriver(AndroidSQLiteDriver())
+    private val dao by lazy { inMemoryDatabase(main, driver).mediaDao() }
+    private val errors = DatabaseErrors { it is SQLException }
     private val permissions = FakePermissionStatus(Access.NeedsPermission)
     private var thumbnailSize = FakeThumbnailSizeSetting()
 
@@ -117,7 +125,7 @@ class GridViewModelTest {
     fun storedPhotosShowAtOnceWhileTheGalleryIsReadOrFails() = runTest(main) {
         permissions.set(Access.Granted)
         val gallery = FakeMediaSource(initial = null)
-        val seen = collect(viewModel(FakeMediaDao(listOf(row(9))), gallery))
+        val seen = collect(viewModel(listOf(row(9)), gallery))
         advanceTimeBy(5_000)
         gallery.fail()
         advanceTimeBy(5_000)
@@ -146,12 +154,12 @@ class GridViewModelTest {
     fun aFirstReadThatCannotBeStoredOffersToTryAgain() = runTest(main) {
         permissions.set(Access.Granted)
         val gallery = FakeMediaSource(listOf(wire(1, takenAt = 10)))
-        val dao = FakeMediaDao().apply { storeFailure = SQLException() }
-        val vm = viewModel(dao, gallery)
+        driver.fail(SQLException(), "INTO `media`")
+        val vm = viewModel(gallery = gallery)
         val seen = collect(vm)
         runCurrent()
         assertEquals(GridPhotos.Unstorable, seen.last().photos)
-        dao.storeFailure = null
+        driver.work()
         vm.onTryAgain()
         runCurrent()
         assertEquals(listOf(MediaId(1)), seen.last().ids())
@@ -189,7 +197,7 @@ class GridViewModelTest {
 
     @Test
     fun withoutAccessThereAreNoItemsEvenIfTheDatabaseHasSome() = runTest(main) {
-        val seen = collect(viewModel(FakeMediaDao(listOf(row(9)))))
+        val seen = collect(viewModel(listOf(row(9))))
         runCurrent()
         assertEquals(GridUiState(Access.NeedsPermission, GridPhotos.Ready(emptyList())), seen.last())
     }
@@ -250,9 +258,10 @@ class GridViewModelTest {
         assertEquals(2, seen.last().ids().size)
     }
 
-    private fun TestScope.viewModel(dao: FakeMediaDao = FakeMediaDao(), gallery: MediaSource = source): GridViewModel {
-        val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
-        return GridViewModel(MediaRepository(dao, FakeShownVersionDao(), indexer, main) { it is SQLException }, indexer, permissions, thumbnailSize)
+    private suspend fun TestScope.viewModel(stored: List<MediaRow> = emptyList(), gallery: MediaSource = source): GridViewModel {
+        dao.replaceSnapshot(stored)
+        val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope, errors)
+        return GridViewModel(MediaRepository(dao, indexer, main, errors), indexer, permissions, thumbnailSize)
     }
 
     private fun TestScope.collect(vm: GridViewModel): List<GridUiState> {

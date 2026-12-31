@@ -31,7 +31,7 @@ people stop running the tests.
 ## Stand-ins, but only at the edges
 
 A test can't take the user's gallery, so it gets a stand-in: a list that behaves like a
-gallery. The core has them for the gallery, the pictures that the app writes, the permission, the database, the settings
+gallery. The core has them for the gallery, the pictures that the app writes, the permission, the settings
 and the back stack. One more, in the app, delivers pictures.
 
 The stand-ins are ordinary small classes with real behaviour. Add a photo to the
@@ -42,8 +42,10 @@ Everything between the edges is real. When a test taps a photo, the real view mo
 the real repository, the real copying and the real navigation all run. Only the outer
 ends are replaced.
 
-Where the real thing is cheap, it is used instead of a stand-in. The database tests run
-real SQLite. The back stack is tested with the real Navigation 3 class.
+Where the real thing is cheap, it is used instead of a stand-in. Every test that needs the
+database runs real SQLite in memory. A stand-in would have to repeat what the queries do, and then a test could pass
+while the query is wrong. Only a failure has to be staged: a thin layer around SQLite refuses the statements that a test
+names, as a full storage does. The back stack is tested with the real Navigation 3 class.
 
 ## A test must be seen to fail
 
@@ -161,6 +163,7 @@ hasn't looked.**
 | Piece | File |
 |---|---|
 | The stand-ins | `core/testing/src/main/` |
+| A database that fails when asked to | `core/testing/.../FailingDriver.kt` |
 | The wall against Android | `PurityTest.kt` in `core/model`, `core/nav`, `core/data` and `core/db` |
 | The real app on a simulated Android | `app/.../AppTest.kt`, `app/.../DeepLinkTest.kt`, `app/.../GalleryReadTest.kt` |
 | Pictures of the screens | `app/.../GridContentScreenshotTest.kt`, `app/.../ViewerContentScreenshotTest.kt` |

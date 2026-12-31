@@ -309,7 +309,8 @@ language in use, and it asks the texts themselves: one entry of `strings.xml` ho
 is right as well when the choice was made in the settings of the phone.
 
 **The language changes while the app is running.** The Activity handles this change itself, as it does for the theme. The texts
-are read again, and the back stack, the scroll position and the open menu stay. Who keeps the choice depends on the version:
+are read again, and the back stack, the scroll position and the open menu stay. Android 14 reports such a change as a new
+screen layout, too. The manifest has to name both, or the Activity is rebuilt after all. Who keeps the choice depends on the version:
 
 - **From Android 13,** Android does. The app only passes the choice on, and the phone's settings offer the same two languages.
 - **Before that,** the app stores it next to the theme and changes the language of its own resources. A change from

@@ -1,6 +1,7 @@
 package purenav.app.viewer
 
 import purenav.core.data.AccessDialog
+import purenav.core.data.IndexFailure
 import purenav.core.model.MediaData
 
 sealed interface ViewerUiState {
@@ -14,9 +15,7 @@ sealed interface ViewerUiState {
 
     data object NotAmongPicked : ViewerUiState
 
-    data object Unreadable : ViewerUiState
-
-    data object Unstorable : ViewerUiState
+    data class Failed(val failure: IndexFailure) : ViewerUiState
 
     data class NeedsAccess(val dialog: AccessDialog) : ViewerUiState
 }

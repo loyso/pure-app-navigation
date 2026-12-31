@@ -11,6 +11,7 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import purenav.core.data.AccessDialog
+import purenav.core.data.IndexFailure
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 
@@ -52,7 +53,7 @@ class ViewerContentTest {
     @Test
     fun anUnreadableGalleryOffersToTryAgain() {
         var tries = 0
-        compose.setContent { ViewerContent(ViewerUiState.Unreadable, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = { tries++ }, onPictureFailed = {}) }
+        compose.setContent { ViewerContent(ViewerUiState.Failed(IndexFailure.Reading), onRequestAccess = {}, onOpenSettings = {}, onTryAgain = { tries++ }, onPictureFailed = {}) }
         compose.onNodeWithText("Couldn't read your gallery").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(1, tries)
@@ -61,7 +62,7 @@ class ViewerContentTest {
     @Test
     fun anUnstorableGalleryOffersToTryAgain() {
         var tries = 0
-        compose.setContent { ViewerContent(ViewerUiState.Unstorable, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = { tries++ }, onPictureFailed = {}) }
+        compose.setContent { ViewerContent(ViewerUiState.Failed(IndexFailure.Storing), onRequestAccess = {}, onOpenSettings = {}, onTryAgain = { tries++ }, onPictureFailed = {}) }
         compose.onNodeWithText("Couldn't save your list of photos. Your storage may be full").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(1, tries)

@@ -23,6 +23,8 @@ import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
 import purenav.core.data.DatabaseErrors
+import purenav.core.data.Gallery
+import purenav.core.data.IndexFailure
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.db.MediaRow
@@ -178,11 +180,12 @@ class ViewerViewModelTest {
     fun comingBackReadsTheGalleryAgainOnlyForAPhotoThatIsNotPicked() = runTest(main) {
         val vm = viewModel(gallery = listOf(wire(7)), access = Access.Partial)
         vm.onResume()
-        assertEquals(0, source.refreshCount)
+        assertEquals(0, source.readCount)
         collect(vm)
         runCurrent()
         vm.onResume()
-        assertEquals(1, source.refreshCount)
+        runCurrent()
+        assertEquals(2, source.readCount)
     }
 
     @Test
@@ -191,12 +194,12 @@ class ViewerViewModelTest {
         source.fail()
         val seen = collect(vm)
         runCurrent()
-        assertEquals(ViewerUiState.Unreadable, seen.last())
+        assertEquals(ViewerUiState.Failed(IndexFailure.Reading), seen.last())
         assertTrue(ViewerUiState.NotFound !in seen)
         source.publish(listOf(wire(42)))
         vm.onTryAgain()
         runCurrent()
-        assertEquals(1, source.refreshCount)
+        assertTrue(source.readCount > 1)
         assertIs<ViewerUiState.Ready>(seen.last())
     }
 
@@ -206,7 +209,7 @@ class ViewerViewModelTest {
         val vm = viewModel(gallery = listOf(wire(42)), access = Access.Granted)
         val seen = collect(vm)
         runCurrent()
-        assertEquals(ViewerUiState.Unstorable, seen.last())
+        assertEquals(ViewerUiState.Failed(IndexFailure.Storing), seen.last())
         driver.work()
         vm.onResume()
         runCurrent()
@@ -230,7 +233,7 @@ class ViewerViewModelTest {
         assertEquals(ViewerUiState.NotFound, seen.last())
         source.fail()
         runCurrent()
-        assertEquals(ViewerUiState.Unreadable, seen.last())
+        assertEquals(ViewerUiState.Failed(IndexFailure.Reading), seen.last())
         source.publish(emptyList())
         runCurrent()
         assertEquals(ViewerUiState.NotFound, seen.last())
@@ -243,7 +246,8 @@ class ViewerViewModelTest {
         collect(vm)
         runCurrent()
         vm.onResume()
-        assertEquals(1, source.refreshCount)
+        runCurrent()
+        assertEquals(2, source.readCount)
     }
 
     @Test
@@ -312,7 +316,7 @@ class ViewerViewModelTest {
             runCurrent()
             grid.cancel()
         }
-        return ViewerViewModel(Route.Viewer(MediaId(42)), repository, indexer, permissions)
+        return ViewerViewModel(Route.Viewer(MediaId(42)), repository, Gallery(permissions, indexer))
     }
 
     private fun TestScope.collect(vm: ViewerViewModel): List<ViewerUiState> {

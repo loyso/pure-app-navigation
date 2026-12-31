@@ -23,7 +23,7 @@ sealed interface ViewerUiState {
     data object Unopenable : ViewerUiState
     data object NotFound : ViewerUiState
     data object NotAmongPicked : ViewerUiState
-    data object Unreadable : ViewerUiState
+    data class Failed(val failure: IndexFailure) : ViewerUiState
     data class NeedsAccess(val dialog: AccessDialog) : ViewerUiState
 }
 ```
@@ -48,8 +48,7 @@ data class GridUiState(
 sealed interface GridPhotos {
     data object Starting : GridPhotos
     data object Loading : GridPhotos
-    data object Unreadable : GridPhotos
-    data object Unstorable : GridPhotos
+    data class Failed(val failure: IndexFailure) : GridPhotos
     data class Ready(val items: List<MediaData>) : GridPhotos
 }
 ```

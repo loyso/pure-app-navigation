@@ -20,10 +20,10 @@ import purenav.app.transition.FlightLayer
 import purenav.app.transition.sharedMedia
 import purenav.app.transition.viewerPhotoRequest
 import purenav.app.ui.Action
+import purenav.app.ui.GalleryFailed
 import purenav.app.ui.Message
 import purenav.app.ui.MessageWithActions
 import purenav.core.model.MediaData
-import purenav.core.model.MediaId
 
 @Composable
 fun ViewerContent(
@@ -41,8 +41,7 @@ fun ViewerContent(
         ViewerUiState.NotFound -> Message(stringResource(R.string.photo_not_found), Modifier.photoSteps(steps))
         ViewerUiState.NotAmongPicked ->
             MessageWithActions(stringResource(R.string.photo_not_among_picked), Modifier.photoSteps(steps)) { Action(stringResource(R.string.pick_more), onRequestAccess) }
-        ViewerUiState.Unreadable -> MessageWithActions(stringResource(R.string.gallery_unreadable), Modifier.photoSteps(steps)) { Action(stringResource(R.string.try_again), onTryAgain) }
-        ViewerUiState.Unstorable -> MessageWithActions(stringResource(R.string.gallery_unstorable), Modifier.photoSteps(steps)) { Action(stringResource(R.string.try_again), onTryAgain) }
+        is ViewerUiState.Failed -> GalleryFailed(state.failure, onTryAgain, Modifier.photoSteps(steps))
         is ViewerUiState.NeedsAccess -> AccessNeeded(stringResource(R.string.access_for_photo), state.dialog, onRequestAccess, onOpenSettings)
         is ViewerUiState.Ready -> {
             val context = LocalPlatformContext.current

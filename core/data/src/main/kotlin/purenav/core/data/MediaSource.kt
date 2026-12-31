@@ -3,7 +3,7 @@ package purenav.core.data
 import kotlinx.coroutines.flow.Flow
 
 interface MediaSource {
-    fun observe(): Flow<GalleryRead>
+    val changes: Flow<Unit>
 
-    fun refresh()
+    suspend fun read(): GalleryRead
 }

@@ -3,11 +3,9 @@ package purenav.core.testing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import purenav.core.data.GalleryRead
 import purenav.core.model.MediaWire
 
@@ -16,38 +14,19 @@ class FakeMediaSourceTest {
     private val photo = wire(1)
 
     @Test
-    fun observeStartsWithTheInitialSnapshot() = runTest {
-        assertEquals<GalleryRead>(GalleryRead.Complete(listOf(photo)), FakeMediaSource(listOf(photo)).observe().first())
-    }
-
-    @Test
-    fun refreshReEmitsTheCurrentSnapshotAndCountsTheCall() = runTest(UnconfinedTestDispatcher()) {
-        val source = FakeMediaSource(listOf(photo))
-        val seen = mutableListOf<GalleryRead>()
-        source.observe().onEach { seen += it }.launchIn(backgroundScope)
-        source.refresh()
-        assertEquals(List<GalleryRead>(2) { GalleryRead.Complete(listOf(photo)) }, seen)
-        assertEquals(1, source.refreshCount)
-    }
-
-    @Test
-    fun publishEmitsANewSnapshot() = runTest(UnconfinedTestDispatcher()) {
+    fun aReadGivesTheGalleryAsItIs() = runTest {
         val source = FakeMediaSource()
-        val seen = mutableListOf<GalleryRead>()
-        source.observe().onEach { seen += it }.launchIn(backgroundScope)
         source.publish(listOf(photo))
-        assertEquals(listOf<GalleryRead>(GalleryRead.Complete(emptyList()), GalleryRead.Complete(listOf(photo))), seen)
+        assertEquals<GalleryRead>(GalleryRead.Complete(listOf(photo)), source.read())
+        source.fail()
+        assertEquals<GalleryRead>(GalleryRead.Failed, source.read())
+        assertEquals(2, source.readCount)
     }
 
     @Test
     fun aSilentGallerySaysNothingUntilItIsReadOrFails() = runTest(UnconfinedTestDispatcher()) {
         val source = FakeMediaSource(initial = null)
-        val seen = mutableListOf<GalleryRead>()
-        source.observe().onEach { seen += it }.launchIn(backgroundScope)
-        source.refresh()
-        assertEquals(emptyList(), seen)
-        source.fail()
-        assertEquals(listOf<GalleryRead>(GalleryRead.Failed), seen)
+        assertEquals(null, withTimeoutOrNull(1) { source.read() })
     }
 
     private fun wire(id: Long) = MediaWire(

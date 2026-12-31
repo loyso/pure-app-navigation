@@ -88,7 +88,7 @@ class MediaIndexerTest {
         runCurrent()
         indexer.refresh()
         runCurrent()
-        assertEquals(1, source.refreshCount)
+        assertEquals(2, source.readCount)
     }
 
     @Test
@@ -149,6 +149,28 @@ class MediaIndexerTest {
         runCurrent()
         assertEquals(listOf("a mistake"), uncaught.map { it.message })
         assertNull(indexer.failure.value)
+    }
+
+    @Test
+    fun aGalleryThatMayNotBeReadLeavesTheStoredPhotos() = runTest(dispatcher) {
+        permissions.set(Access.Granted)
+        val indexer = indexer()
+        indexer.index()
+        permissions.set(Access.NeedsPermission)
+        source.publish(emptyList())
+        indexer.index()
+        assertEquals(listOf(1L), ids())
+    }
+
+    @Test
+    fun aReadThatWasAskedForHasBeenStoredWhenItReturns() = runTest(dispatcher) {
+        permissions.set(Access.Granted)
+        val indexer = indexer()
+        indexer.ensureStarted()
+        runCurrent()
+        source.publish(listOf(wire(1), wire(2)))
+        indexer.index()
+        assertEquals(setOf(1L, 2L), ids().toSet())
     }
 
     @Test

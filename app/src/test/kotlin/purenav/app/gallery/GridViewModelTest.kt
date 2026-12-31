@@ -9,8 +9,7 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -25,7 +24,9 @@ import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
 import purenav.core.data.DatabaseErrors
+import purenav.core.data.Gallery
 import purenav.core.data.GalleryRead
+import purenav.core.data.IndexFailure
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.data.MediaSource
@@ -142,9 +143,8 @@ class GridViewModelTest {
         runCurrent()
         gallery.fail()
         runCurrent()
-        assertEquals(GridPhotos.Unreadable, seen.last().photos)
+        assertEquals(GridPhotos.Failed(IndexFailure.Reading), seen.last().photos)
         vm.onTryAgain()
-        assertEquals(1, gallery.refreshCount)
         gallery.publish(listOf(wire(1, takenAt = 10)))
         runCurrent()
         assertEquals(listOf(MediaId(1)), seen.last().ids())
@@ -158,7 +158,7 @@ class GridViewModelTest {
         val vm = viewModel(gallery = gallery)
         val seen = collect(vm)
         runCurrent()
-        assertEquals(GridPhotos.Unstorable, seen.last().photos)
+        assertEquals(GridPhotos.Failed(IndexFailure.Storing), seen.last().photos)
         driver.work()
         vm.onTryAgain()
         runCurrent()
@@ -172,10 +172,10 @@ class GridViewModelTest {
         val vm = viewModel(gallery = gallery)
         val seen = collect(vm)
         runCurrent()
-        assertEquals(GridPhotos.Unreadable, seen.last().photos)
+        assertEquals(GridPhotos.Failed(IndexFailure.Reading), seen.last().photos)
         vm.onTryAgain()
         advanceTimeBy(299)
-        assertEquals(GridPhotos.Unreadable, seen.last().photos)
+        assertEquals(GridPhotos.Failed(IndexFailure.Reading), seen.last().photos)
         advanceTimeBy(2)
         assertEquals(GridPhotos.Loading, seen.last().photos)
     }
@@ -231,16 +231,26 @@ class GridViewModelTest {
 
     @Test
     fun onResumeRereadsAccessAndTheGallery() = runTest(main) {
-        viewModel().onResume()
+        permissions.set(Access.Granted)
+        val vm = viewModel()
+        collect(vm)
+        runCurrent()
+        vm.onResume()
+        runCurrent()
         assertEquals(1, permissions.refreshCount)
-        assertEquals(1, source.refreshCount)
+        assertEquals(2, source.readCount)
     }
 
     @Test
     fun anAnswerToTheDialogRereadsAccessAndTheGallery() = runTest(main) {
-        viewModel().onAccessAnswer(rationaleBefore = false, rationaleAfter = false)
+        permissions.set(Access.Granted)
+        val vm = viewModel()
+        collect(vm)
+        runCurrent()
+        vm.onAccessAnswer(rationaleBefore = false, rationaleAfter = false)
+        runCurrent()
         assertEquals(1, permissions.refreshCount)
-        assertEquals(1, source.refreshCount)
+        assertEquals(2, source.readCount)
     }
 
     @Test
@@ -261,7 +271,7 @@ class GridViewModelTest {
     private suspend fun TestScope.viewModel(stored: List<MediaRow> = emptyList(), gallery: MediaSource = source): GridViewModel {
         dao.replaceSnapshot(stored)
         val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope, errors)
-        return GridViewModel(MediaRepository(dao, indexer, main, errors), indexer, permissions, settings)
+        return GridViewModel(MediaRepository(dao, indexer, main, errors), Gallery(permissions, indexer), settings)
     }
 
     private fun TestScope.collect(vm: GridViewModel): List<GridUiState> {
@@ -278,11 +288,10 @@ class GridViewModelTest {
         MediaWire(id, "content://media/external/images/media/$id", 100, 100, 0, takenAt, "image/jpeg", null)
 
     private class SilentRefreshSource : MediaSource {
-        override fun observe(): Flow<GalleryRead> = flow {
-            emit(GalleryRead.Failed)
-            awaitCancellation()
-        }
+        private var isFirst = true
 
-        override fun refresh() = Unit
+        override val changes = emptyFlow<Unit>()
+
+        override suspend fun read(): GalleryRead = if (isFirst) GalleryRead.Failed.also { isFirst = false } else awaitCancellation()
     }
 }

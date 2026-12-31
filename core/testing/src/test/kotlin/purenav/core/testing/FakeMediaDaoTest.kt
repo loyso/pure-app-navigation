@@ -7,6 +7,8 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import purenav.core.db.MediaRow
+import purenav.core.db.ShownVersionRow
+import purenav.core.db.StackRow
 
 class FakeMediaDaoTest {
     @Test
@@ -31,9 +33,14 @@ class FakeMediaDaoTest {
     }
 
     @Test
-    fun observeNamedFindsEveryNameWithTheSameBeginning() = runTest {
-        val dao = FakeMediaDao(listOf(row(1).copy(displayName = "IMG_1.jpg"), row(2).copy(displayName = "IMG_1_edit1.jpg"), row(3).copy(displayName = "PIC_1.jpg")))
-        assertEquals(listOf(1L, 2L), dao.observeNamed("IMG_1").first().map { it.id })
+    fun aStackIsOneRowAndFollowsAnUndo() = runTest {
+        val shownVersions = FakeShownVersionDao()
+        val dao = FakeMediaDao(listOf(row(1), row(2).copy(stackId = 1, edit = 1), row(3).copy(stackId = 1, edit = 1)), shownVersions)
+        val stack = StackRow(1, row(2).contentUri, 100, 100, 0, 0, versions = 3, version = 2)
+        assertEquals(listOf(stack), dao.observeAll().first())
+        assertEquals(listOf(1L, 3L, 2L), dao.versionsOf(2).map { it.id })
+        shownVersions.put(ShownVersionRow(1, 0))
+        assertEquals(stack.copy(contentUri = row(1).contentUri, version = 0), dao.observe(3).first())
     }
 
     @Test

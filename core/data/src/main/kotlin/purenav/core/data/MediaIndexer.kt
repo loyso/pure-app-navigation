@@ -63,7 +63,7 @@ class MediaIndexer(
         dao.observe(id).catch { error -> if (isDatabaseError(error)) emit(null) else throw error }.first() != null
 
     private suspend fun store(photos: List<MediaWire>) {
-        val rows = photos.map(MediaWire::toRow)
+        val rows = photos.map(MediaWire::toRow).inStacks()
         try {
             dao.replaceSnapshot(rows)
         } catch (error: Exception) {

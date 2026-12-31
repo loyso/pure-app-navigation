@@ -178,7 +178,7 @@ class EditorViewModelTest {
         EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository, EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository) { it is SQLException }))
 
     private fun TestScope.repository(): MediaRepository {
-        val dao = FakeMediaDao()
+        val dao = FakeMediaDao(shownVersions = shownVersions)
         return MediaRepository(dao, shownVersions, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }, main) { it is SQLException }
     }
 

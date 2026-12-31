@@ -54,6 +54,7 @@ import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.MediaRow
 import purenav.core.db.ShownVersionDao
+import purenav.core.db.StackRow
 import purenav.core.model.MediaWire
 import purenav.core.model.ThumbnailSize
 import purenav.core.testing.FakeEditDraftDao
@@ -94,10 +95,10 @@ class ViewerVisitTest {
     @BindValue
     val language: LanguageSetting = FakeLanguageSetting()
 
-    private val watched = WatchedDao(FakeMediaDao())
-
     @BindValue
     val shownVersions: ShownVersionDao = FakeShownVersionDao()
+
+    private val watched = WatchedDao(FakeMediaDao(shownVersions = shownVersions))
 
     @BindValue
     val drafts: EditDraftDao = FakeEditDraftDao()
@@ -591,7 +592,7 @@ class ViewerVisitTest {
             replaced++
         }
 
-        override fun observe(id: Long): Flow<MediaRow?> {
+        override fun observe(id: Long): Flow<StackRow?> {
             opened += id
             return dao.observe(id).onStart { active += id }.onCompletion { active -= id }
         }

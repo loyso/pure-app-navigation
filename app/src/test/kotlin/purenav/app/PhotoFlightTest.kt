@@ -43,8 +43,8 @@ import purenav.core.data.ThemeSetting
 import purenav.core.data.ThumbnailSizeSetting
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
-import purenav.core.db.MediaRow
 import purenav.core.db.ShownVersionDao
+import purenav.core.db.StackRow
 import purenav.core.model.MediaWire
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeLanguageSetting
@@ -337,7 +337,7 @@ class PhotoFlightTest {
     private class SlowDao(private val dao: MediaDao) : MediaDao by dao {
         val isOpen = MutableStateFlow(true)
 
-        override fun observe(id: Long): Flow<MediaRow?> = dao.observe(id).onStart { isOpen.first { it } }
+        override fun observe(id: Long): Flow<StackRow?> = dao.observe(id).onStart { isOpen.first { it } }
     }
 
     private companion object {

@@ -28,11 +28,4 @@ class PhotoNameTest {
     fun aNumberThatAndroidAddsToADoubleNameIsIgnored() {
         assertEquals(PhotoName("IMG_1", edit = 1), photoName("IMG_1_edit1 (2).jpg"))
     }
-
-    @Test
-    fun anEditOfAnEditLeadsBackToTheFirstName() {
-        assertEquals("IMG_1", nameBeforeEdits("IMG_1.jpg"))
-        assertEquals("IMG_1", nameBeforeEdits("IMG_1_edit2.jpg"))
-        assertEquals("IMG_1", nameBeforeEdits("IMG_1_edit2_edit1.jpg"))
-    }
 }

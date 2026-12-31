@@ -33,8 +33,8 @@ class EditSaverTest {
     private val gallery = FakeMediaSource(stored)
     private val copies = FakePhotoCopies(onDeleted = { id -> galleryBecomes(stored.filter { it.id != id }) }) { id, place -> galleryBecomes(stored + wire(id, place.name)) }
     private val continuations = ContinuationStore(FakeEditDraftDao(), copies) { false }
-    private val media = FakeMediaDao()
     private val shownVersions = FakeShownVersionDao()
+    private val media = FakeMediaDao(shownVersions = shownVersions)
     private val draft = EditDraft(MediaId(7), original.contentUri, 400, 300, EditOperation.Crop(CropFrame(0f, 0f, 0.5f, 0.5f)))
 
     private val neverAsked: suspend (ConsentRequest) -> Boolean = { error("Nobody needs to be asked") }
@@ -57,10 +57,9 @@ class EditSaverTest {
         var questions = 0
         assertTrue(saver().save(draft) { questions++; false })
         runCurrent()
-        val stack = editStacks(media.observeAll().first(), shownVersions.observeAll().first().associate { it.photoId to it.edit }).single()
         assertEquals(1, questions)
-        assertEquals(listOf(8L, 9L, 100L), stack.edits.map { it.id })
-        assertEquals(100L, stack.shown.id)
+        assertEquals(listOf(7L, 8L, 9L, 100L), media.versionsOf(7).map { it.id })
+        assertEquals(100L, idOf(media.observeAll().first().single().contentUri))
     }
 
     @Test
@@ -90,7 +89,7 @@ class EditSaverTest {
         runCurrent()
         assertEquals("IMG_7_edit4.jpg", copies.all.values.single().place.name)
         assertEquals(listOf(9L, 10L), copies.deleted.map { it.substringAfterLast('/').toLong() })
-        assertEquals(setOf(7L, 8L, 100L), media.observeAll().first().map { it.id }.toSet())
+        assertEquals(setOf(7L, 8L, 100L), media.all().map { it.id }.toSet())
         assertEquals(emptyList(), shownVersions.observeAll().first())
     }
 
@@ -113,7 +112,7 @@ class EditSaverTest {
         assertEquals(FakePhotoCopies.Copy(CopyPlace(null, "DCIM/", "IMG_7_edit1.jpg"), draft.operation, isPublished = true), copy)
         assertEquals(address, continuations.find(MediaId(7))?.copy)
         assertTrue(saver().wasSavedBefore(checkNotNull(continuations.find(MediaId(7))), neverAsked))
-        assertEquals(setOf(7L, 100L), media.observeAll().first().map { it.id }.toSet())
+        assertEquals(setOf(7L, 100L), media.all().map { it.id }.toSet())
     }
 
     @Test

@@ -151,7 +151,16 @@ photo stays open and shows the new version, the back stack doesn't change, and t
 The stack also has the date of the original, or an edit could jump to the top of the grid. The thumbnail in memory is
 stored under the address of the picture and not under the id, because the new version needs a new one.
 
-The names are compared when photos are read, in plain Kotlin. The table keeps every file as a row of its own.
+The names are compared once, when the gallery has been read, in plain Kotlin. The table keeps every file as a row of
+its own, with the id of its original and the number of the edit.
+
+**The database puts the stacks together.** `stack` is a view, a query with a name that reads like a table. It has one
+row for each cell of the grid: the id and the date of the original, the picture of the version to show, and the number of
+versions. An undo changes what the view gives, so all screens hear of it.
+
+An earlier version read all files and built the stacks in Kotlin, every time a screen asked. For one open photo, it
+searched the whole table for names that begin the same. Now that is a lookup by id, and it takes as long with a
+hundred thousand photos as with a thousand.
 
 Android tells apps the folder of a photo only since Android 10. On older versions there are no stacks.
 
@@ -223,7 +232,7 @@ The indexer and the source don't choose their own threads. They are given one fo
 slow work, and the indexer is given an owner that lives as long as the process.
 Tests give them a fake clock instead, so a test about waiting takes no time.
 
-The repository is given a thread for its own work, too. Building the stacks takes longer
+The repository is given a thread for its own work, too. Turning rows into photos takes longer
 with every photo, and a screen would otherwise do it on the thread that draws. The screens
 get a finished list.
 
@@ -239,9 +248,9 @@ get a finished list.
 - The indexer and a full database: the failure is remembered, the next list is stored, and
   an error that isn't the database's still passes through.
 - The repository: a photo reached without any grid, and each of the three answers,
-  in order. No stack is built on the thread of the one who listens.
-- The stacks: the order of ten edits, a missing original, two originals, other folders, and a photo in
-  `Download`. In the whole app, an open photo gets an edit, shows it, and stays one page and one cell.
+  in order. No list is made on the thread of the one who listens.
+- The stacks: a missing original, two originals, other folders, and a photo in `Download`. With real SQLite: the order
+  of the edits, every step of an undo, and a deleted version. In the whole app, an open photo gets an edit, shows it, and stays one page and one cell.
 - The source, against a stand-in gallery: every change is noticed, a failed read is
   followed by a good one, and it stops watching when nobody listens.
 - In the real app on a simulated Android: a refused read keeps the stored photo on the
@@ -265,6 +274,7 @@ get a finished list.
 | Complete or failed | `core/data/.../GalleryRead.kt` |
 | Which half of the copying failed | `core/data/.../IndexFailure.kt` |
 | What a database error looks like on Android | `app/.../di/RepositoryModule.kt` |
-| A photo and its edits | `core/data/.../EditStack.kt`, `core/model/.../PhotoName.kt` |
+| Which photo is an edit of which | `core/data/.../EditStack.kt`, `core/model/.../PhotoName.kt` |
+| One row for one cell | `core/db/.../StackRow.kt` |
 | Found, waiting, missing | `core/data/.../PhotoLookup.kt` |
 | All photos, and the access they were read with | `core/data/.../StoredPhotos.kt` |

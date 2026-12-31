@@ -43,7 +43,7 @@ class EditHistoryTest {
     private fun history(repository: MediaRepository) = EditHistory(shownVersions, repository) { it is IllegalStateException }
 
     private fun TestScope.repository(): MediaRepository {
-        val media = FakeMediaDao()
+        val media = FakeMediaDao(shownVersions = shownVersions)
         val indexer = MediaIndexer(gallery, media, FakePermissionStatus(Access.Granted), StandardTestDispatcher(testScheduler), backgroundScope) { false }
         indexer.ensureStarted()
         runCurrent()

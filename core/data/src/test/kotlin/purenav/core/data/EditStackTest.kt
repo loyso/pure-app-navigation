@@ -2,32 +2,12 @@ package purenav.core.data
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import purenav.core.db.MediaRow
-import purenav.core.model.MediaData
-import purenav.core.model.MediaId
 
 class EditStackTest {
     @Test
-    fun anUndoneEditIsNotShownAndStaysInTheStack() {
-        val photos = listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit3.jpg"))
-        fun shown(edit: Int?) = editStacks(photos, edit?.let { mapOf(1L to it) }.orEmpty()).single().run { shown.id to toMediaData().run { version to versions } }
-        assertEquals(3L to (2 to 3), shown(null))
-        assertEquals(3L to (2 to 3), shown(3))
-        assertEquals(2L to (1 to 3), shown(1))
-        assertEquals(1L to (0 to 3), shown(0))
-    }
-
-    @Test
-    fun aShownEditThatWasDeletedGivesWayToTheOneBelow() {
-        val stack = editStacks(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(4, "IMG_1_edit3.jpg")), mapOf(1L to 2)).single()
-        assertEquals(2L, stack.shown.id)
-    }
-
-    @Test
     fun undoneEditsLieAboveTheirSource() {
-        val stack = editStacks(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit2.jpg"))).single()
+        val stack = stacksOf(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit2.jpg"))).single()
         fun undoneSince(id: Long) = stack.undoneSince("content://media/external/images/media/$id").map { it.id }
         assertEquals(listOf(2L, 3L), undoneSince(1))
         assertEquals(listOf(3L), undoneSince(2))
@@ -46,26 +26,8 @@ class EditStackTest {
 
     @Test
     fun editsLieOnTheirOriginalInTheOrderOfTheirNumbers() {
-        val stacks = editStacks(listOf(photo(4, "IMG_1_edit10.jpg"), photo(3, "IMG_1_edit2.jpg"), photo(2, "IMG_2.jpg"), photo(1, "IMG_1.jpg")))
-        assertEquals(listOf(listOf(2L), listOf(1L, 3L, 4L)), stacks.map(::idsOf))
-    }
-
-    @Test
-    fun theNewestVersionIsShownInThePlaceOfTheOriginal() {
-        val original = photo(1, "IMG_1.jpg").copy(width = 400, height = 300, dateTakenMs = 10)
-        val edit = photo(2, "IMG_1_edit1.jpg").copy(width = 200, height = 100, dateTakenMs = 99)
-        assertEquals(
-            MediaData(MediaId(1), edit.contentUri, 200, 100, takenAtEpochMs = 10, versions = 2),
-            editStacks(listOf(edit, original)).single().toMediaData(),
-        )
-    }
-
-    @Test
-    fun aStackIsFoundByEachOfItsPhotos() {
-        val stack = editStacks(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"))).single()
-        assertTrue(MediaId(1) in stack)
-        assertTrue(MediaId(2) in stack)
-        assertFalse(MediaId(3) in stack)
+        val stacks = stacksOf(listOf(photo(4, "IMG_1_edit10.jpg"), photo(3, "IMG_1_edit2.jpg"), photo(2, "IMG_2.jpg"), photo(1, "IMG_1.jpg")))
+        assertEquals(listOf(listOf(1L, 3L, 4L), listOf(2L)), stacks.map(::idsOf))
     }
 
     @Test
@@ -90,7 +52,7 @@ class EditStackTest {
 
     @Test
     fun nothingLiesOnAnEditThatHasAnOriginal() {
-        val stacks = editStacks(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit1_edit1.jpg")))
+        val stacks = stacksOf(listOf(photo(1, "IMG_1.jpg"), photo(2, "IMG_1_edit1.jpg"), photo(3, "IMG_1_edit1_edit1.jpg")))
         assertEquals(listOf(listOf(1L, 2L), listOf(3L)), stacks.map(::idsOf))
     }
 
@@ -106,11 +68,14 @@ class EditStackTest {
         assertSeparate(photo(1, "IMG_1.jpg"), photo(2, "IMG_1.dng"), photo(3, "IMG_1_edit1.jpg"))
     }
 
-    private fun placeAfter(vararg photos: MediaRow) = editStacks(photos.toList()).single().placeOfNextEdit()
+    private fun stacksOf(photos: List<MediaRow>) =
+        photos.inStacks().groupBy { it.stackId }.values.map { stack -> stack.sortedBy { it.edit } }.map { EditStack(it.first(), it.drop(1)) }
 
-    private fun assertStacked(vararg photos: MediaRow) = assertEquals(listOf(photos.map { it.id }), editStacks(photos.toList()).map(::idsOf))
+    private fun placeAfter(vararg photos: MediaRow) = stacksOf(photos.toList()).single().placeOfNextEdit()
 
-    private fun assertSeparate(vararg photos: MediaRow) = assertEquals(photos.map { listOf(it.id) }, editStacks(photos.toList()).map(::idsOf))
+    private fun assertStacked(vararg photos: MediaRow) = assertEquals(listOf(photos.map { it.id }), stacksOf(photos.toList()).map(::idsOf))
+
+    private fun assertSeparate(vararg photos: MediaRow) = assertEquals(photos.map { listOf(it.id) }, stacksOf(photos.toList()).map(::idsOf))
 
     private fun idsOf(stack: EditStack) = listOf(stack.original.id) + stack.edits.map { it.id }
 

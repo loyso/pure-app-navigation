@@ -30,10 +30,12 @@ class PureDatabaseMigrationTest {
                 "INSERT INTO media VALUES (42, 'content://media/external/images/media/42', 4000, 3000, 90, 1700000000000, 'image/jpeg', NULL, 1)",
             )
         }
-        helper.runMigrationsAndValidate(6).close()
+        helper.runMigrationsAndValidate(7).close()
         val db = Room.databaseBuilder<PureDatabase>(databasePath.toString()).setDriver(BundledSQLiteDriver()).build()
-        val row = db.mediaDao().observe(42).first()
+        val row = db.mediaDao().all().single()
+        val stack = db.mediaDao().observeAll().first().single()
         db.close()
         assertEquals(MediaRow(42, "content://media/external/images/media/42", 4000, 3000, 90, 1_700_000_000_000, "image/jpeg", null), row)
+        assertEquals(StackRow(42, row.contentUri, 4000, 3000, 90, 1_700_000_000_000, versions = 1, version = 0), stack)
     }
 }

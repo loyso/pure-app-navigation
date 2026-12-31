@@ -9,14 +9,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MediaDao {
-    @Query("SELECT * FROM media ORDER BY dateTakenMs DESC, id DESC")
-    fun observeAll(): Flow<List<MediaRow>>
+    @Query("SELECT * FROM stack ORDER BY dateTakenMs DESC, id DESC")
+    fun observeAll(): Flow<List<StackRow>>
 
-    @Query("SELECT * FROM media WHERE id = :id")
-    fun observe(id: Long): Flow<MediaRow?>
+    @Query("SELECT * FROM stack WHERE id = (SELECT stackId FROM media WHERE id = :id)")
+    fun observe(id: Long): Flow<StackRow?>
 
-    @Query("SELECT * FROM media WHERE substr(displayName, 1, length(:beginning)) = :beginning")
-    fun observeNamed(beginning: String): Flow<List<MediaRow>>
+    @Query("SELECT * FROM media WHERE stackId = (SELECT stackId FROM media WHERE id = :id) ORDER BY edit, id DESC")
+    suspend fun versionsOf(id: Long): List<MediaRow>
 
     @Transaction
     suspend fun replaceSnapshot(rows: List<MediaRow>) {

@@ -98,7 +98,7 @@ class EditorVisitTest {
     val drafts: EditDraftDao = stored
 
     @BindValue
-    val dao: MediaDao = FakeMediaDao()
+    val dao: MediaDao = FakeMediaDao(shownVersions = shownVersions)
 
     @Test
     fun undoShowsTheOriginalAndRedoTheCrop() {

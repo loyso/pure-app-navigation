@@ -17,7 +17,7 @@ fun MediaWire.toRow(): MediaRow = MediaRow(
     folder = folder,
 )
 
-fun MediaRow.toMediaData(): MediaData {
+fun StackRow.toMediaData(): MediaData {
     val rotated = orientation in DEGREES_ON_ITS_SIDE
     return MediaData(
         id = MediaId(id),
@@ -25,6 +25,8 @@ fun MediaRow.toMediaData(): MediaData {
         width = if (rotated) height else width,
         height = if (rotated) width else height,
         takenAtEpochMs = dateTakenMs,
+        versions = versions,
+        version = version,
     )
 }
 

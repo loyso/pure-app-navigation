@@ -23,6 +23,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,11 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import purenav.app.R
 import purenav.app.ui.Spacing
+import purenav.app.ui.languageInUse
+import purenav.core.model.Language
 import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
@@ -44,9 +48,11 @@ fun GridMenu(
     onChooseSize: (ThumbnailSize) -> Unit,
     theme: ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    onChooseLanguage: (Language) -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val language = languageInUse()
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         FloatingActionButton(onClick = { open = true }) { Icon(painterResource(R.drawable.menu), stringResource(R.string.menu)) }
@@ -55,26 +61,35 @@ fun GridMenu(
             onDismissRequest = { open = false },
             popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Above),
         ) {
-            DropdownMenuGroup(MenuDefaults.groupShape(0, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.photo_size), ThumbnailSize.entries, size, ThumbnailSize::label, onChooseSize) }
-            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.theme), ThemeChoice.entries, theme, ThemeChoice::label, onChooseTheme) }
-            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(MenuDefaults.groupShape(2, GROUPS), Modifier.fillMaxWidth()) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.about)) },
-                    onClick = {
-                        open = false
-                        onOpenAbout()
-                    },
-                    contentPadding = PaddingValues(horizontal = Spacing.screenMargin),
-                )
+            key(language) {
+                DropdownMenuGroup(MenuDefaults.groupShape(0, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.photo_size), ThumbnailSize.entries, size, { stringResource(it.label) }, onChooseSize) }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.theme), ThemeChoice.entries, theme, { stringResource(it.label) }, onChooseTheme) }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                DropdownMenuGroup(MenuDefaults.groupShape(2, GROUPS), Modifier.fillMaxWidth()) { Languages(language, onChooseLanguage) }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                DropdownMenuGroup(MenuDefaults.groupShape(3, GROUPS), Modifier.fillMaxWidth()) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.about)) },
+                        onClick = {
+                            open = false
+                            onOpenAbout()
+                        },
+                        contentPadding = PaddingValues(horizontal = Spacing.screenMargin),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, labelOf: (T) -> Int, onChoose: (T) -> Unit) {
+private fun Languages(language: Language, onChoose: (Language) -> Unit) {
+    Choices(stringResource(R.string.language), Language.entries, language, { it.tag }, onChoose, nameOf = { stringResource(it.nameInItself) })
+}
+
+@Composable
+private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, labelOf: @Composable (T) -> String, onChoose: (T) -> Unit, nameOf: @Composable (T) -> String = labelOf) {
     MenuDefaults.DropdownMenuGroupLabel(padding = PaddingValues(horizontal = Spacing.screenMargin)) { Text(label) }
     Row(
         modifier = Modifier.padding(horizontal = Spacing.screenMargin).selectableGroup(),
@@ -90,7 +105,8 @@ private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, la
                 },
                 shapes = connectedShapes(choice, choices),
             ) {
-                Text(stringResource(labelOf(choice)))
+                val name = nameOf(choice)
+                Text(labelOf(choice), Modifier.semantics { contentDescription = name })
             }
         }
     }
@@ -119,4 +135,11 @@ private val ThemeChoice.label: Int
         ThemeChoice.Dark -> R.string.theme_dark
     }
 
-private const val GROUPS = 3
+@get:StringRes
+private val Language.nameInItself: Int
+    get() = when (this) {
+        Language.English -> R.string.language_english
+        Language.Russian -> R.string.language_russian
+    }
+
+private const val GROUPS = 4

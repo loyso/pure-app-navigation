@@ -74,6 +74,19 @@ class GridContentScreenshotTest {
     fun largeThumbnails() = capture("largeThumbnails", GridUiState(Access.Granted, GridPhotos.Ready(photos(1, 2, 3, 4, 5)), size = ThumbnailSize.Large))
 
     @Test
+    @Config(qualifiers = "ru-w320dp-h640dp-xhdpi")
+    fun openMenuInRussian() {
+        showUnderBars(portraitBars)
+        compose.onNodeWithContentDescription("Меню").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.onNode(isPopup()).captureScreenshot("GridContent_openMenuInRussian")
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp-land-xhdpi")
+    fun openMenuInLandscape() = captureOpenMenu("openMenuInLandscape")
+
+    @Test
     @Config(qualifiers = "ar-rXB-w360dp-h640dp-xhdpi")
     fun openMenuFromRightToLeft() {
         showUnderBars(portraitBars)

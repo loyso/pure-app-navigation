@@ -32,6 +32,7 @@ import purenav.app.di.SettingsModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
 import purenav.core.data.Access
+import purenav.core.data.LanguageSetting
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
 import purenav.core.data.ThemeSetting
@@ -42,6 +43,7 @@ import purenav.core.db.ShownVersionDao
 import purenav.core.model.MediaWire
 import purenav.core.model.ThemeChoice
 import purenav.core.testing.FakeEditDraftDao
+import purenav.core.testing.FakeLanguageSetting
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
@@ -74,6 +76,9 @@ class ThemeTest {
 
     @BindValue
     val theme: ThemeSetting = FakeThemeSetting(initial = null)
+
+    @BindValue
+    val language: LanguageSetting = FakeLanguageSetting()
 
     @BindValue
     val shownVersions: ShownVersionDao = FakeShownVersionDao()

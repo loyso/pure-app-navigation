@@ -39,18 +39,18 @@ after there is something to measure, and structure work after there are enough s
 
 ## 1. A fuller interface
 
-**Adds:** a second way to change the thumbnail size, and translations.
+**Adds:** a second way to change the thumbnail size, and more languages.
 
-**Ready:** the menu with the three sizes, and every text in a resource file. The app works in both reading directions.
+**Ready:** the menu with the three sizes, every text in a resource file, and a choice of the language that works on the fly. The app works in both reading directions.
 
 ### Pinching the grid
 
 Two fingers change the size of the thumbnails. **Nothing may store a row or a column:** the number of columns can change while a
 photo is open, or while the app isn't running. A place in the grid is a photo's id or its index.
 
-### Translations
+### More languages
 
-A second language is one more `strings.xml`. Numbers such as "400 × 300" inside a right-to-left sentence can come out in the
+The app speaks English and Russian. Another language is one more `strings.xml`, a line in `languages.xml` and an entry in `Language`. Numbers such as "400 × 300" inside a right-to-left sentence can come out in the
 wrong order and need a look by someone who reads the language.
 
 ## 2. Video

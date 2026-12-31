@@ -22,6 +22,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import org.junit.After
+import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -69,6 +70,19 @@ class PhoneTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Photo $olderId").assertIsDisplayed()
         compose.onAllNodes(hasContentDescription(", ", substring = true)).assertCountEquals(0)
+        speaksRussianAndEnglishWithoutARestart()
+    }
+
+    private fun speaksRussianAndEnglishWithoutARestart() {
+        val activity = compose.activity
+        compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("ru").performClick()
+        await("Фото $olderId", substring = false)
+        compose.onNodeWithText("Тема").assertIsDisplayed()
+        compose.onNodeWithText("en").performClick()
+        await("Photo $olderId", substring = false)
+        compose.onNodeWithText("Theme").assertIsDisplayed()
+        assertSame(activity, compose.activity)
     }
 
     private fun widthOf(description: String): Float =

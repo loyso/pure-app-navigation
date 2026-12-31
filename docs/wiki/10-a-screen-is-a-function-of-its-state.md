@@ -188,7 +188,7 @@ and the new ones together, so the whole flight follows the finger.
 **The choice is stored, and the grid waits for it.** Reading a file takes a moment. A grid that didn't wait would
 start small and jump to large at every start. If the choice can't be saved, it holds until the app ends.
 
-**One button at the bottom opens the menu,** and the menu holds the sizes, the themes and the way to the About page. It stays open while
+**One button at the bottom opens the menu,** and the menu holds the sizes, the themes, the languages and the way to the About page. It stays open while
 you compare. It is not a place in the app: no link leads there, Back closes it first, and it is closed after a restart.
 The button is there only with photos, the last row can be scrolled clear of it, and a flying photo passes under it.
 
@@ -293,7 +293,7 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
   what the app starts with. The choice is stored next to the thumbnail size.
 - **A new theme repaints the screen and rebuilds nothing.** The app tells Android that it handles this change itself. Otherwise
   the Activity would start again, and the open menu would close under the finger that chose the theme.
-- **Nothing is drawn until the stored choice is known.** The app would rather show an empty window for a moment than the wrong
+- **Nothing is drawn until the stored choices are known.** The app would rather show an empty window for a moment than the wrong
   colors. That window is painted by Android before any code of the app runs, so from Android 12 on the app also tells
   Android which theme was chosen. On older versions, the empty window still has the phone's color.
 - **Messages and buttons exist once.** A new look is an edit in three small files, not in every screen.
@@ -302,7 +302,18 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
 
 **Every text is in `strings.xml`,** also the words that only a screen reader says. A sentence is one entry with places for its
 numbers. Code that glues a sentence together from pieces has already decided the order of the words, and another language
-has a different one. The app has only English texts so far.
+has a different one.
+
+**The app speaks English and Russian,** and follows the phone until someone picks "en" or "ru" in the menu. The menu marks the
+language in use, and it asks the texts themselves: one entry of `strings.xml` holds the name of its own language. So the mark
+is right as well when the choice was made in the settings of the phone.
+
+**The language changes while the app is running.** The Activity handles this change itself, as it does for the theme. The texts
+are read again, and the back stack, the scroll position and the open menu stay. Who keeps the choice depends on the version:
+
+- **From Android 13,** Android does. The app only passes the choice on, and the phone's settings offer the same two languages.
+- **Before that,** the app stores it next to the theme and changes the language of its own resources. A change from
+  Android, such as a dark evening, brings the phone's language back with it, so the app sets its own again.
 
 **Arabic and Hebrew start at the right edge, and so does the app.** The newest photo is at the top right, the menu button is at
 the bottom left, and the next photo comes from the left. Compose does nearly all of this once the manifest says
@@ -331,6 +342,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
 - The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
   paints before the app starts.
 - Every screen in every state, in the language with brackets: no text without them, except the names of libraries.
+- The language: chosen under an open menu with the grid scrolled, after a rebuild, at nightfall, and on a Russian and a German phone. The
+  emulator changes it with the real Android. The menu fits a narrow screen in Russian, and a low one.
 - From right to left: a swipe, the flight between sizes and a tap in the middle of it, and pictures of the menu and the edit bar. Nobody who
   reads Arabic or Hebrew has seen the app.
 - Bars and a camera that the test makes up: at rest, scrolled, at the end, in landscape, and
@@ -349,7 +362,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The half that draws | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The theme, messages and buttons | `app/.../ui/` |
 | The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredTheme.kt` |
-| The texts | `app/src/main/res/values/strings.xml` |
+| The texts | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-ru/strings.xml` |
+| The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredLanguage.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
 | The free area and the shade | `app/.../insets/SafeArea.kt`, `app/.../gallery/StatusBarShade.kt` |

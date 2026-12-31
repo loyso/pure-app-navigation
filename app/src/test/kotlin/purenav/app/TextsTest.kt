@@ -67,7 +67,7 @@ class TextsTest {
         show { GridContent(GridUiState(Access.Granted, GridPhotos.Ready(photos)), onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onOpenViewer = {}) }
         compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performClick()
         compose.onNode(isPopup()).assertExists()
-        assertNoneIsFixed()
+        assertNoneIsFixed(except = setOf("en", "ru", "English", "Русский"))
     }
 
     @Test
@@ -103,7 +103,7 @@ class TextsTest {
     @Test
     fun aboutSpeaksTheUsersLanguageExceptForNames() {
         show { AboutContent("1.0", libraries, onBack = {}, onOpenLicense = {}) }
-        assertNoneIsFixed(except = libraries.map { it.name }.toSet())
+        assertNoneIsFixed(except = libraries.map { it.name }.toSet() + "Pure Navigation" + "Apache License 2.0")
     }
 
     private fun editing(operation: EditOperation) =

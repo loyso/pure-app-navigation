@@ -10,11 +10,12 @@
     <application
         android:name=".PureApplication"
         android:label="@string/app_name"
+        android:localeConfig="@xml/languages"
         android:supportsRtl="true"
         android:theme="@style/PureWindow">
         <activity
             android:name=".MainActivity"
-            android:configChanges="uiMode"
+            android:configChanges="layoutDirection|locale|uiMode"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>

@@ -33,6 +33,8 @@ class EditorViewModel @AssistedInject constructor(
     private val current = MutableStateFlow(repository.alreadySeen(route.mediaId)?.let { cropping(newDraft(it)) } ?: EditorUiState.Loading)
     val state: StateFlow<EditorUiState> = current.asStateFlow()
 
+    val consent = Consent()
+
     private val movedFrames = Channel<CropFrame>(Channel.CONFLATED)
 
     init {
@@ -40,7 +42,7 @@ class EditorViewModel @AssistedInject constructor(
             val draft = continuations.find(route.mediaId)
             current.value = when {
                 draft == null -> begin()?.let { cropping(it) } ?: EditorUiState.NotFound
-                saver.wasSavedBefore(draft) -> cropping(draft, Save.Done)
+                saver.wasSavedBefore(draft, consent::ask) -> cropping(draft, Save.Done)
                 else -> cropping(draft)
             }
             for (frame in movedFrames) continuations.change(route.mediaId, EditOperation.Crop(frame))
@@ -57,7 +59,7 @@ class EditorViewModel @AssistedInject constructor(
         if (!state.canSave) return
         current.value = state.copy(save = Save.Running)
         viewModelScope.launch {
-            val isSaved = saver.save(state.draft.copy(operation = EditOperation.Crop(state.frame)))
+            val isSaved = saver.save(state.draft.copy(operation = EditOperation.Crop(state.frame)), consent::ask)
             current.value = state.copy(save = if (isSaved) Save.Done else Save.Failed)
         }
     }

@@ -142,6 +142,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `EditorViewModel.kt` | begins a draft or finds one, and stores each new frame | 16 |
 | `EditorScreen.kt` | connects the state to the drawing | 16 |
 | `EditorContent.kt` | draws the photo and the buttons | 16 |
+| `Consent.kt` | shows Android's dialog and waits for the answer | 16 |
 | `CropFrameLayer.kt` | draws the frame and follows the finger | 16 |
 
 ### `media` and `permission`: where Android is asked
@@ -150,6 +151,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 |---|---|---|
 | `media/MediaStoreSource.kt` | reads the phone's gallery | 7, 6 |
 | `media/MediaStorePhotoCopies.kt` | crops a photo, writes the copy, and deletes undone ones | 16 |
+| `media/ConsentDialog.kt` | Android's dialog, as a value that the core can pass on | 16 |
 | `media/NoPhotoCopies.kt` | the same before Android 10: no copies | 16 |
 | `permission/AndroidPermissionStatus.kt` | asks Android what is allowed | 8 |
 | `permission/AccessRequest.kt` | shows the dialog, or opens the settings | 8 |

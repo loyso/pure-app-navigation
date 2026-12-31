@@ -1,8 +1,13 @@
 package purenav.app.media
 
+import android.app.PendingIntent
+import android.app.RecoverableSecurityException
+import android.app.RemoteAction
+import android.content.ClipData
 import android.content.ContentProvider
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.Intent
 import android.content.pm.ProviderInfo
 import android.database.Cursor
 import android.database.MatrixCursor
@@ -11,8 +16,10 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.Icon
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.MediaStore.Images.Media
@@ -31,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import purenav.core.data.CopyPlace
 import purenav.core.model.CropFrame
@@ -75,11 +83,28 @@ class MediaStorePhotoCopiesTest {
         copies.publish(published)
         copies.discardUnpublished(published)
         assertEquals(1, gallery.rows.size)
-        gallery.refuses = true
-        copies.deleteOwn(published)
-        assertEquals(1, gallery.rows.size)
-        gallery.refuses = false
-        copies.deleteOwn(published)
+        assertNull(copies.delete(listOf(published)))
+        assertEquals(0, gallery.rows.size)
+    }
+
+    @Test
+    fun oneDialogAsksForAllRefusedPhotos() = runTest {
+        val (own, first, second) = List(3) { checkNotNull(copies.create(place)) }
+        gallery.foreign += listOf(first, second).map { ContentUris.parseId(Uri.parse(it)) }
+        val request = copies.delete(listOf(own, first, second)) as ConsentDialog
+        assertEquals(gallery.dialog.intentSender, request.sender)
+        assertEquals(listOf(first, second), gallery.askedFor.map(Uri::toString))
+        assertEquals(gallery.foreign, gallery.rows.keys)
+    }
+
+    @Test
+    @Config(sdk = [29])
+    fun android10AsksForOnePhotoAtATime() = runTest {
+        val (first, second) = List(2) { checkNotNull(copies.create(place)) }
+        gallery.foreign += listOf(first, second).map { ContentUris.parseId(Uri.parse(it)) }
+        assertEquals(gallery.dialog.intentSender, (copies.delete(listOf(first, second)) as ConsentDialog).sender)
+        gallery.foreign.clear()
+        assertNull(copies.delete(listOf(first, second)))
         assertEquals(0, gallery.rows.size)
     }
 
@@ -143,6 +168,9 @@ class FileGallery : ContentProvider() {
     val rows = mutableMapOf<Long, MutableMap<String, Any?>>()
     lateinit var folder: File
     var refuses = false
+    val foreign = mutableSetOf<Long>()
+    var askedFor = emptyList<Uri>()
+    val dialog: PendingIntent by lazy { PendingIntent.getActivity(context, 0, Intent("dialog"), PendingIntent.FLAG_IMMUTABLE) }
 
     fun fileOf(uri: Uri) = File(folder, "${ContentUris.parseId(uri)}.jpg")
 
@@ -166,7 +194,16 @@ class FileGallery : ContentProvider() {
         return 1
     }
 
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = if (refuses) throw SecurityException("Not yours") else if (rows.remove(ContentUris.parseId(uri)) == null) 0 else 1
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int {
+        val id = ContentUris.parseId(uri)
+        if (id in foreign) throw RecoverableSecurityException(SecurityException("Not yours"), "Not yours", RemoteAction(Icon.createWithData(byteArrayOf(), 0, 0), "Allow", "Allow", dialog))
+        return if (rows.remove(id) == null) 0 else 1
+    }
+
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+        askedFor = checkNotNull(checkNotNull(extras).getParcelable("clip_data", ClipData::class.java)).run { List(itemCount) { getItemAt(it).uri } }
+        return Bundle().apply { putParcelable("result", dialog) }
+    }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor = ParcelFileDescriptor.open(fileOf(uri), ParcelFileDescriptor.parseMode(mode))
 

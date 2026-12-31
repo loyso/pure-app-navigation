@@ -1,8 +1,10 @@
 package purenav.app.media
 
+import android.app.RecoverableSecurityException
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
+import android.content.IntentSender
 import android.database.SQLException
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -18,6 +20,7 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import purenav.core.data.ConsentRequest
 import purenav.core.data.CopyPlace
 import purenav.core.data.PhotoCopies
 import purenav.core.model.EditOperation
@@ -64,20 +67,37 @@ class MediaStorePhotoCopies(
     }
 
     override suspend fun discardUnpublished(copy: String) {
-        if (!isPublished(copy)) deleteOwn(copy)
+        if (!isPublished(copy)) withContext(io) { unlessRefused { resolver.delete(Uri.parse(copy), null, null) } }
     }
 
-    override suspend fun deleteOwn(photo: String) {
-        withContext(io) { unlessRefused { resolver.delete(Uri.parse(photo), null, null) } }
+    override suspend fun delete(photos: List<String>): ConsentRequest? = withContext(io) {
+        val refusals = photos.map(Uri::parse).mapNotNull { photo -> refusalToDelete(photo)?.let { photo to it } }
+        if (refusals.isEmpty()) null else unlessRefused { dialogFor(refusals) }?.let(::ConsentDialog)
+    }
+
+    private fun refusalToDelete(photo: Uri): SecurityException? = try {
+        unlessUnavailable { resolver.delete(photo, null, null) }
+        null
+    } catch (refusal: SecurityException) {
+        refusal
+    }
+
+    private fun dialogFor(refusals: List<Pair<Uri, SecurityException>>): IntentSender? = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> MediaStore.createDeleteRequest(resolver, refusals.map { it.first }).intentSender
+        else -> refusals.firstNotNullOfOrNull { (_, refusal) -> (refusal as? RecoverableSecurityException)?.userAction?.actionIntent?.intentSender }
     }
 
     private fun <T> unlessRefused(request: () -> T): T? = try {
+        unlessUnavailable(request)
+    } catch (_: SecurityException) {
+        null
+    }
+
+    private fun <T> unlessUnavailable(request: () -> T): T? = try {
         request()
     } catch (_: IllegalArgumentException) {
         null
     } catch (_: IllegalStateException) {
-        null
-    } catch (_: SecurityException) {
         null
     } catch (_: SQLException) {
         null

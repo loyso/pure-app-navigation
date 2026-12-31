@@ -8,7 +8,9 @@ interface PhotoCopies {
     suspend fun publish(copy: String): Boolean
     suspend fun isPublished(copy: String): Boolean
     suspend fun discardUnpublished(copy: String)
-    suspend fun deleteOwn(photo: String)
+    suspend fun delete(photos: List<String>): ConsentRequest?
 }
+
+interface ConsentRequest
 
 data class CopyPlace(val volume: String?, val folder: String, val name: String)

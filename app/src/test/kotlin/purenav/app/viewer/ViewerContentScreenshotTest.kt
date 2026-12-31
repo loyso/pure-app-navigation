@@ -12,6 +12,7 @@ import purenav.app.testing.WithFakePhotos
 import purenav.app.testing.captureScreenshot
 import purenav.app.ui.PureTheme
 import purenav.core.data.AccessDialog
+import purenav.core.data.IndexFailure
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 
@@ -48,10 +49,10 @@ class ViewerContentScreenshotTest {
     fun notAmongPicked() = capture("notAmongPicked", ViewerUiState.NotAmongPicked)
 
     @Test
-    fun unreadable() = capture("unreadable", ViewerUiState.Unreadable)
+    fun unreadable() = capture("unreadable", ViewerUiState.Failed(IndexFailure.Reading))
 
     @Test
-    fun unstorable() = capture("unstorable", ViewerUiState.Unstorable)
+    fun unstorable() = capture("unstorable", ViewerUiState.Failed(IndexFailure.Storing))
 
     private fun capture(name: String, state: ViewerUiState) {
         compose.setContent { WithFakePhotos { PureTheme { ViewerContent(state, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onPictureFailed = {}) } } }

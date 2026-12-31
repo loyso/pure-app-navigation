@@ -12,6 +12,7 @@ import purenav.core.data.ContinuationStore
 import purenav.core.data.DatabaseErrors
 import purenav.core.data.EditHistory
 import purenav.core.data.EditSaver
+import purenav.core.data.Gallery
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.data.MediaSource
@@ -46,6 +47,9 @@ object RepositoryModule {
         @Dispatcher(PureDispatchers.Default) background: CoroutineDispatcher,
         errors: DatabaseErrors,
     ): MediaRepository = MediaRepository(dao, indexer, background, errors)
+
+    @Provides
+    fun gallery(permissions: PermissionStatus, indexer: MediaIndexer): Gallery = Gallery(permissions, indexer)
 
     @Provides
     @Singleton

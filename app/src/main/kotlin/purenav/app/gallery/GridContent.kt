@@ -64,8 +64,8 @@ import purenav.app.transition.flightBounds
 import purenav.app.transition.gridPhotoRequest
 import purenav.app.transition.sharedMedia
 import purenav.app.ui.Action
+import purenav.app.ui.GalleryFailed
 import purenav.app.ui.Message
-import purenav.app.ui.MessageWithActions
 import purenav.app.ui.Spacing
 import purenav.core.data.Access
 import purenav.core.model.Language
@@ -94,8 +94,7 @@ fun GridContent(
     when (val photos = state.photos) {
         GridPhotos.Starting -> Unit
         GridPhotos.Loading -> Message(stringResource(R.string.loading_photos))
-        GridPhotos.Unreadable -> MessageWithActions(stringResource(R.string.gallery_unreadable)) { Action(stringResource(R.string.try_again), onTryAgain) }
-        GridPhotos.Unstorable -> MessageWithActions(stringResource(R.string.gallery_unstorable)) { Action(stringResource(R.string.try_again), onTryAgain) }
+        is GridPhotos.Failed -> GalleryFailed(photos.failure, onTryAgain)
         is GridPhotos.Ready -> Column(Modifier.fillMaxSize()) {
             val picked = state.access == Access.Partial
             if (picked) PickedHeader(onRequestAccess)

@@ -101,7 +101,7 @@ class MediaRepositoryTest {
         runCurrent()
         source.publish(listOf(named(1, "IMG_1.jpg")))
         runCurrent()
-        assertEquals(listOf(1, 2, 1), photo.map { (it as PhotoLookup.Found).media.versions })
+        assertEquals(listOf(1, 2, 1), photo.filterIsInstance<PhotoLookup.Found>().map { it.media.versions })
     }
 
     @Test
@@ -159,14 +159,15 @@ class MediaRepositoryTest {
         permissions.set(Access.Granted)
         source.publish(listOf(wire(1)))
         driver.fail(SQLiteException("no database"))
-        val repository = repository()
+        val indexer = indexer()
+        val repository = repository(indexer = indexer)
         val all = collected(repository.all)
         val photo = collected(repository.one(MediaId(1)))
         runCurrent()
         assertEquals(listOf(StoredPhotos(emptyList(), indexedWith = null)), all)
         assertEquals(listOf<PhotoLookup>(PhotoLookup.WaitingForIndex), photo)
         driver.work()
-        source.refresh()
+        indexer.refresh()
         runCurrent()
         assertEquals(listOf(MediaId(1)), all.last().photos.map { it.id })
         assertEquals(MediaId(1), (photo.last() as PhotoLookup.Found).media.id)
@@ -208,12 +209,10 @@ class MediaRepositoryTest {
         assertEquals(MediaId(1), (photo.last() as PhotoLookup.Found).media.id)
     }
 
-    private fun TestScope.repository(background: CoroutineDispatcher = StandardTestDispatcher(testScheduler)) = MediaRepository(
-        dao,
-        MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope, errors),
-        background,
-        errors,
-    )
+    private fun TestScope.repository(background: CoroutineDispatcher = StandardTestDispatcher(testScheduler), indexer: MediaIndexer = indexer()) =
+        MediaRepository(dao, indexer, background, errors)
+
+    private fun TestScope.indexer() = MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope, errors)
 
     private companion object {
         const val ROUNDS_BETWEEN_THE_TWO = 5

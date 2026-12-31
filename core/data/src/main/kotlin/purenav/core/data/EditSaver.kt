@@ -28,7 +28,7 @@ class EditSaver(
     }
 
     private suspend fun finish(draft: EditDraft, copy: String, askUser: suspend (ConsentRequest) -> Boolean) {
-        repository.awaitStored(copy)
+        repository.ensureStored(copy)
         history.showNewest(draft.photo)
         val undone = repository.stackOf(draft.photo)?.undoneSince(draft.contentUri).orEmpty()
         delete(undone.filter { it.id != idOf(copy) }.map { it.contentUri }, askUser)

@@ -15,7 +15,8 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -94,17 +95,6 @@ class MediaStoreSourceTest {
     }
 
     @Test
-    fun refreshQueriesAgain() = runTest {
-        val source = source()
-        val seen = collect(source)
-        runCurrent()
-        gallery.rows += photo(id = 3)
-        source.refresh()
-        runCurrent()
-        assertEquals(listOf(3L), seen.last().map { it.id })
-    }
-
-    @Test
     fun aFailedReadSaysSoAndTheNextChangeIsRead() = runTest {
         val failures = listOf<() -> Cursor?>({ throw SecurityException() }, { throw SQLiteException() }, { null })
         for (failure in failures) {
@@ -113,7 +103,7 @@ class MediaStoreSourceTest {
             gallery.failure = failure
             val seen = mutableListOf<GalleryRead>()
             val source = source()
-            backgroundScope.launch { source.observe().collect { seen += it } }
+            backgroundScope.launch { source.reads().collect { seen += it } }
             runCurrent()
             assertEquals(listOf<GalleryRead>(GalleryRead.Failed), seen)
             gallery.failure = null
@@ -126,12 +116,12 @@ class MediaStoreSourceTest {
     @Test
     fun aMistakeInTheQueryIsNotHidden() = runTest {
         gallery.failure = { throw IllegalArgumentException("no such column") }
-        assertFailsWith<IllegalArgumentException> { source().observe().first() }
+        assertFailsWith<IllegalArgumentException> { source().read() }
     }
 
     @Test
     fun stopsWatchingWhenNobodyCollects() = runTest {
-        val job = backgroundScope.launch { source().observe().collect {} }
+        val job = backgroundScope.launch { source().changes.collect {} }
         runCurrent()
         assertEquals(1, observers().size)
         job.cancel()
@@ -141,11 +131,13 @@ class MediaStoreSourceTest {
 
     private fun observers() = shadowOf(resolver).getContentObservers(Media.EXTERNAL_CONTENT_URI)
 
+    private fun MediaStoreSource.reads() = changes.onStart { emit(Unit) }.map { read() }
+
     private fun TestScope.source() = MediaStoreSource(resolver, StandardTestDispatcher(testScheduler))
 
     private fun TestScope.collect(source: MediaStoreSource = source()): List<List<MediaWire>> {
         val seen = mutableListOf<List<MediaWire>>()
-        backgroundScope.launch { source.observe().filterIsInstance<GalleryRead.Complete>().collect { seen += it.photos } }
+        backgroundScope.launch { source.reads().filterIsInstance<GalleryRead.Complete>().collect { seen += it.photos } }
         return seen
     }
 

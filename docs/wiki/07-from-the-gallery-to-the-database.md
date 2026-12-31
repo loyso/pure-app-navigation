@@ -29,8 +29,8 @@ keeping that time short.
 
 ## The source: always the whole list
 
-The source watches the gallery. Whenever anything changes there, it reads the
-**complete** list and passes it on. It doesn't try to find out what changed.
+The source does two things: it says that something in the gallery has changed, and it reads the
+**complete** list when asked. It doesn't try to find out what changed.
 
 That sounds wasteful, and a list of changes would be smaller. But the gallery
 only says "something is different". Working out what is different means keeping
@@ -42,7 +42,7 @@ Many changes can come in a burst, for example when fifty pictures are downloaded
 While one read is running, new signals collapse into a single one. Fifty signals
 lead to a few reads, not fifty.
 
-The source can also be told to look again. That exists because on newer versions
+The app also reads without a signal, for example on every return to the grid. On newer versions
 of Android, the user can change which photos the app may see, and the gallery may
 not announce it.
 
@@ -71,12 +71,15 @@ still fails loudly, because hiding it would help nobody.
 
 ## The indexer: wait, then copy
 
-The indexer takes each complete list and writes it into the table. It does this
+The indexer reads the complete list after each signal and writes it into the table. It does this
 for as long as the app's process lives, whichever screen is open.
+
+Only one read runs at a time, so an older list can't replace a newer one. A save uses this, too: it asks for a read
+and waits until that list is stored.
 
 Before the first copy, **it waits until the app may see at least some photos.**
 This matters more than it seems. Without permission, a current Android answers with an
-empty list, not with an error. The indexer would believe it and empty the table.
+empty list, not with an error. The indexer would believe it and empty the table. So without access it never reads.
 
 It can be started many times, and it runs once. The grid asks for it, the photo
 screen asks for it, and whoever comes second gets the one that is already
@@ -275,6 +278,7 @@ get a finished list.
 | The only door | `core/data/.../MediaRepository.kt` |
 | Complete or failed | `core/data/.../GalleryRead.kt` |
 | Which half of the copying failed | `core/data/.../IndexFailure.kt` |
+| The status that the screens share | `core/data/.../Gallery.kt` |
 | What happens after a database error | `core/data/.../DatabaseErrors.kt` |
 | What a database error looks like on Android | `app/.../di/RepositoryModule.kt` |
 | Which photo is an edit of which | `core/data/.../EditStack.kt`, `core/model/.../PhotoName.kt` |

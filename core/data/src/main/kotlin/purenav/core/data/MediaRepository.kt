@@ -43,7 +43,9 @@ class MediaRepository(
 
     suspend fun stackOf(id: MediaId): EditStack? = errors.nullOnError { readStack(id) }
 
-    suspend fun awaitStored(contentUri: String) = indexer.awaitStored(idOf(contentUri))
+    suspend fun ensureStored(contentUri: String) {
+        if (errors.nullOnError { dao.observe(idOf(contentUri)).first() } == null) indexer.index()
+    }
 
     private suspend fun readStack(id: MediaId): EditStack? {
         val shown = dao.observe(id.value).first() ?: return null

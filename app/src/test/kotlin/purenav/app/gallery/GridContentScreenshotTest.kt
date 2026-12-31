@@ -26,6 +26,7 @@ import purenav.app.testing.captureScreenshot
 import purenav.app.ui.PureTheme
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
+import purenav.core.data.IndexFailure
 import purenav.core.model.ThumbnailSize
 
 @RunWith(RobolectricTestRunner::class)
@@ -51,14 +52,14 @@ class GridContentScreenshotTest {
     fun noPhotos() = capture("noPhotos", GridUiState(Access.Granted, GridPhotos.Ready(emptyList())))
 
     @Test
-    fun unreadable() = capture("unreadable", GridUiState(Access.Granted, GridPhotos.Unreadable))
+    fun unreadable() = capture("unreadable", GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Reading)))
 
     @Test
     @Config(qualifiers = "+night")
-    fun unreadableAtNight() = capture("unreadableAtNight", GridUiState(Access.Granted, GridPhotos.Unreadable))
+    fun unreadableAtNight() = capture("unreadableAtNight", GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Reading)))
 
     @Test
-    fun unstorable() = capture("unstorable", GridUiState(Access.Granted, GridPhotos.Unstorable))
+    fun unstorable() = capture("unstorable", GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Storing)))
 
     @Test
     fun threePhotos() = capture("threePhotos", GridUiState(Access.Granted, GridPhotos.Ready(photos(1, 2, 3))))

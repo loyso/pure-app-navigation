@@ -39,6 +39,7 @@ import purenav.app.viewer.ViewerUiState
 import purenav.core.data.Access
 import purenav.core.data.AccessDialog
 import purenav.core.data.EditDraft
+import purenav.core.data.IndexFailure
 import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
 import purenav.core.model.MediaId
@@ -56,8 +57,8 @@ class TextsTest {
     fun theGridSpeaksTheUsersLanguage() = inEveryState(
         GridUiState(Access.NeedsPermission, GridPhotos.Ready(emptyList()), AccessDialog.Doubtful),
         GridUiState(Access.Granted, GridPhotos.Loading),
-        GridUiState(Access.Granted, GridPhotos.Unreadable),
-        GridUiState(Access.Granted, GridPhotos.Unstorable),
+        GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Reading)),
+        GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Storing)),
         GridUiState(Access.Partial, GridPhotos.Ready(emptyList())),
         GridUiState(Access.Granted, GridPhotos.Ready(photos)),
     ) { state -> GridContent(state, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onOpenViewer = {}) }
@@ -77,8 +78,8 @@ class TextsTest {
         ViewerUiState.Unopenable,
         ViewerUiState.NotFound,
         ViewerUiState.NotAmongPicked,
-        ViewerUiState.Unreadable,
-        ViewerUiState.Unstorable,
+        ViewerUiState.Failed(IndexFailure.Reading),
+        ViewerUiState.Failed(IndexFailure.Storing),
         ViewerUiState.NeedsAccess(AccessDialog.Doubtful),
     ) { state ->
         ViewerContent(state, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onPictureFailed = {}, steps = PhotoSteps(photos(1, 2, 3).map { it.id }, index = 1, onShowPhoto = {}))

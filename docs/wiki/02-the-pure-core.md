@@ -78,8 +78,8 @@ the core describes what it needs, and the shell supplies it:
 
 ```kotlin
 interface MediaSource {
-    fun observe(): Flow<GalleryRead>
-    fun refresh()
+    val changes: Flow<Unit>
+    suspend fun read(): GalleryRead
 }
 ```
 

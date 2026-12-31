@@ -15,11 +15,9 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import purenav.app.state.WhileOnScreen
 import purenav.core.data.Access
-import purenav.core.data.AccessDialog
-import purenav.core.data.IndexFailure
-import purenav.core.data.MediaIndexer
+import purenav.core.data.Gallery
+import purenav.core.data.GalleryStatus
 import purenav.core.data.MediaRepository
-import purenav.core.data.PermissionStatus
 import purenav.core.data.Settings
 import purenav.core.data.SettingsStore
 import purenav.core.data.StoredPhotos
@@ -31,16 +29,13 @@ import purenav.core.model.ThumbnailSize
 @HiltViewModel
 class GridViewModel @Inject constructor(
     repository: MediaRepository,
-    private val indexer: MediaIndexer,
-    private val permissions: PermissionStatus,
+    private val gallery: Gallery,
     private val store: SettingsStore,
 ) : ViewModel() {
     val state: StateFlow<GridUiState> =
         combine(
-            permissions.access,
-            permissions.dialog,
+            gallery.status,
             repository.all.onStart { if (isStarting()) emit(NOTHING_STORED) },
-            indexer.failure,
             store.settings,
             ::stateOf,
         )
@@ -49,21 +44,16 @@ class GridViewModel @Inject constructor(
                 if (next.photos == GridPhotos.Loading) delay(QUICK_READ_MS)
                 emit(next)
             }
-            .stateIn(viewModelScope, WhileOnScreen, GridUiState(permissions.access.value, GridPhotos.Starting, permissions.dialog.value))
+            .stateIn(viewModelScope, WhileOnScreen, GridUiState(gallery.current.access, GridPhotos.Starting, gallery.current.dialog))
 
     fun onResume() {
-        permissions.refresh()
-        indexer.refresh()
+        gallery.checkAccess()
+        gallery.readAgain()
     }
 
-    fun onAccessAnswer(rationaleBefore: Boolean, rationaleAfter: Boolean) {
-        permissions.onAnswer(rationaleBefore, rationaleAfter)
-        indexer.refresh()
-    }
+    fun onAccessAnswer(rationaleBefore: Boolean, rationaleAfter: Boolean) = gallery.onAccessAnswer(rationaleBefore, rationaleAfter)
 
-    fun onTryAgain() {
-        indexer.refresh()
-    }
+    fun onTryAgain() = gallery.readAgain()
 
     fun onChooseSize(size: ThumbnailSize) {
         viewModelScope.launch { store.change { it.copy(size = size) } }
@@ -79,16 +69,14 @@ class GridViewModel @Inject constructor(
 
     private fun isStarting() = state.value.photos == GridPhotos.Starting
 
-    private fun stateOf(access: Access, dialog: AccessDialog, stored: StoredPhotos, failure: IndexFailure?, settings: Settings) = GridUiState(
-        access,
+    private fun stateOf(status: GalleryStatus, stored: StoredPhotos, settings: Settings) = GridUiState(
+        status.access,
         when {
-            access == Access.NeedsPermission -> GridPhotos.Ready(emptyList())
-            stored.photos.isNotEmpty() || stored.indexedWith == access -> GridPhotos.Ready(stored.photos)
-            failure == IndexFailure.Reading -> GridPhotos.Unreadable
-            failure == IndexFailure.Storing -> GridPhotos.Unstorable
-            else -> GridPhotos.Loading
+            status.access == Access.NeedsPermission -> GridPhotos.Ready(emptyList())
+            stored.photos.isNotEmpty() || stored.indexedWith == status.access -> GridPhotos.Ready(stored.photos)
+            else -> status.failure?.let(GridPhotos::Failed) ?: GridPhotos.Loading
         },
-        dialog,
+        status.dialog,
         settings.size,
         settings.theme,
     )

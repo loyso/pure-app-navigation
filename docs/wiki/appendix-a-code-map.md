@@ -55,6 +55,7 @@ see Android.
 | `MediaSource.kt` | what the app needs from any gallery | 7 |
 | `GalleryRead.kt` | one read: complete, or failed | 7 |
 | `IndexFailure.kt` | which half of the copying failed: reading or storing | 7, 10 |
+| `Gallery.kt` | what every screen needs to know about the gallery: the access, the dialog, the last failure | 7, 10 |
 | `MediaIndexer.kt` | copies the gallery into the database | 7 |
 | `DatabaseErrors.kt` | what to do when the database fails | 7 |
 | `MediaRepository.kt` | the only door through which screens get photos | 7 |
@@ -185,6 +186,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `ui/Spacing.kt` | the three distances that the library doesn't give | 10 |
 | `ui/Message.kt` | one text in the middle of the screen | 10 |
 | `ui/MessageWithActions.kt` | a text with something to tap under it | 10 |
+| `ui/GalleryFailed.kt` | the message after a failed read or a full storage | 10 |
 | `ui/Action.kt` | the thing to tap | 10 |
 
 ### `state`: how long a screen's data lives

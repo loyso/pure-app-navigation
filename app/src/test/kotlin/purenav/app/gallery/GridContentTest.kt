@@ -24,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import purenav.app.insets.LocalSafeArea
 import purenav.app.ui.Spacing
 import purenav.core.data.Access
+import purenav.core.data.IndexFailure
 import purenav.core.model.MediaId
 
 @RunWith(RobolectricTestRunner::class)
@@ -46,7 +47,7 @@ class GridContentTest {
     @Test
     fun anUnreadableGalleryOffersToTryAgain() {
         var tries = 0
-        show(GridUiState(Access.Granted, GridPhotos.Unreadable), onTryAgain = { tries++ })
+        show(GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Reading)), onTryAgain = { tries++ })
         compose.onNodeWithText("Couldn't read your gallery").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(1, tries)
@@ -55,7 +56,7 @@ class GridContentTest {
     @Test
     fun anUnstorableGalleryOffersToTryAgain() {
         var tries = 0
-        show(GridUiState(Access.Granted, GridPhotos.Unstorable), onTryAgain = { tries++ })
+        show(GridUiState(Access.Granted, GridPhotos.Failed(IndexFailure.Storing)), onTryAgain = { tries++ })
         compose.onNodeWithText("Couldn't save your list of photos. Your storage may be full").assertIsDisplayed()
         compose.onNodeWithText("Try again").performClick()
         assertEquals(1, tries)
@@ -112,7 +113,7 @@ class GridContentTest {
         var state by mutableStateOf(GridUiState(Access.Granted, GridPhotos.Starting))
         compose.setContent { GridContent(state, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onOpenViewer = {}) }
         val empty = GridPhotos.Ready(emptyList())
-        val withoutPhotos = listOf(GridPhotos.Starting, GridPhotos.Loading, GridPhotos.Unreadable, GridPhotos.Unstorable, empty).map { GridUiState(Access.Granted, it) }
+        val withoutPhotos = listOf(GridPhotos.Starting, GridPhotos.Loading, GridPhotos.Failed(IndexFailure.Reading), GridPhotos.Failed(IndexFailure.Storing), empty).map { GridUiState(Access.Granted, it) }
         for (next in withoutPhotos + GridUiState(Access.Partial, empty) + GridUiState(Access.NeedsPermission, GridPhotos.Ready(photos(7)))) {
             state = next
             compose.waitForIdle()

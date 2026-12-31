@@ -11,13 +11,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.withContext
 import purenav.core.data.GalleryRead
 import purenav.core.data.MediaSource
 import purenav.core.model.MediaWire
@@ -26,20 +21,7 @@ class MediaStoreSource(
     private val resolver: ContentResolver,
     private val io: CoroutineDispatcher,
 ) : MediaSource {
-    private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-
-    override fun observe(): Flow<GalleryRead> =
-        merge(galleryChanges(), refreshes)
-            .onStart { emit(Unit) }
-            .conflate()
-            .map { read() }
-            .flowOn(io)
-
-    override fun refresh() {
-        refreshes.tryEmit(Unit)
-    }
-
-    private fun galleryChanges(): Flow<Unit> = callbackFlow {
+    override val changes: Flow<Unit> = callbackFlow {
         val observer = object : ContentObserver(null) {
             override fun onChange(selfChange: Boolean) {
                 trySend(Unit)
@@ -49,12 +31,14 @@ class MediaStoreSource(
         awaitClose { resolver.unregisterContentObserver(observer) }
     }
 
-    private fun read(): GalleryRead = try {
-        query()?.let(GalleryRead::Complete) ?: GalleryRead.Failed
-    } catch (_: SecurityException) {
-        GalleryRead.Failed
-    } catch (_: SQLException) {
-        GalleryRead.Failed
+    override suspend fun read(): GalleryRead = withContext(io) {
+        try {
+            query()?.let(GalleryRead::Complete) ?: GalleryRead.Failed
+        } catch (_: SecurityException) {
+            GalleryRead.Failed
+        } catch (_: SQLException) {
+            GalleryRead.Failed
+        }
     }
 
     private fun query(): List<MediaWire>? =

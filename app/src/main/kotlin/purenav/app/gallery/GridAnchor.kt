@@ -2,13 +2,17 @@ package purenav.app.gallery
 
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import kotlin.math.hypot
+import androidx.compose.ui.geometry.Offset
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.model.ThumbnailSize
 
 class GridAnchor(private val gridState: LazyGridState, private var size: ThumbnailSize) {
     private var held: HeldPhoto? = null
+
+    fun hold(point: Offset, items: List<MediaData>) {
+        held = photoNearest(point + Offset(0f, gridState.layoutInfo.viewportStartOffset.toFloat()), items)
+    }
 
     fun release() {
         held = null
@@ -29,11 +33,14 @@ class GridAnchor(private val gridState: LazyGridState, private var size: Thumbna
 
     private fun middlePhoto(items: List<MediaData>): HeldPhoto? {
         val layout = gridState.layoutInfo
-        val middleX = layout.viewportSize.width / 2
-        val middleY = (layout.viewportEndOffset - layout.afterContentPadding) / 2
-        val cell = layout.visibleItemsInfo
+        val middle = Offset(layout.viewportSize.width / 2f, (layout.viewportEndOffset - layout.afterContentPadding) / 2f)
+        return photoNearest(middle, items)
+    }
+
+    private fun photoNearest(point: Offset, items: List<MediaData>): HeldPhoto? {
+        val cell = gridState.layoutInfo.visibleItemsInfo
             .filter { it.index in items.indices }
-            .minByOrNull { hypot((it.centerX - middleX).toFloat(), (it.centerY - middleY).toFloat()) }
+            .minByOrNull { (Offset(it.centerX.toFloat(), it.centerY.toFloat()) - point).getDistance() }
         return cell?.let { HeldPhoto(items[it.index].id, it.centerY) }
     }
 

@@ -39,14 +39,9 @@ after there is something to measure, and structure work after there are enough s
 
 ## 1. A fuller interface
 
-**Adds:** a second way to change the thumbnail size, and more languages.
+**Adds:** more languages.
 
-**Ready:** the menu with the three sizes, every text in a resource file, and a choice of the language that works on the fly. The app works in both reading directions.
-
-### Pinching the grid
-
-Two fingers change the size of the thumbnails. **Nothing may store a row or a column:** the number of columns can change while a
-photo is open, or while the app isn't running. A place in the grid is a photo's id or its index.
+**Ready:** every text in a resource file, and a choice of the language that works on the fly. The app works in both reading directions.
 
 ### More languages
 

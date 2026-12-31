@@ -107,7 +107,7 @@ fun GridContent(
                 else -> Box(Modifier.fillMaxSize()) {
                     val barsOver = if (picked) LocalSafeArea.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else LocalSafeArea.current
                     var menuHeight by rememberSaveable { mutableIntStateOf(0) }
-                    Photos(photos.items, state.size, barsOver, menuHeight, gridState, onOpenViewer)
+                    Photos(photos.items, state.size, barsOver, menuHeight, gridState, onChooseSize, onOpenViewer)
                     if (!picked) StatusBarShade()
                     GridMenu(
                         size = state.size,
@@ -140,7 +140,7 @@ private fun PickedHeader(onPickMore: () -> Unit) {
 }
 
 @Composable
-private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: WindowInsets, menuHeight: Int, gridState: LazyGridState, onOpenViewer: (MediaId) -> Unit) {
+private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: WindowInsets, menuHeight: Int, gridState: LazyGridState, onChooseSize: (ThumbnailSize) -> Unit, onOpenViewer: (MediaId) -> Unit) {
     val cells = GridCells.Adaptive(size.smallestCell)
     val padding = barsOver.add(WindowInsets(Spacing.aroundPhoto, Spacing.aroundPhoto, Spacing.aroundPhoto, Spacing.aroundPhoto)).asPaddingValues()
     val direction = LocalLayoutDirection.current
@@ -148,11 +148,17 @@ private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: Window
     val gap = with(LocalDensity.current) { Spacing.aroundPhoto.toPx() }
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     flight.FlyOnChange(size, items, MaterialTheme.motionScheme.flightBounds())
-    HoldTheMiddle(items, size, cells, padding, gridState)
+    val anchor = remember(gridState) { GridAnchor(gridState, size) }
+    HoldAPhoto(anchor, items, size, cells, padding, gridState)
     val shared = LocalSharedTransitionScope.current
     val latest by rememberUpdatedState(items)
     val inFlight = with(flight) { Modifier.opensWhatIsTouched { index -> latest.getOrNull(index)?.let { onOpenViewer(it.id) } } }
-    LazyVerticalGrid(cells, inFlight.drawWithContent { with(flight) { drawPhotos(items, gap, empty, shared?.isTransitionActive == true) } }, state = gridState, contentPadding = padding) {
+    val latestSize by rememberUpdatedState(size)
+    val latestOnChooseSize by rememberUpdatedState(onChooseSize)
+    val touched = Modifier
+        .pinchable(size = { latestSize }, onStart = { anchor.hold(it, latest) }, onSize = { latestOnChooseSize(it) })
+        .then(inFlight)
+    LazyVerticalGrid(cells, touched.drawWithContent { with(flight) { drawPhotos(items, gap, empty, shared?.isTransitionActive == true) } }, state = gridState, contentPadding = padding) {
         itemsIndexed(items, key = { _, media -> media.id.value }) { index, media ->
             key(size) { Thumbnail(media, index, flight) { onOpenViewer(media.id) } }
         }
@@ -171,8 +177,7 @@ private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: Window
 }
 
 @Composable
-private fun HoldTheMiddle(items: List<MediaData>, size: ThumbnailSize, cells: GridCells, padding: PaddingValues, gridState: LazyGridState) {
-    val anchor = remember(gridState) { GridAnchor(gridState, size) }
+private fun HoldAPhoto(anchor: GridAnchor, items: List<MediaData>, size: ThumbnailSize, cells: GridCells, padding: PaddingValues, gridState: LazyGridState) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     DisposableEffect(size) {
@@ -219,7 +224,7 @@ private fun VersionCount(versions: Int, modifier: Modifier) {
     Badge(modifier.clearAndSetSemantics {}, containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(stringResource(R.string.version_count, versions)) }
 }
 
-private val ThumbnailSize.smallestCell: Dp
+val ThumbnailSize.smallestCell: Dp
     get() = when (this) {
         ThumbnailSize.Small -> 88.dp
         ThumbnailSize.Medium -> 118.dp

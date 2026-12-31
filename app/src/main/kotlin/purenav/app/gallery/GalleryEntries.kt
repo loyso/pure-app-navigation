@@ -14,12 +14,24 @@ import purenav.app.editor.EditorScreen
 import purenav.app.editor.EditorViewModel
 import purenav.app.transition.touchableWhile
 import purenav.app.viewer.ViewerScreen
+import purenav.core.model.ThemeChoice
 import purenav.core.nav.Navigator
 import purenav.core.nav.Route
 
-fun EntryProviderScope<NavKey>.galleryEntries(navigator: Navigator, gridState: LazyGridState) {
+fun EntryProviderScope<NavKey>.galleryEntries(
+    navigator: Navigator,
+    gridState: LazyGridState,
+    theme: () -> ThemeChoice,
+    onChooseTheme: (ThemeChoice) -> Unit,
+) {
     entry<Route.Grid> {
-        GridScreen(vm = hiltViewModel(), gridState = gridState, onOpenViewer = navigator::openViewer)
+        GridScreen(
+            vm = hiltViewModel(),
+            gridState = gridState,
+            onOpenViewer = navigator::openViewer,
+            theme = theme(),
+            onChooseTheme = onChooseTheme,
+        )
     }
     entry<Route.Viewer>(clazzContentKey = { ONE_VISIT }) { route ->
         BackHandler(enabled = navigator.isOnPhoto && isArriving(), onBack = navigator::back)

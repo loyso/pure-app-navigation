@@ -188,7 +188,7 @@ and the new ones together, so the whole flight follows the finger.
 **The choice is stored, and the grid waits for it.** Reading a file takes a moment. A grid that didn't wait would
 start small and jump to large at every start. If the choice can't be saved, it holds until the app ends.
 
-**One button at the bottom opens the menu,** and the menu holds the three sizes and nothing else. It stays open while
+**One button at the bottom opens the menu,** and the menu holds the sizes and the themes. It stays open while
 you compare. It is not a place in the app: no link leads there, Back closes it first, and it is closed after a restart.
 The button is there only with photos, the last row can be scrolled clear of it, and a flying photo passes under it.
 
@@ -289,8 +289,13 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
 - **There is one background,** under all screens. A photo flies over a surface that doesn't change.
 - **The window is painted before the app draws anything,** and the library can't reach it there. It takes
   Android's own white or black, so a start in the dark doesn't flash white.
-- **The phone decides between light and dark.** When night falls while a photo is open, Android
-  rebuilds the screen, and the photo stays, because the back stack is saved and the colors are not.
+- **The phone decides between light and dark, until the user does.** The menu offers System, Light and Dark, and System is
+  what the app starts with. The choice is stored next to the thumbnail size.
+- **A new theme repaints the screen and rebuilds nothing.** The app tells Android that it handles this change itself. Otherwise
+  the Activity would start again, and the open menu would close under the finger that chose the theme.
+- **Nothing is drawn until the stored choice is known.** The app would rather show an empty window for a moment than the wrong
+  colors. That window is painted by Android before any code of the app runs, so from Android 12 on the app also tells
+  Android which theme was chosen. On older versions, the empty window still has the phone's color.
 - **Messages and buttons exist once.** A new look is an edit in three small files, not in every screen.
 
 ## How it was checked
@@ -305,6 +310,8 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
   screen.
 - A picture that can't be opened: in the real app with a stand-in for the image loader, and
   tried again when the photo changes or the user comes back.
+- The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
+  paints before the app starts.
 - Bars and a camera that the test makes up: at rest, scrolled, at the end, in landscape, and
   with some photos allowed. In the whole app, the first row doesn't move in any frame while a
   photo flies back.
@@ -320,7 +327,8 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
 | The half that knows where things come from | `app/.../gallery/GridScreen.kt`, `app/.../viewer/ViewerScreen.kt` |
 | The half that draws | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The theme, messages and buttons | `app/.../ui/` |
-| The menu | `app/.../gallery/SizeMenu.kt` |
+| The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredTheme.kt` |
+| The menu | `app/.../gallery/GridMenu.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
 | The free area and the shade | `app/.../insets/SafeArea.kt`, `app/.../gallery/StatusBarShade.kt` |
 | The one image loader | `app/.../di/ImageModule.kt`, `app/.../PureApplication.kt` |

@@ -38,6 +38,7 @@ import purenav.app.transition.flightTime
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
+import purenav.core.data.ThemeSetting
 import purenav.core.data.ThumbnailSizeSetting
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
@@ -49,6 +50,7 @@ import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakeShownVersionDao
+import purenav.core.testing.FakeThemeSetting
 import purenav.core.testing.FakeThumbnailSizeSetting
 
 @HiltAndroidTest
@@ -74,6 +76,9 @@ class PhotoFlightTest {
 
     @BindValue
     val sizes: ThumbnailSizeSetting = FakeThumbnailSizeSetting()
+
+    @BindValue
+    val theme: ThemeSetting = FakeThemeSetting()
 
     private val slowRead = SlowDao(FakeMediaDao())
 

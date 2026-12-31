@@ -24,14 +24,16 @@ import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
 @RunWith(RobolectricTestRunner::class)
-class SizeMenuTest {
+class GridMenuTest {
     @get:Rule
     val compose = createComposeRule()
 
     private var size by mutableStateOf(ThumbnailSize.Small)
+    private var theme by mutableStateOf(ThemeChoice.System)
 
     @Test
     fun closedUntilTheButtonIsPressed() {
@@ -42,11 +44,11 @@ class SizeMenuTest {
     }
 
     @Test
-    fun holdsTheThreeSizesAndNothingElse() {
+    fun holdsTheSizesAndTheThemesAndNothingElse() {
         show()
         open()
-        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size)
-        ThumbnailSize.entries.forEach {
+        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size)
+        (ThumbnailSize.entries + ThemeChoice.entries).forEach {
             compose.onNodeWithText(it.name).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
         }
     }
@@ -72,15 +74,27 @@ class SizeMenuTest {
     }
 
     @Test
+    fun aThemeAndASizeAreChosenSideBySide() {
+        show()
+        open()
+        compose.onNodeWithText("System").assertIsSelected()
+        compose.onNodeWithText("Dark").performClick()
+        assertEquals(ThemeChoice.Dark, theme)
+        compose.onNodeWithText("Dark").assertIsSelected()
+        compose.onNodeWithText("System").assertIsNotSelected()
+        compose.onNodeWithText("Small").assertIsSelected()
+    }
+
+    @Test
     fun closedAfterARestore() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { SizeMenu(size, onChooseSize = { size = it }) }
+        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }) }
         open()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNode(isPopup()).assertDoesNotExist()
     }
 
-    private fun show() = compose.setContent { SizeMenu(size, onChooseSize = { size = it }) }
+    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }) }
 
     private fun open() {
         compose.onNodeWithContentDescription("Menu").performClick()

@@ -16,6 +16,7 @@ fun GridScreen(
     onOpenViewer: (MediaId) -> Unit,
     theme: ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val request = rememberAccessRequest(vm::onAccessAnswer)
@@ -33,5 +34,6 @@ fun GridScreen(
         onChooseSize = vm::onChooseSize,
         theme = theme,
         onChooseTheme = onChooseTheme,
+        onOpenAbout = onOpenAbout,
     )
 }

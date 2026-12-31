@@ -83,6 +83,7 @@ fun GridContent(
     onChooseSize: (ThumbnailSize) -> Unit = {},
     theme: ThemeChoice = ThemeChoice.System,
     onChooseTheme: (ThemeChoice) -> Unit = {},
+    onOpenAbout: () -> Unit = {},
 ) {
     if (state.access == Access.NeedsPermission) {
         AccessNeeded("Allow access to show your photos here", state.dialog, onRequestAccess, onOpenSettings)
@@ -108,6 +109,7 @@ fun GridContent(
                         onChooseSize = onChooseSize,
                         theme = theme,
                         onChooseTheme = onChooseTheme,
+                        onOpenAbout = onOpenAbout,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .windowInsetsPadding(barsOver)

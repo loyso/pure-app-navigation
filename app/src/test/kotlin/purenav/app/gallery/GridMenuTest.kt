@@ -34,6 +34,7 @@ class GridMenuTest {
 
     private var size by mutableStateOf(ThumbnailSize.Small)
     private var theme by mutableStateOf(ThemeChoice.System)
+    private var aboutOpened = 0
 
     @Test
     fun closedUntilTheButtonIsPressed() {
@@ -44,10 +45,10 @@ class GridMenuTest {
     }
 
     @Test
-    fun holdsTheSizesAndTheThemesAndNothingElse() {
+    fun holdsTheSizesTheThemesAndAbout() {
         show()
         open()
-        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size)
+        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size + 1)
         (ThumbnailSize.entries + ThemeChoice.entries).forEach {
             compose.onNodeWithText(it.name).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
         }
@@ -86,15 +87,24 @@ class GridMenuTest {
     }
 
     @Test
+    fun aboutClosesTheMenuAndOpensThePage() {
+        show()
+        open()
+        compose.onNodeWithText("About").performClick()
+        compose.onNode(isPopup()).assertDoesNotExist()
+        assertEquals(1, aboutOpened)
+    }
+
+    @Test
     fun closedAfterARestore() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }) }
+        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onOpenAbout = { aboutOpened++ }) }
         open()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNode(isPopup()).assertDoesNotExist()
     }
 
-    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }) }
+    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onOpenAbout = { aboutOpened++ }) }
 
     private fun open() {
         compose.onNodeWithContentDescription("Menu").performClick()

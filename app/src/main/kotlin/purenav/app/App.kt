@@ -18,6 +18,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import purenav.app.about.aboutEntry
 import purenav.app.gallery.galleryEntries
 import purenav.app.insets.LocalSafeArea
 import purenav.app.insets.windowSafeArea
@@ -65,7 +66,10 @@ fun App(
                     transitionSpec = { motion.flight() },
                     popTransitionSpec = { motion.flight() },
                     predictivePopTransitionSpec = { motion.flight() },
-                    entryProvider = entryProvider { galleryEntries(navigator, gridState, { latestTheme }, onChooseTheme) },
+                    entryProvider = entryProvider {
+                        galleryEntries(navigator, gridState, { latestTheme }, onChooseTheme)
+                        aboutEntry(navigator)
+                    },
                 )
             }
         }

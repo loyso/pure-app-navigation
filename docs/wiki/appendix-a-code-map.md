@@ -29,7 +29,7 @@ see Android.
 
 | File | What it is | Chapter |
 |---|---|---|
-| `Route.kt` | the three places in the app, as values | 3, 5 |
+| `Route.kt` | the four places in the app, as values | 3, 5 |
 | `RouteStack.kt` | what the rules need from a back stack | 3 |
 | `Navigator.kt` | the only writer of the back stack | 3 |
 | `NavBackStackAdapter.kt` | Navigation 3's list behind that interface | 3 |
@@ -109,6 +109,15 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `PermissionModule.kt` | the real permissions | 9 |
 | `RepositoryModule.kt` | the indexer and the repository | 9 |
 | `ImageModule.kt` | the one image loader | 9, 10 |
+
+### `about`: the About page
+
+| File | What it is | Chapter |
+|---|---|---|
+| `AboutEntry.kt` | registers the page for its route | 3 |
+| `AboutScreen.kt` | gives the page its version, and opens a license in the browser | 3 |
+| `AboutContent.kt` | draws | 10 |
+| `Library.kt` | the libraries in the app and their licenses. A test compares the list with the release build | 12 |
 
 ### `gallery`: the grid
 
@@ -196,6 +205,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `SharedMedia.kt` | the modifier on both ends of the flight | 11, 13 |
+| `Visit.kt` | whether a screen is arriving or leaving | 11 |
 | `Touchable.kt` | takes the touch away from a screen that is leaving | 11 |
 | `AbovePhotos.kt` | keeps a button above a photo that flies | 10 |
 | `Motion.kt` | one fade for opening, back, and the back swipe | 11 |
@@ -217,9 +227,10 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
 | `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
 | `ThemeTest.kt` | a chosen theme against the phone's, in the real app | 10 |
+| `LibrariesTest.kt` | the About page names every library that the release contains | 12 |
 | `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |
 | `AppGraphTest.kt` | everything can be built from the instructions | 9 |
-| `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt`, `EditorContentScreenshotTest.kt` | each state looks as it did | 12, 13 |
+| `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt`, `EditorContentScreenshotTest.kt`, `AboutContentScreenshotTest.kt` | each state looks as it did | 12, 13 |
 | `TransitionGoldenTest.kt` | the flight looks as it did, at eight moments | 11, 12 |
 | `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
 | `PhotoFlightFramesTest.kt` | every frame of the flight, only on demand | 11 |

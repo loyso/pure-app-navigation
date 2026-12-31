@@ -16,6 +16,7 @@ fun parseRoute(url: String, testLinks: Boolean = false): List<Route>? {
         else -> return null
     }.removePrefix("/")
     if (path.isEmpty()) return listOf(Route.Grid)
+    if (path == "about") return listOf(Route.Grid, Route.About)
     val segments = path.split('/')
     if (segments.size != 2 || segments[0] != "photo") return null
     val id = segments[1].toLongOrNull() ?: return null

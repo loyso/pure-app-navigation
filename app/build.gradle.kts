@@ -1,3 +1,8 @@
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.process.CommandLineArgumentProvider
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,6 +23,8 @@ android {
         applicationId = "purenav.app"
         minSdk = 26
         targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -97,12 +104,29 @@ tasks.withType<Test>().configureEach {
     systemProperty("compare.contentScale", providers.gradleProperty("compareContentScale").getOrElse("false"))
 }
 
+abstract class ShippedGroups : CommandLineArgumentProvider {
+    @get:Input
+    abstract val groups: SetProperty<String>
+
+    override fun asArguments() = listOf("-Dshipped.groups=${groups.get().joinToString(",")}")
+}
+
 val transitionGoldenTests = "purenav.app.transition.TransitionGoldenTest"
 val wikiPictureTests = "purenav.app.wiki.WikiPicturesTest"
 
 afterEvaluate {
     val unitTests = tasks.named<Test>("testDebugUnitTest")
+    val shippedGroups = objects.newInstance<ShippedGroups>().apply {
+        groups.set(
+            configurations.named("releaseRuntimeClasspath").flatMap { it.incoming.resolutionResult.rootComponent }.map { root ->
+                generateSequence(setOf<ResolvedComponentResult>(root)) { found ->
+                    (found + found.flatMap { it.dependencies }.filterIsInstance<ResolvedDependencyResult>().map { it.selected }).takeIf { it.size > found.size }
+                }.last().mapNotNull { (it.id as? ModuleComponentIdentifier)?.group }.toSortedSet()
+            },
+        )
+    }
     unitTests.configure {
+        jvmArgumentProviders.add(shippedGroups)
         filter.excludeTestsMatching(transitionGoldenTests)
         filter.excludeTestsMatching(wikiPictureTests)
     }

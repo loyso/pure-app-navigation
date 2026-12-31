@@ -188,7 +188,7 @@ and the new ones together, so the whole flight follows the finger.
 **The choice is stored, and the grid waits for it.** Reading a file takes a moment. A grid that didn't wait would
 start small and jump to large at every start. If the choice can't be saved, it holds until the app ends.
 
-**One button at the bottom opens the menu,** and the menu holds the sizes and the themes. It stays open while
+**One button at the bottom opens the menu,** and the menu holds the sizes, the themes and the way to the About page. It stays open while
 you compare. It is not a place in the app: no link leads there, Back closes it first, and it is closed after a restart.
 The button is there only with photos, the last row can be scrolled clear of it, and a flying photo passes under it.
 

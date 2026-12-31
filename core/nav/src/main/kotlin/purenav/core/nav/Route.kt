@@ -10,6 +10,9 @@ sealed interface Route : NavKey {
     data object Grid : Route
 
     @Serializable
+    data object About : Route
+
+    @Serializable
     data class Viewer(val mediaId: MediaId) : Route
 
     @Serializable

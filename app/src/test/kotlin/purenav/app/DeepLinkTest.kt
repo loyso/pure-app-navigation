@@ -130,6 +130,15 @@ class DeepLinkTest {
     }
 
     @Test
+    fun aLinkOpensAboutOverTheGrid() {
+        launch("https://pureapp.example/about").use { scenario ->
+            awaitText("Version ${BuildConfig.VERSION_NAME}")
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            awaitPhoto("Photo 3")
+        }
+    }
+
+    @Test
     fun savedStateWinsOverTheLaunchLink() {
         launch("https://pureapp.example/photo/2").use { scenario ->
             awaitPhoto("Photo 2, 100 × 100")
@@ -215,6 +224,10 @@ class DeepLinkTest {
 
     private fun awaitPhoto(description: String) {
         compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun awaitText(text: String) {
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun wire(id: Long) = MediaWire(id, "content://media/external/images/media/$id", 100, 100, 0, id, "image/jpeg", null)

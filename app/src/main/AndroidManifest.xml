@@ -25,6 +25,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="pureapp.example" android:pathPrefix="/photo/" />
+                <data android:path="/about" />
             </intent-filter>
         </activity>
     </application>

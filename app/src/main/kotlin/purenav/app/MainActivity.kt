@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import purenav.app.ui.speak
 import purenav.core.data.ContinuationStore
+import purenav.core.data.Settings
 import purenav.core.nav.Route
 import purenav.core.nav.parseRoute
 
@@ -28,7 +29,7 @@ class MainActivity : ComponentActivity() {
     lateinit var continuations: ContinuationStore
 
     private val app: AppViewModel by viewModels()
-    private var shown by mutableStateOf<AppUiState?>(null)
+    private var shown by mutableStateOf<Settings?>(null)
     private val links = Channel<String>(Channel.UNLIMITED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,21 +37,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val startRoutes = intent?.dataString?.let { parseRoute(it, testLinks = BuildConfig.DEBUG) } ?: listOf(Route.Grid)
         lifecycleScope.launch {
-            app.state.filterNotNull().collect {
-                if (it.languageToApply != shown?.languageToApply) speak(it.languageToApply)
+            app.settings.filterNotNull().collect {
+                if (it.language != shown?.language) speak(it.language)
                 shown = it
             }
         }
         setContent {
             shown?.let {
-                App(it.theme, app::onChooseTheme, app::onChooseLanguage, startRoutes, links.receiveAsFlow(), testLinks = BuildConfig.DEBUG, onRoutes = ::keepDraftsOnTheBackStack)
+                App(it.theme, startRoutes, links.receiveAsFlow(), testLinks = BuildConfig.DEBUG, onRoutes = ::keepDraftsOnTheBackStack)
             }
         }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        speak(shown?.languageToApply)
+        speak(shown?.language)
     }
 
     override fun onNewIntent(intent: Intent) {

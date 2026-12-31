@@ -37,19 +37,15 @@ import purenav.app.testing.capturePixels
 import purenav.app.testing.inMemoryDatabase
 import purenav.app.transition.flightTime
 import purenav.core.data.Access
-import purenav.core.data.LanguageSetting
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
-import purenav.core.data.ThemeSetting
-import purenav.core.data.ThumbnailSizeSetting
+import purenav.core.data.SettingsStore
 import purenav.core.db.PureDatabase
 import purenav.core.model.MediaWire
 import purenav.core.model.ThumbnailSize
-import purenav.core.testing.FakeLanguageSetting
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeThemeSetting
-import purenav.core.testing.FakeThumbnailSizeSetting
+import purenav.core.testing.FakeSettingsStore
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class)
@@ -73,13 +69,7 @@ class WikiPicturesTest {
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
     @BindValue
-    val sizes: ThumbnailSizeSetting = FakeThumbnailSizeSetting()
-
-    @BindValue
-    val theme: ThemeSetting = FakeThemeSetting()
-
-    @BindValue
-    val language: LanguageSetting = FakeLanguageSetting()
+    val settings: SettingsStore = FakeSettingsStore()
 
     @BindValue
     val database: PureDatabase = inMemoryDatabase()
@@ -92,7 +82,7 @@ class WikiPicturesTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToIndex(FIRST_ON_SCREEN)
         val heights = mutableListOf<Float>()
         val frames = listOf(ThumbnailSize.Small, ThumbnailSize.Medium, ThumbnailSize.Large, ThumbnailSize.Small).map { size ->
-            runBlocking { sizes.choose(size) }
+            runBlocking { settings.change { it.copy(size = size) } }
             compose.waitForIdle()
             heights += compose.onNodeWithContentDescription("Photo $WATCHED").fetchSemanticsNode().boundsInRoot.center.y
             frame(size.name)
@@ -108,7 +98,7 @@ class WikiPicturesTest {
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         listOf(ThumbnailSize.Medium, ThumbnailSize.Large, ThumbnailSize.Small).map { size ->
-            runBlocking { sizes.choose(size) }
+            runBlocking { settings.change { it.copy(size = size) } }
             film("To ${size.name.lowercase()}").also { rest() }
         }.saveTo("changing-the-size")
     }

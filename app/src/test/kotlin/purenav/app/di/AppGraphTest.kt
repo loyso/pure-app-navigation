@@ -18,14 +18,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import purenav.app.media.MediaStoreSource
 import purenav.app.permission.AndroidPermissionStatus
-import purenav.app.settings.StoredTheme
-import purenav.app.settings.StoredThumbnailSize
+import purenav.app.settings.AndroidLanguage
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
-import purenav.core.data.ThemeSetting
-import purenav.core.data.ThumbnailSizeSetting
+import purenav.core.data.SettingsStore
 import purenav.core.db.PureDatabase
 
 @HiltAndroidTest
@@ -40,8 +38,7 @@ class AppGraphTest {
     @Inject lateinit var indexer: MediaIndexer
     @Inject lateinit var source: MediaSource
     @Inject lateinit var permissions: PermissionStatus
-    @Inject lateinit var thumbnailSize: ThumbnailSizeSetting
-    @Inject lateinit var theme: ThemeSetting
+    @Inject lateinit var settings: SettingsStore
     @Inject lateinit var database: PureDatabase
     @Inject lateinit var imageLoader: ImageLoader
     @Inject lateinit var sameImageLoader: ImageLoader
@@ -56,8 +53,7 @@ class AppGraphTest {
     fun theRealAdaptersAreBound() {
         assertIs<MediaStoreSource>(source)
         assertIs<AndroidPermissionStatus>(permissions)
-        assertIs<StoredThumbnailSize>(thumbnailSize)
-        assertIs<StoredTheme>(theme)
+        assertIs<AndroidLanguage>(settings)
     }
 
     @Test

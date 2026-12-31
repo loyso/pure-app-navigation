@@ -20,8 +20,11 @@ import purenav.core.data.IndexFailure
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.data.PermissionStatus
+import purenav.core.data.Settings
+import purenav.core.data.SettingsStore
 import purenav.core.data.StoredPhotos
-import purenav.core.data.ThumbnailSizeSetting
+import purenav.core.model.Language
+import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -30,7 +33,7 @@ class GridViewModel @Inject constructor(
     repository: MediaRepository,
     private val indexer: MediaIndexer,
     private val permissions: PermissionStatus,
-    private val thumbnailSize: ThumbnailSizeSetting,
+    private val store: SettingsStore,
 ) : ViewModel() {
     val state: StateFlow<GridUiState> =
         combine(
@@ -38,7 +41,7 @@ class GridViewModel @Inject constructor(
             permissions.dialog,
             repository.all.onStart { if (isStarting()) emit(NOTHING_STORED) },
             indexer.failure,
-            thumbnailSize.size,
+            store.settings,
             ::stateOf,
         )
             .distinctUntilChanged()
@@ -63,12 +66,20 @@ class GridViewModel @Inject constructor(
     }
 
     fun onChooseSize(size: ThumbnailSize) {
-        viewModelScope.launch { thumbnailSize.choose(size) }
+        viewModelScope.launch { store.change { it.copy(size = size) } }
+    }
+
+    fun onChooseTheme(theme: ThemeChoice) {
+        viewModelScope.launch { store.change { it.copy(theme = theme) } }
+    }
+
+    fun onChooseLanguage(language: Language) {
+        viewModelScope.launch { store.change { it.copy(language = language) } }
     }
 
     private fun isStarting() = state.value.photos == GridPhotos.Starting
 
-    private fun stateOf(access: Access, dialog: AccessDialog, stored: StoredPhotos, failure: IndexFailure?, size: ThumbnailSize) = GridUiState(
+    private fun stateOf(access: Access, dialog: AccessDialog, stored: StoredPhotos, failure: IndexFailure?, settings: Settings) = GridUiState(
         access,
         when {
             access == Access.NeedsPermission -> GridPhotos.Ready(emptyList())
@@ -78,7 +89,8 @@ class GridViewModel @Inject constructor(
             else -> GridPhotos.Loading
         },
         dialog,
-        size,
+        settings.size,
+        settings.theme,
     )
 
     private companion object {

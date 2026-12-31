@@ -68,8 +68,7 @@ see Android.
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
 | `Access.kt` | which permissions to ask for, and what the answer means | 8 |
 | `PermissionStatus.kt` | access as a value that can be watched | 8 |
-| `ThumbnailSizeSetting.kt` | the promise to know the chosen size | 10 |
-| `ThemeSetting.kt`, `LanguageSetting.kt` | the same for the theme and the language | 10 |
+| `Settings.kt` | the chosen size, theme and language, and the promise to keep them | 10 |
 | `AccessDialog.kt` | whether Android will still show its dialog | 8 |
 
 ### `core/testing`: stand-ins
@@ -81,7 +80,7 @@ see Android.
 | `FakeMediaSource.kt` | the gallery | 12 |
 | `FakePhotoCopies.kt` | the pictures that the app writes | 12 |
 | `FakePermissionStatus.kt` | Android's permissions | 12 |
-| `FakeThumbnailSizeSetting.kt`, `FakeThemeSetting.kt`, `FakeLanguageSetting.kt` | the chosen size, theme and language | 12 |
+| `FakeSettingsStore.kt` | the chosen size, theme and language | 12 |
 
 ## The app
 
@@ -92,7 +91,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `App.kt` | the back stack, the shared layer, and the display | 1, 3, 11 |
-| `AppUiState.kt`, `AppViewModel.kt` | the chosen theme and language, for the whole app | 10 |
+| `AppViewModel.kt` | the chosen theme and language, for the whole app | 10 |
 | `MainActivity.kt` | the window, and the door for links | 4, 9 |
 | `PureApplication.kt` | the process: it gives Coil the one image loader | 9, 10 |
 | `AndroidManifest.xml` in `app/src/main` | permissions, and the addresses that open the app | 4, 8 |
@@ -198,8 +197,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 
 | File | What it is | Chapter |
 |---|---|---|
-| `StoredChoice.kt` | one choice out of a few, kept in DataStore | 10 |
-| `StoredThumbnailSize.kt`, `StoredTheme.kt`, `StoredLanguage.kt` | the three choices | 10 |
+| `StoredSettings.kt` | the size, the theme and the language, kept in DataStore | 10 |
 | `AndroidLanguage.kt` | the language from Android 13 on, kept by Android | 10 |
 
 ### `insets`: the edge of the screen
@@ -213,7 +211,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `SharedMedia.kt` | the modifier on both ends of the flight | 11, 13 |
-| `Visit.kt` | whether a screen is arriving or leaving | 11 |
+| `Visit.kt` | what every screen above the grid does while it arrives or leaves | 11 |
 | `Touchable.kt` | takes the touch away from a screen that is leaving | 11 |
 | `AbovePhotos.kt` | keeps a button above a photo that flies | 10 |
 | `Motion.kt` | one fade for opening, back, and the back swipe | 11 |
@@ -236,6 +234,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
 | `ThemeTest.kt` | a chosen theme against the phone's, in the real app | 10 |
 | `LanguageTest.kt` | a change of the language in the running app | 10 |
+| `StoredSettingsTest.kt`, `AndroidLanguageTest.kt` | choices that come back, and one that is Android's to keep | 10 |
 | `TextsTest.kt` | no text is fixed in the code | 10 |
 | `LibrariesTest.kt` | the About page names every library that the release contains | 12 |
 | `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |

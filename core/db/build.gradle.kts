@@ -17,6 +17,5 @@ dependencies {
     implementation(libs.room3.runtime)
     ksp(libs.room3.compiler)
     testImplementation(kotlin("test"))
-    testImplementation(libs.room3.testing)
     testImplementation(libs.sqlite.bundled)
 }

@@ -95,22 +95,18 @@ The row is different. It is already written on people's phones. A new version of
 the app opens a table made by an old one, and if they don't match, the app
 crashes on start for exactly the people who already use it.
 
-So the table's layout has a version number, and a description of version 1 is
-kept as a file in the project, next to one for every later version. A test builds a
-database from the first file, as an old phone would have it, puts a photo in, and
-opens it with today's code.
+So the table's layout has a version number, and a description of the layout is kept as a file in the project.
+When the row changes, the number goes up and the new description joins the old one. Room compares the two and
+can write the migration itself, for example for a new column. It asks for help when it can't know what the old
+rows should hold.
 
-Version 2 added two columns, the photo's file name and its folder. Room compares the
-two descriptions and writes the migration itself. The old rows get an empty name, and
-the next read of the gallery fills it in.
-
-Version 7 added the columns of the stack. A row from before knows nothing about stacks, and the grid
-would leave it out. So the migration makes each photo a stack of its own. An edit gets a cell of its own for a moment,
-until the next read of the gallery puts it back on its original.
+**The history starts at version 8.** The versions before it were never released, so there is no code that reads
+them. The app deletes such a database and fills a new one from the gallery. Only versions 1 to 7 are deleted.
+A later version without a migration fails on start, and doesn't lose anybody's data in silence.
 
 **This guard has a hole, and it is worth knowing.** The build tool rewrites the
 description file whenever the row changes and the version number doesn't. Someone
-who changes the row and forgets the number gets a new file and a passing test.
+who changes the row and forgets the number gets a new file and a green build.
 What gives it away is the changed file in the review.
 
 ## How it was checked
@@ -119,7 +115,7 @@ What gives it away is the changed file in the review.
 - The shape: normal, unknown width, unknown height.
 - The gallery side, against a stand-in gallery: every column, a missing date with
   its conversion, a missing size.
-- A version 1 database opened by today's code, with its photo still in it.
+- A database of each version from 1 to 7 starts empty and works, one of version 8 keeps its rows, and a newer one is refused.
 - **Not checked yet:** a photo from a real camera with a rotation note, on a real
   phone.
 
@@ -133,4 +129,4 @@ What gives it away is the changed file in the review.
 | The two translations, with rotation | `core/db/.../Mappers.kt` |
 | Dates and sizes from the gallery | `app/.../media/MediaStoreSource.kt` |
 | The layout of each version | `core/db/schemas/` |
-| The old database test | `core/db/.../PureDatabaseMigrationTest.kt` |
+| The test with older databases | `core/db/.../OlderVersionsTest.kt` |

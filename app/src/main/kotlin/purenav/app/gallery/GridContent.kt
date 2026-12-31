@@ -71,8 +71,6 @@ import purenav.core.data.Access
 import purenav.core.model.Language
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
-import purenav.core.model.PhotoTransitionKey
-import purenav.core.model.PhotoTransitionRole
 import purenav.core.model.ThemeChoice
 import purenav.core.model.ThumbnailSize
 
@@ -170,7 +168,7 @@ private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: Window
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = place
-                .sharedMedia(PhotoTransitionKey(media.id, PhotoTransitionRole.Image), FlightLayer.Thumbnail)
+                .sharedMedia(media.id, FlightLayer.Thumbnail)
                 .drawWithContent { if (shared?.isTransitionActive == true) drawContent() },
         )
     }
@@ -209,7 +207,7 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, onClick:
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .aspectRatio(1f)
                 .then(with(flight) { Modifier.whereItIsSeen(index) })
-                .then(if (isOnItsWayOut) Modifier else Modifier.sharedMedia(PhotoTransitionKey(media.id, PhotoTransitionRole.Image), FlightLayer.Thumbnail)),
+                .then(if (isOnItsWayOut) Modifier else Modifier.sharedMedia(media.id, FlightLayer.Thumbnail)),
         )
         if (media.versions > 1) VersionCount(media.versions, Modifier.align(Alignment.TopEnd).padding(Spacing.insidePhoto))
     }

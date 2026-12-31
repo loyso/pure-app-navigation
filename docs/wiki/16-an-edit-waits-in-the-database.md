@@ -25,7 +25,7 @@ called `ContinuationStore`:
 The route holds only the photo's id. A frame in the route would work for a crop. It would change the back stack with every
 drag, and the next kind of edit might not fit into saved state at all.
 
-**Drafts have a table of their own,** because each read of the gallery replaces the table of photos.
+**Drafts have a table of their own,** because a row of photos belongs to the gallery. Each read may change or delete it, and a draft belongs to the user.
 
 ## The back stack owns the draft
 

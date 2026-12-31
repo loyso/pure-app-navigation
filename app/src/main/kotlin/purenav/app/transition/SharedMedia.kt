@@ -11,18 +11,18 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import purenav.core.model.PhotoTransitionKey
+import purenav.core.model.MediaId
 
 val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun Modifier.sharedMedia(key: PhotoTransitionKey, layer: FlightLayer): Modifier {
+fun Modifier.sharedMedia(id: MediaId, layer: FlightLayer): Modifier {
     val shared = LocalSharedTransitionScope.current ?: return this
     val visibility = LocalNavAnimatedContentScope.current
     val motion = MaterialTheme.motionScheme
     return with(shared) {
-        val photo = rememberSharedContentState(key)
+        val photo = rememberSharedContentState(id)
         val isComingBack = visibility.transition.targetState == EnterExitState.Visible
         this@sharedMedia.sharedBounds(
             sharedContentState = photo,

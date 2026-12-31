@@ -14,7 +14,7 @@ is the list of choices, and of what is already in place for each of them.
 | Video | a phone has only a few video decoders, and each needs a strict owner | every open photo already has a view model of its own that is told when it ends |
 | Cards that can be removed | a card can disappear with all its photos | each stored photo knows the storage it came from |
 | A server | there is none to talk to | sources write to the database, and screens read only from it. A server would be one more source |
-| One module per feature | it helps large teams and long builds, and there are three screens | routes are plain values, and each feature registers its own screens |
+| One module per feature | it helps large teams and long builds, and there are four screens | routes are plain values, and each feature registers its own screens |
 | Two panes on a tablet | one more layout to design and test | the back stack is a list, and a wide screen could show its last two items |
 
 **None of these needs the design to be turned over.** That was the test for each decision
@@ -36,8 +36,6 @@ Some things are in the app now and could be better:
 - **Links that open the app directly.** Android opens a web link in an app without asking
   only after the owner of the site has confirmed the connection. The address in this app is
   an example, so nobody can.
-- **A key that nobody uses.** The key for flying things has a second role for a frame around
-  a photo. No screen has such a frame.
 
 ## What only a phone can tell
 
@@ -76,5 +74,4 @@ Little of this book is about photos. For another app, these are the parts to tak
 |---|---|
 | The storage that a photo came from | `core/db/.../MediaRow.kt` |
 | Routes, where an editor would get its own | `core/nav/.../Route.kt` |
-| The key with its second role | `core/model/.../PhotoTransitionKey.kt` |
 | The questions for a phone, as far as a script can ask them | `scripts/process_death.sh` |

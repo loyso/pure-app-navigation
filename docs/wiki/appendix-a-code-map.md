@@ -21,7 +21,6 @@ see Android.
 | `EditOperation.kt` | the kinds of edits: a crop or a rotation | 16 |
 | `CropFrame.kt` | the kept part of a photo, and how a finger changes it | 16 |
 | `PhotoName.kt` | the name of a file, split into the original's name and the number of the edit | 7 |
-| `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
 | `ThumbnailSize.kt` | small, medium or large | 10 |
 | `Language.kt` | English or Russian | 10 |
 | `ThemeChoice.kt` | light, dark, or whatever the phone has | 10 |
@@ -47,7 +46,7 @@ see Android.
 | `EditDraftRow.kt`, `EditDraftDao.kt` | the table of unfinished edits | 16 |
 | `ShownVersionRow.kt`, `ShownVersionDao.kt` | the version to show after an undo | 16 |
 | `PureDatabase.kt` | the database and its version | 6 |
-| `schemas/.../1.json` to `7.json` | the written layout of each version | 6 |
+| `schemas/.../8.json` | the written layout of the database | 6 |
 
 ### `core/data`: how photos get in and out
 
@@ -228,7 +227,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 |---|---|---|
 | `PurityTest.kt`, in four core modules | Android can't be reached from there | 2, 12 |
 | `RouteSerializationTest.kt` | routes survive being written and read | 5 |
-| `PureDatabaseMigrationTest.kt` | a version 1 database keeps its photos in the current version | 6 |
+| `OlderVersionsTest.kt` | a database from before version 8 starts empty, and one of version 8 is kept | 6 |
 | `AppTest.kt` | the real app: tap, back, rotation, scrolling, and the start of the flight | 5, 12, 13 |
 | `DeepLinkTest.kt` | links, before the start and while running | 4 |
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
@@ -242,7 +241,6 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `GridContentScreenshotTest.kt`, `ViewerContentScreenshotTest.kt`, `EditorContentScreenshotTest.kt`, `AboutContentScreenshotTest.kt` | each state looks as it did | 12, 13 |
 | `TransitionGoldenTest.kt` | the flight looks as it did, at eight moments | 11, 12 |
 | `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
-| `PhotoFlightFramesTest.kt` | every frame of the flight, only on demand | 11 |
 | `PhoneTest.kt`, in `app/src/androidTest` | a real photo on an emulated phone | 12 |
 
 A few files help the app's tests: `TestPhotos.kt` and `FakePhotos.kt` make photos, and

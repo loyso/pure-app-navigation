@@ -30,18 +30,17 @@ class FakeMediaDao(initial: List<MediaRow> = emptyList()) : MediaDao {
     override suspend fun replaceSnapshot(rows: List<MediaRow>) {
         storeFailure?.let { throw it }
         replaceCount++
-        val generation = (maxGeneration() ?: 0L) + 1
-        this.rows.value = rows.map { it.copy(generation = generation) }
+        this.rows.value = rows
     }
+
+    override suspend fun all(): List<MediaRow> = rows.value
 
     override suspend fun upsertAll(rows: List<MediaRow>) {
         this.rows.update { current -> (current.associateBy { it.id } + rows.associateBy { it.id }).values.toList() }
     }
 
-    override suspend fun maxGeneration(): Long? = rows.value.maxOfOrNull { it.generation }
-
-    override suspend fun deleteOlderThan(generation: Long) {
-        rows.update { current -> current.filter { it.generation >= generation } }
+    override suspend fun deleteAll(rows: List<MediaRow>) {
+        this.rows.update { current -> current - rows.toSet() }
     }
 
     private fun <T> Flow<T>.failingWhenAsked(): Flow<T> = onStart { readFailure?.let { throw it } }

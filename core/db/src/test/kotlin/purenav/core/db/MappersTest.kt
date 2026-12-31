@@ -21,9 +21,9 @@ class MappersTest {
     )
 
     @Test
-    fun wireToRowCopiesEveryFieldAndStartsAtGenerationZero() {
+    fun wireToRowCopiesEveryField() {
         assertEquals(
-            MediaRow(42, "content://media/external/images/media/42", 4000, 3000, 0, 1_700_000_000_000, "image/jpeg", "external_primary", "IMG_42.jpg", "DCIM/Camera/", 0),
+            MediaRow(42, "content://media/external/images/media/42", 4000, 3000, 0, 1_700_000_000_000, "image/jpeg", "external_primary", "IMG_42.jpg", "DCIM/Camera/"),
             wire.toRow(),
         )
     }

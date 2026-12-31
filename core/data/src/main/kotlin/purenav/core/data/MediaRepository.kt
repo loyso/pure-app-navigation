@@ -1,5 +1,6 @@
 package purenav.core.data
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -23,6 +25,7 @@ class MediaRepository(
     private val dao: MediaDao,
     private val shownVersions: ShownVersionDao,
     private val indexer: MediaIndexer,
+    private val background: CoroutineDispatcher,
     private val isDatabaseError: (Throwable) -> Boolean,
 ) {
     @Volatile
@@ -33,15 +36,17 @@ class MediaRepository(
         .flatMapLatest { indexedWith -> dao.observeAll().inStacks().orOnDatabaseError(emptyList()).map { stacks -> StoredPhotos(stacks.map(EditStack::toMediaData), indexedWith) } }
         .distinctUntilChanged()
         .onEach { lastSeen = it.photos }
+        .flowOn(background)
 
     fun one(id: MediaId): Flow<PhotoLookup> = indexer.indexedWith
         .onStart { indexer.ensureStarted() }
         .flatMapLatest { indexedWith -> stackWith(id).orOnDatabaseError(null).map { stack -> lookup(stack, indexedWith) } }
         .distinctUntilChanged()
+        .flowOn(background)
 
     fun alreadySeen(id: MediaId): MediaData? = lastSeen.find { it.id == id }
 
-    suspend fun stackOf(id: MediaId): EditStack? = stackWith(id).orOnDatabaseError(null).first()
+    suspend fun stackOf(id: MediaId): EditStack? = stackWith(id).orOnDatabaseError(null).flowOn(background).first()
 
     suspend fun awaitStored(contentUri: String) = indexer.awaitStored(idOf(contentUri))
 

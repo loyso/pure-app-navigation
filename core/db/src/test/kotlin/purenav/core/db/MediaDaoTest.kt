@@ -1,6 +1,7 @@
 package purenav.core.db
 
 import androidx.room3.Room
+import androidx.room3.useWriterConnection
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.SQLiteException
@@ -15,6 +16,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -69,10 +71,23 @@ class MediaDaoTest {
     }
 
     @Test
-    fun replaceSnapshotIgnoresGenerationInInput() = runBlocking {
+    fun replaceSnapshotWritesOnlyWhatIsDifferent() = runBlocking {
+        val old = listOf(row(1), row(2), row(3))
+        dao.replaceSnapshot(old)
+        assertEquals(0, rowsWrittenBy { dao.replaceSnapshot(old.reversed()) })
+        val new = listOf(row(1), row(2).copy(width = 200), row(4))
+        assertEquals(3, rowsWrittenBy { dao.replaceSnapshot(new) })
+        assertEquals(new.toSet(), dao.all().toSet())
+    }
+
+    @Test
+    fun theSameSnapshotAgainIsNoNewsForObservers() = runBlocking {
         dao.replaceSnapshot(listOf(row(1)))
-        dao.replaceSnapshot(listOf(row(1).copy(generation = 99), row(2)))
-        assertEquals(setOf(2L), dao.observeAll().first().map { it.generation }.toSet())
+        val seen = async(start = CoroutineStart.UNDISPATCHED) { dao.observeAll().take(2).toList() }
+        yield()
+        repeat(5) { dao.replaceSnapshot(listOf(row(1))) }
+        dao.replaceSnapshot(listOf(row(2)))
+        assertEquals(listOf(listOf(row(1)), listOf(row(2))), seen.await())
     }
 
     @Test
@@ -94,6 +109,16 @@ class MediaDaoTest {
         dao.replaceSnapshot(new)
         val oldIds = old.map { it.id }.toSet()
         assertTrue(seen.await().all { snapshot -> snapshot.map { it.id }.toSet() == oldIds })
+    }
+
+    private suspend fun rowsWrittenBy(work: suspend () -> Unit): Int {
+        val before = rowsWritten()
+        work()
+        return rowsWritten() - before
+    }
+
+    private suspend fun rowsWritten(): Int = db.useWriterConnection { connection ->
+        connection.usePrepared("SELECT total_changes()") { it.step(); it.getInt(0) }
     }
 
     private fun row(id: Long, takenAt: Long = 0) = MediaRow(

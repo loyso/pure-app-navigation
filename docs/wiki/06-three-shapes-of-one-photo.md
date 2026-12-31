@@ -32,9 +32,9 @@ usually the only thing to edit.
 arrives from outside. Nothing is corrected here. If the gallery doesn't know a
 photo's width, the width is 0.
 
-**`MediaRow` is what we wrote down.** It has the gallery's fields and one more, a
-generation number, which the database uses to throw out photos that are gone.
-Only the database cares about that number, so only the row has it.
+**`MediaRow` is what we wrote down.** Its fields are the columns of the table. Today they
+are the gallery's fields, one for one. The day the database needs a column of its own,
+only the row gets it.
 
 **`MediaData` is what a screen wants.** It is the smallest of the three. The
 rotation, the file type, the name and the folder are not there, because no screen

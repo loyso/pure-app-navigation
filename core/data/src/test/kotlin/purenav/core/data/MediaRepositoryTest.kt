@@ -1,8 +1,11 @@
 package purenav.core.data
 
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -188,11 +191,44 @@ class MediaRepositoryTest {
         assertEquals(1, dao.replaceCount)
     }
 
-    private fun TestScope.repository() = MediaRepository(
+    @Test
+    fun stacksAreBuiltInTheBackground() = runTest {
+        val background = HeldBack()
+        val repository = repository(background)
+        val all = collected(repository.all)
+        val photo = collected(repository.one(MediaId(1)))
+        runCurrent()
+        assertEquals(0, all.size + photo.size)
+        repeat(ROUNDS_BETWEEN_THE_TWO) {
+            background.run()
+            runCurrent()
+        }
+        assertEquals(listOf(MediaId(2), MediaId(1)), all.last().photos.map { it.id })
+        assertEquals(MediaId(1), (photo.last() as PhotoLookup.Found).media.id)
+    }
+
+    private fun TestScope.repository(background: CoroutineDispatcher = StandardTestDispatcher(testScheduler)) = MediaRepository(
         dao,
         shownVersions,
         MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope) { it is DatabaseIsFull },
+        background,
     ) { it is DatabaseIsFull }
+
+    private companion object {
+        const val ROUNDS_BETWEEN_THE_TWO = 5
+    }
+
+    private class HeldBack : CoroutineDispatcher() {
+        private val waiting = ArrayDeque<Runnable>()
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            waiting += block
+        }
+
+        fun run() {
+            while (waiting.isNotEmpty()) waiting.removeFirst().run()
+        }
+    }
 
     private class DatabaseIsFull : RuntimeException()
 

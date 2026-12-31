@@ -16,5 +16,4 @@ data class MediaRow(
     val volume: String?,
     @ColumnInfo(defaultValue = "") val displayName: String = "",
     val folder: String? = null,
-    val generation: Long = 0,
 )

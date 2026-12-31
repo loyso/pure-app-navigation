@@ -171,6 +171,6 @@ Android is a thin layer around them. The compiler guards the border, because And
 classpath.
 
 We turned down a rule that asks people not to import Android. People forget rules. And we split by what code
-needs in order to run, not by feature, because three screens don't need feature modules.
+needs in order to run, not by feature, because four screens don't need feature modules.
 
 More in [chapter 2](02-the-pure-core.md).

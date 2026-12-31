@@ -23,8 +23,7 @@ import purenav.app.ui.Action
 import purenav.app.ui.Message
 import purenav.app.ui.MessageWithActions
 import purenav.core.model.MediaData
-import purenav.core.model.PhotoTransitionKey
-import purenav.core.model.PhotoTransitionRole
+import purenav.core.model.MediaId
 
 @Composable
 fun ViewerContent(
@@ -58,7 +57,7 @@ fun ViewerContent(
                     .fillMaxSize()
                     .wrapContentSize()
                     .aspectRatio(state.media.aspectRatio)
-                    .then(if (flies) Modifier.sharedMedia(PhotoTransitionKey(state.media.id, PhotoTransitionRole.Image), FlightLayer.Photo) else Modifier)
+                    .then(if (flies) Modifier.sharedMedia(state.media.id, FlightLayer.Photo) else Modifier)
                     .photoSteps(steps),
             )
         }

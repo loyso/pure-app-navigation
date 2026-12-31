@@ -35,11 +35,11 @@ App
 
 ## The key is a value
 
-The key is `PhotoTransitionKey(mediaId, role)`, a plain data class in the pure
-core. Two keys are equal when their contents are equal, so photo 42 in the grid
+The key is the photo's `MediaId`, a plain value from the pure
+core. Two ids are equal when their numbers are equal, so photo 42 in the grid
 matches photo 42 on the photo screen, and never photo 43. Nobody passes a
-reference from one screen to the other. **They agree because they were computed
-from the same id.**
+reference from one screen to the other. **They agree because they hold
+the same id.**
 
 ## Screens don't carry the machinery
 
@@ -56,7 +56,7 @@ AsyncImage(
     modifier = Modifier
         ...
         .aspectRatio(1f)
-        .sharedMedia(PhotoTransitionKey(media.id, PhotoTransitionRole.Image)),
+        .sharedMedia(media.id, FlightLayer.Thumbnail),
 )
 ```
 
@@ -224,8 +224,8 @@ is at rest, which is the moment the photo arrives.
 
 ## How it was checked
 
-- **Every frame was measured.** A test that runs on demand gives a stand-in
-  photo the same modifiers as the two screens. It records 190 frames each for
+- **Every frame was measured once.** A stand-in photo got the same modifiers as
+  the two screens, and 190 frames were recorded each for
   a landscape and a portrait photo: opening, going back, a back swipe and its
   cancel. The landscape photo's shape goes from 1.00 to 1.33 and back,
   the portrait's from 1.00 to 0.75 and back. Neither leaves its range, so
@@ -246,11 +246,11 @@ is at rest, which is the moment the photo arrives.
 ## Where it lives
 
 The database, the photos and the back stack have no idea that anything flies.
-The whole flight is in the app module, apart from the key.
+The whole flight is in the app module.
 
 | Piece | File |
 |---|---|
-| The key | `core/model/.../PhotoTransitionKey.kt` |
+| The key | `core/model/.../MediaId.kt` |
 | The one shared layer | `app/.../App.kt` |
 | The modifier both sides use | `app/.../transition/SharedMedia.kt` |
 | The motion and its one clock | `app/.../transition/Motion.kt` |
@@ -258,5 +258,4 @@ The whole flight is in the app module, apart from the key.
 | The two sides | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The twelve pictures | `app/.../transition/TransitionGoldenTest.kt` |
 | The strips in this chapter | `app/.../wiki/WikiPicturesTest.kt` |
-| Every frame, on demand | `app/.../transition/PhotoFlightFramesTest.kt` |
 | The guard in the real app | `app/.../AppTest.kt` |

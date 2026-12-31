@@ -52,8 +52,7 @@ import purenav.app.ui.MessageText
 import purenav.app.ui.Spacing
 import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
-import purenav.core.model.PhotoTransitionKey
-import purenav.core.model.PhotoTransitionRole
+import purenav.core.model.MediaId
 
 @Composable
 fun EditorContent(state: EditorUiState, onFrameMoved: (CropFrame) -> Unit, onRotate: () -> Unit, onPictureFailed: () -> Unit, onCancel: () -> Unit, onSave: () -> Unit) {
@@ -109,7 +108,7 @@ private fun EditArea(state: EditorUiState.Editing, onFrameMoved: (CropFrame) -> 
                 .wrapContentSize()
                 .aspectRatio(if (turn?.swapsSides == true) 1 / draft.aspectRatio else draft.aspectRatio)
                 .onPlaced { picture = checkNotNull(it.parentLayoutCoordinates).localBoundingBoxOf(it) }
-                .sharedMedia(PhotoTransitionKey(draft.photo, PhotoTransitionRole.Image), FlightLayer.Photo)
+                .sharedMedia(draft.photo, FlightLayer.Photo)
                 .turned(turn),
         )
         val frame = (draft.operation as? EditOperation.Crop)?.frame ?: return@Box

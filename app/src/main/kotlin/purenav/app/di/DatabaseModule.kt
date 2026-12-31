@@ -14,6 +14,7 @@ import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.PureDatabase
 import purenav.core.db.ShownVersionDao
+import purenav.core.db.startsOverFromOlderVersions
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -29,6 +30,7 @@ object DatabaseModule {
         Room.databaseBuilder<PureDatabase>(context, context.getDatabasePath(DATABASE_NAME).absolutePath)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(io)
+            .startsOverFromOlderVersions()
             .build()
 
     @Provides

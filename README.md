@@ -90,7 +90,7 @@ Links. Debug builds also accept `pureapp-test://photo/42`.
 **Problem.** The process, the Activity, the Fragment and the Fragment's view all live for different times, and code has
 to handle the combinations. A shared element animation between two windows is hard to get right.
 
-**Solution.** No Fragments. One Activity of about 30 lines opens the window and receives links. Screens are composable
+**Solution.** No Fragments. One small Activity opens the window and receives links. Screens are composable
 functions. State has a clear owner:
 
 | Owner | What it holds | Ends when |

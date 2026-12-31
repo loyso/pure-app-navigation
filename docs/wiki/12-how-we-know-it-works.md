@@ -31,8 +31,8 @@ people stop running the tests.
 ## Stand-ins, but only at the edges
 
 A test can't take the user's gallery, so it gets a stand-in: a list that behaves like a
-gallery. There are four in the core, for the gallery, the permission, the database and the back
-stack, and one in the app that delivers pictures.
+gallery. The core has them for the gallery, the pictures that the app writes, the permission, the database, the settings
+and the back stack. One more, in the app, delivers pictures.
 
 The stand-ins are ordinary small classes with real behaviour. Add a photo to the
 stand-in gallery, and everyone who watches it hears about it. They have tests of their

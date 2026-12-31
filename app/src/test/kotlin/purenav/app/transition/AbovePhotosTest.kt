@@ -28,8 +28,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import purenav.app.testing.capturePixels
 import purenav.core.model.MediaId
-import purenav.core.model.PhotoTransitionKey
-import purenav.core.model.PhotoTransitionRole
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -41,7 +39,7 @@ class AbovePhotosTest {
     @Test
     fun aFlyingPhotoPassesUnderTheButton() {
         var opened by mutableStateOf(false)
-        val photo = PhotoTransitionKey(MediaId(7), PhotoTransitionRole.Image)
+        val photo = MediaId(7)
         compose.mainClock.autoAdvance = false
         compose.setContent {
             SharedTransitionLayout {

@@ -1,6 +1,5 @@
 package purenav.core.db
 
-import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
@@ -15,8 +14,8 @@ data class MediaRow(
     val dateTakenMs: Long,
     val mimeType: String,
     val volume: String?,
-    @ColumnInfo(defaultValue = "") val displayName: String = "",
+    val displayName: String = "",
     val folder: String? = null,
-    @ColumnInfo(defaultValue = "0") val stackId: Long = id,
-    @ColumnInfo(defaultValue = "0") val edit: Int = 0,
+    val stackId: Long = id,
+    val edit: Int = 0,
 )

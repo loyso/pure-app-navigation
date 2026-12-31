@@ -104,7 +104,6 @@ encourages apps to keep what they know about them.
 - Each stored photo knows the volume it came from (Android 10 and later).
 - The gallery is read through Android's combined view of all attached storage, so photos on
   an inserted card should **already appear**. Not tried with a real card.
-- The test for database migrations is there, waiting for a version 2.
 
 **Missing:**
 - **A snapshot per card.** Today a whole read replaces the whole table, so taking a card out
@@ -397,7 +396,7 @@ The selected photo in the grid and the photo that a swipe ends on have to be the
 **Ready:** routes are plain values, and screens are registered by one small function.
 **Missing:** `Route` is a sealed type, and Kotlin wants all its subtypes in one module. It
 would have to open up, and saving the back stack would have to learn about each module's
-routes. With three screens this costs more than it gives.
+routes. With four screens this costs more than it gives.
 
 ## 13. Glide in place of Coil
 

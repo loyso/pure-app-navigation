@@ -103,10 +103,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.junit)
 }
 
-tasks.withType<Test>().configureEach {
-    systemProperty("compare.contentScale", providers.gradleProperty("compareContentScale").getOrElse("false"))
-}
-
 abstract class ShippedGroups : CommandLineArgumentProvider {
     @get:Input
     abstract val groups: SetProperty<String>

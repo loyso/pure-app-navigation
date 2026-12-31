@@ -25,8 +25,6 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import purenav.core.model.MediaId
-import purenav.core.model.PhotoTransitionKey
-import purenav.core.model.PhotoTransitionRole
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +45,7 @@ class SharedMediaTest {
     @Test
     fun withoutASharedLayoutThePhotoIsDrawnPlainly() {
         compose.setContent {
-            Box(Modifier.sharedMedia(PhotoTransitionKey(MediaId(7), PhotoTransitionRole.Image), FlightLayer.Photo).size(40.dp).testTag("photo"))
+            Box(Modifier.sharedMedia(MediaId(7), FlightLayer.Photo).size(40.dp).testTag("photo"))
         }
         compose.onNodeWithTag("photo").assertIsDisplayed()
     }
@@ -66,7 +64,7 @@ class SharedMediaTest {
                     ) {
                         val id = if (isOpen) to else from
                         val size = if (isOpen) 200.dp else 40.dp
-                        Box(Modifier.sharedMedia(PhotoTransitionKey(MediaId(id), PhotoTransitionRole.Image), FlightLayer.Photo).size(size))
+                        Box(Modifier.sharedMedia(MediaId(id), FlightLayer.Photo).size(size))
                     }
                 }
             }

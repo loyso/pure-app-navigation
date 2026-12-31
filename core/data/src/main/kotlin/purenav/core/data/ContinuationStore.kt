@@ -9,26 +9,20 @@ import purenav.core.model.MediaId
 class ContinuationStore(
     private val dao: EditDraftDao,
     private val copies: PhotoCopies,
-    private val isDatabaseError: (Throwable) -> Boolean,
+    private val errors: DatabaseErrors,
 ) {
-    suspend fun begin(draft: EditDraft) = unlessDatabaseFails { dao.put(draft.toRow()) }
+    suspend fun begin(draft: EditDraft) = errors.nullOnError { dao.put(draft.toRow()) }
 
-    suspend fun find(photo: MediaId): EditDraft? = unlessDatabaseFails { dao.find(photo.value)?.toDraft() }
+    suspend fun find(photo: MediaId): EditDraft? = errors.nullOnError { dao.find(photo.value)?.toDraft() }
 
-    suspend fun change(photo: MediaId, operation: EditOperation) = unlessDatabaseFails { dao.change(photo.value, operation.toText()) }
+    suspend fun change(photo: MediaId, operation: EditOperation) = errors.nullOnError { dao.change(photo.value, operation.toText()) }
 
-    suspend fun noteCopy(photo: MediaId, copy: String?) = unlessDatabaseFails { dao.noteCopy(photo.value, copy) }
+    suspend fun noteCopy(photo: MediaId, copy: String?) = errors.nullOnError { dao.noteCopy(photo.value, copy) }
 
-    suspend fun keepOnly(photos: List<MediaId>) = unlessDatabaseFails {
+    suspend fun keepOnly(photos: List<MediaId>) = errors.nullOnError {
         val kept = photos.map { it.value }
         dao.copiesOfAllExcept(kept).forEach { copies.discardUnpublished(it) }
         dao.deleteAllExcept(kept)
-    }
-
-    private suspend fun <T> unlessDatabaseFails(work: suspend () -> T): T? = try {
-        work()
-    } catch (error: Exception) {
-        if (isDatabaseError(error)) null else throw error
     }
 
     private fun EditDraft.toRow() = EditDraftRow(photo.value, contentUri, width, height, operation.toText(), copy)

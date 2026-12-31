@@ -113,7 +113,7 @@ safe. Android 10 asks for each file, and later versions ask once for all.
 
 **A no costs nothing.** The old edits stay below the new one, which is still the version shown. They count on the cell, and
 undo steps through them. If the process ends while the dialog is open, the answer still counts when it arrives.
-Without an answer, the editor asks again when it comes back.
+The editor remembers that the dialog is open, so it waits for that answer and doesn't show a second dialog.
 
 We turned down the permission to manage all media. It needs no dialogs, but it covers the whole gallery, and the user has to
 find it in the settings.

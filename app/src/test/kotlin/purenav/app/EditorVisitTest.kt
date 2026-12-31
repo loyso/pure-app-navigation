@@ -28,6 +28,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -39,24 +40,20 @@ import purenav.app.di.CopiesModule
 import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.di.SourceModule
-import purenav.app.testing.PicturesRule
 import purenav.app.media.ConsentDialog
+import purenav.app.testing.PicturesRule
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
 import purenav.core.data.PhotoCopies
-import purenav.core.db.EditDraftDao
-import purenav.core.db.MediaDao
-import purenav.core.db.ShownVersionDao
+import purenav.core.db.PureDatabase
 import purenav.core.model.EditOperation
 import purenav.core.model.MediaWire
 import purenav.core.model.QuarterTurn
-import purenav.core.testing.FakeEditDraftDao
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakePhotoCopies
-import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(CopiesModule::class, DatabaseModule::class, SourceModule::class, PermissionModule::class)
@@ -89,16 +86,8 @@ class EditorVisitTest {
     @BindValue
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
-    private val stored = FakeEditDraftDao()
-
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
-
-    @BindValue
-    val drafts: EditDraftDao = stored
-
-    @BindValue
-    val dao: MediaDao = FakeMediaDao(shownVersions = shownVersions)
+    val database: PureDatabase = inMemoryDatabase()
 
     @Test
     fun undoShowsTheOriginalAndRedoTheCrop() {
@@ -236,7 +225,7 @@ class EditorVisitTest {
         awaitNode("Photo 5 to crop")
         compose.waitForIdle()
         assertEquals("75 × 100", keptSize())
-        assertEquals("content://media/external/images/media/100", stored.rows.single().contentUri)
+        assertEquals("content://media/external/images/media/100", draftOf(5)?.contentUri)
     }
 
     @Test
@@ -263,7 +252,7 @@ class EditorVisitTest {
         compose.onNodeWithText("Save").performClick()
         awaitNode("Saving")
         compose.waitForIdle()
-        assertNotNull(stored.rows.single().copyUri)
+        assertNotNull(draftOf(5)?.copyUri)
         endAndRestart(app)
         awaitNode("Photo 5 to crop")
         compose.waitForIdle()
@@ -293,7 +282,7 @@ class EditorVisitTest {
         inTheEditor()
         compose.onNodeWithContentDescription("Photo 5 to crop").assertIsDisplayed()
         assertEquals("100 × 100", keptSize())
-        assertEquals(listOf(5L), stored.rows.map { it.photoId })
+        assertNotNull(draftOf(5))
     }
 
     @Test
@@ -358,7 +347,7 @@ class EditorVisitTest {
     @Test
     fun aFreshStartDropsADraftThatNobodyCanReturnTo() {
         inTheEditor().pause().stop().destroy()
-        assertEquals(1, stored.rows.size)
+        assertNotNull(draftOf(5))
         Robolectric.buildActivity(MainActivity::class.java, launcher()).setup()
         awaitNode("Photo 5")
         awaitNoDraft()
@@ -421,7 +410,9 @@ class EditorVisitTest {
 
     private fun launcher() = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
 
-    private fun awaitNoDraft() = compose.waitUntil(5_000) { stored.rows.isEmpty() }
+    private fun awaitNoDraft() = compose.waitUntil(5_000) { draftOf(5) == null }
+
+    private fun draftOf(photo: Long) = runBlocking { database.editDraftDao().find(photo) }
 
     private fun awaitNode(description: String) {
         compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription(description)).fetchSemanticsNodes().isNotEmpty() }

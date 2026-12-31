@@ -14,4 +14,6 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.room3.runtime)
+    testImplementation(libs.sqlite.bundled)
 }

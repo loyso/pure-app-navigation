@@ -31,23 +31,19 @@ import purenav.app.di.PermissionModule
 import purenav.app.di.SettingsModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.LanguageSetting
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
 import purenav.core.data.ThemeSetting
 import purenav.core.data.ThumbnailSizeSetting
-import purenav.core.db.EditDraftDao
-import purenav.core.db.MediaDao
-import purenav.core.db.ShownVersionDao
+import purenav.core.db.PureDatabase
 import purenav.core.model.MediaWire
 import purenav.core.model.ThemeChoice
-import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeLanguageSetting
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 import purenav.core.testing.FakeThemeSetting
 import purenav.core.testing.FakeThumbnailSizeSetting
 
@@ -81,13 +77,7 @@ class ThemeTest {
     val language: LanguageSetting = FakeLanguageSetting()
 
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
-
-    @BindValue
-    val drafts: EditDraftDao = FakeEditDraftDao()
-
-    @BindValue
-    val dao: MediaDao = FakeMediaDao(shownVersions = shownVersions)
+    val database: PureDatabase = inMemoryDatabase()
 
     @Test
     fun nothingIsDrawnUntilTheThemeIsKnown() {

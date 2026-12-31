@@ -28,12 +28,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import purenav.app.di.DaoModule
 import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.di.SettingsModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
 import purenav.app.testing.capturePixels
+import purenav.app.testing.inMemoryDatabase
 import purenav.app.transition.flightTime
 import purenav.core.data.Access
 import purenav.core.data.LanguageSetting
@@ -43,20 +45,18 @@ import purenav.core.data.ThemeSetting
 import purenav.core.data.ThumbnailSizeSetting
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
+import purenav.core.db.PureDatabase
 import purenav.core.db.ShownVersionDao
 import purenav.core.db.StackRow
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeLanguageSetting
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 import purenav.core.testing.FakeThemeSetting
 import purenav.core.testing.FakeThumbnailSizeSetting
 
 @HiltAndroidTest
-@UninstallModules(DatabaseModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class)
+@UninstallModules(DatabaseModule::class, DaoModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = HiltTestApplication::class)
@@ -85,13 +85,16 @@ class PhotoFlightTest {
     @BindValue
     val language: LanguageSetting = FakeLanguageSetting()
 
-    private val slowRead = SlowDao(FakeMediaDao())
+    @BindValue
+    val database: PureDatabase = inMemoryDatabase()
+
+    private val slowRead = SlowDao(database.mediaDao())
 
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
+    val shownVersions: ShownVersionDao = database.shownVersionDao()
 
     @BindValue
-    val drafts: EditDraftDao = FakeEditDraftDao()
+    val drafts: EditDraftDao = database.editDraftDao()
 
     @BindValue
     val dao: MediaDao = slowRead

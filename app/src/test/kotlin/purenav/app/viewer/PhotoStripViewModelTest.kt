@@ -15,19 +15,22 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
+import purenav.core.data.DatabaseErrors
 import purenav.core.data.EditHistory
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
 import purenav.core.nav.Route
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class PhotoStripViewModelTest {
     private val main = StandardTestDispatcher()
     private val gallery = FakeMediaSource(initial = null)
@@ -122,11 +125,11 @@ class PhotoStripViewModelTest {
     }
 
     private fun TestScope.viewModel(first: Long): PhotoStripViewModel {
-        val shownVersions = FakeShownVersionDao()
-        val dao = FakeMediaDao(shownVersions = shownVersions)
-        val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
-        val repository = MediaRepository(dao, shownVersions, indexer, main) { it is SQLException }
-        return PhotoStripViewModel(Route.Viewer(MediaId(first)), repository, permissions, EditHistory(shownVersions, repository) { it is SQLException })
+        val database = inMemoryDatabase(main)
+        val errors = DatabaseErrors { it is SQLException }
+        val indexer = MediaIndexer(gallery, database.mediaDao(), permissions, main, backgroundScope, errors)
+        val repository = MediaRepository(database.mediaDao(), indexer, main, errors)
+        return PhotoStripViewModel(Route.Viewer(MediaId(first)), repository, permissions, EditHistory(database.shownVersionDao(), repository, errors))
     }
 
     private fun TestScope.collect(vm: PhotoStripViewModel): List<List<MediaId>> {

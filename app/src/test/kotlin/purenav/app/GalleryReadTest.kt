@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ActivityScenario
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -29,16 +30,13 @@ import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.media.FakeGalleryProvider
 import purenav.app.testing.PicturesRule
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.PermissionStatus
-import purenav.core.db.EditDraftDao
-import purenav.core.db.MediaDao
 import purenav.core.db.MediaRow
-import purenav.core.db.ShownVersionDao
-import purenav.core.testing.FakeEditDraftDao
-import purenav.core.testing.FakeMediaDao
+import purenav.core.db.PureDatabase
+import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, PermissionModule::class)
@@ -57,16 +55,10 @@ class GalleryReadTest {
     @BindValue
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
-    private val storage = FakeMediaDao()
+    private val driver = FailingDriver(AndroidSQLiteDriver())
 
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
-
-    @BindValue
-    val drafts: EditDraftDao = FakeEditDraftDao()
-
-    @BindValue
-    val dao: MediaDao = storage
+    val database: PureDatabase = inMemoryDatabase(driver = driver)
 
     @Test
     fun aRefusedReadKeepsTheStoredPhotosAndTheNextChangeIsRead() {
@@ -74,7 +66,7 @@ class GalleryReadTest {
             .create(ProviderInfo().apply { authority = MediaStore.AUTHORITY })
             .get()
         gallery.failure = { throw SecurityException() }
-        runBlocking { dao.replaceSnapshot(listOf(row(5))) }
+        runBlocking { database.mediaDao().replaceSnapshot(listOf(row(5))) }
         ActivityScenario.launch(MainActivity::class.java).use {
             awaitPhoto("Photo 5")
             gallery.failure = null
@@ -107,12 +99,10 @@ class GalleryReadTest {
             .create(ProviderInfo().apply { authority = MediaStore.AUTHORITY })
             .get()
         gallery.rows += mapOf(MediaStore.Images.Media._ID to 7L)
-        storage.readFailure = SQLException()
-        storage.storeFailure = SQLException()
+        driver.fail(SQLException())
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.waitUntil(5_000) { compose.onAllNodes(hasText("Couldn't save your list of photos. Your storage may be full")).fetchSemanticsNodes().isNotEmpty() }
-            storage.readFailure = null
-            storage.storeFailure = null
+            driver.work()
             compose.onNodeWithText("Try again").performClick()
             awaitPhoto("Photo 7")
         }

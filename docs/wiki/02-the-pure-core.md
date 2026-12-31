@@ -111,9 +111,9 @@ expected to stay in the shell. Both can be used without Android.
 - **Navigation 3** comes in two parts. The part with the back stack also has a
   version for desktop programs, and Gradle picks that one for a plain Kotlin
   module. Only the part that draws needs Android.
-- **Room 3** runs on plain Kotlin, with its own copy of SQLite. The database
-  tests use a real database in memory. Tests of other parts swap in a simple
-  fake, because they are not about the database.
+- **Room 3** runs on plain Kotlin, with its own copy of SQLite. Every test
+  that needs a database uses a real one in memory, so there is no fake to keep
+  in step with the queries.
 
 So the core isn't a model of the back stack and the database. It uses the real
 ones. **Pure means "without Android", not "without libraries".**
@@ -137,7 +137,7 @@ which kind.
   gallery still need slower tests, and in the end a phone.
 
 What it buys: about half of all tests here are in the core. They run without
-any Android at all, and all of them together take about a second.
+any Android at all, and all of them together take about two seconds.
 
 ## How it was checked
 

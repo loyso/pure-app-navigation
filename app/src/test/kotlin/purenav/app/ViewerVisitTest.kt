@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -39,11 +38,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import purenav.app.di.DaoModule
 import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.di.SettingsModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.Access
 import purenav.core.data.LanguageSetting
 import purenav.core.data.MediaSource
@@ -53,21 +54,19 @@ import purenav.core.data.ThumbnailSizeSetting
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.MediaRow
+import purenav.core.db.PureDatabase
 import purenav.core.db.ShownVersionDao
 import purenav.core.db.StackRow
 import purenav.core.model.MediaWire
 import purenav.core.model.ThumbnailSize
-import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeLanguageSetting
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
-import purenav.core.testing.FakeShownVersionDao
 import purenav.core.testing.FakeThemeSetting
 import purenav.core.testing.FakeThumbnailSizeSetting
 
 @HiltAndroidTest
-@UninstallModules(DatabaseModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class)
+@UninstallModules(DatabaseModule::class, DaoModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
 class ViewerVisitTest {
@@ -96,12 +95,15 @@ class ViewerVisitTest {
     val language: LanguageSetting = FakeLanguageSetting()
 
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
+    val database: PureDatabase = inMemoryDatabase()
 
-    private val watched = WatchedDao(FakeMediaDao(shownVersions = shownVersions))
+    private val watched = WatchedDao(database.mediaDao())
 
     @BindValue
-    val drafts: EditDraftDao = FakeEditDraftDao()
+    val shownVersions: ShownVersionDao = database.shownVersionDao()
+
+    @BindValue
+    val drafts: EditDraftDao = database.editDraftDao()
 
     @BindValue
     val dao: MediaDao = watched
@@ -518,7 +520,7 @@ class ViewerVisitTest {
     private fun galleryBecomes(photos: List<MediaWire>) {
         val before = watched.replaced
         (source as FakeMediaSource).publish(photos)
-        compose.waitUntil(5_000) { watched.replaced > before }
+        compose.waitUntil(5_000) { compose.waitForIdle(); watched.replaced > before }
         compose.waitForIdle()
     }
 

@@ -1,5 +1,7 @@
 package purenav.core.data
 
+import androidx.sqlite.SQLiteException
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -15,26 +17,28 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeMediaDao
+import purenav.core.testing.FailingDriver
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaIndexerTest {
     private val source = FakeMediaSource(listOf(wire(1)))
-    private val dao = FakeMediaDao()
+    private val dispatcher = StandardTestDispatcher()
+    private val driver = FailingDriver(BundledSQLiteDriver())
+    private val errors = DatabaseErrors { it is SQLiteException }
+    private val dao = inMemoryDatabase(dispatcher, driver).mediaDao()
     private val permissions = FakePermissionStatus(Access.NeedsPermission)
 
     @Test
-    fun indexesNothingWithoutAccess() = runTest {
+    fun indexesNothingWithoutAccess() = runTest(dispatcher) {
         indexer().ensureStarted()
         runCurrent()
         assertTrue(ids().isEmpty())
-        assertEquals(0, dao.replaceCount)
     }
 
     @Test
-    fun indexesOnceAccessIsGranted() = runTest {
+    fun indexesOnceAccessIsGranted() = runTest(dispatcher) {
         indexer().ensureStarted()
         runCurrent()
         permissions.set(Access.Granted)
@@ -43,7 +47,7 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun isIndexedOnlyAfterTheFirstSnapshotIsStored() = runTest {
+    fun isIndexedOnlyAfterTheFirstSnapshotIsStored() = runTest(dispatcher) {
         val indexer = indexer()
         indexer.ensureStarted()
         runCurrent()
@@ -51,11 +55,10 @@ class MediaIndexerTest {
         permissions.set(Access.Granted)
         runCurrent()
         assertEquals(Access.Granted, indexer.indexedWith.value)
-        assertEquals(1, dao.replaceCount)
     }
 
     @Test
-    fun partialAccessAlsoIndexes() = runTest {
+    fun partialAccessAlsoIndexes() = runTest(dispatcher) {
         permissions.set(Access.Partial)
         indexer().ensureStarted()
         runCurrent()
@@ -63,7 +66,7 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun followsInsertUpdateAndDeleteInTheGallery() = runTest {
+    fun followsInsertUpdateAndDeleteInTheGallery() = runTest(dispatcher) {
         permissions.set(Access.Granted)
         indexer().ensureStarted()
         runCurrent()
@@ -78,7 +81,7 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun refreshAsksTheGalleryAgain() = runTest {
+    fun refreshAsksTheGalleryAgain() = runTest(dispatcher) {
         permissions.set(Access.Granted)
         val indexer = indexer()
         indexer.ensureStarted()
@@ -86,11 +89,10 @@ class MediaIndexerTest {
         indexer.refresh()
         runCurrent()
         assertEquals(1, source.refreshCount)
-        assertEquals(2, dao.replaceCount)
     }
 
     @Test
-    fun aFailedReadChangesNothingStoredAndAskingAgainClearsIt() = runTest {
+    fun aFailedReadChangesNothingStoredAndAskingAgainClearsIt() = runTest(dispatcher) {
         permissions.set(Access.Granted)
         val indexer = indexer()
         indexer.ensureStarted()
@@ -109,17 +111,17 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun aSnapshotThatCannotBeStoredChangesNothingAndTheNextOneIsStored() = runTest {
+    fun aSnapshotThatCannotBeStoredChangesNothingAndTheNextOneIsStored() = runTest(dispatcher) {
         permissions.set(Access.Granted)
         val indexer = indexer()
         indexer.ensureStarted()
         runCurrent()
-        dao.storeFailure = DatabaseIsFull()
+        driver.fail(SQLiteException("full"), STORING)
         source.publish(listOf(wire(1), wire(2)))
         runCurrent()
         assertEquals(IndexFailure.Storing, indexer.failure.value)
         assertEquals(listOf(1L), ids())
-        dao.storeFailure = null
+        driver.work()
         source.publish(listOf(wire(2)))
         runCurrent()
         assertNull(indexer.failure.value)
@@ -127,9 +129,9 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun nothingCountsAsIndexedWhenTheFirstSnapshotCannotBeStored() = runTest {
+    fun nothingCountsAsIndexedWhenTheFirstSnapshotCannotBeStored() = runTest(dispatcher) {
         permissions.set(Access.Granted)
-        dao.storeFailure = DatabaseIsFull()
+        driver.fail(SQLiteException("full"), STORING)
         val indexer = indexer()
         indexer.ensureStarted()
         runCurrent()
@@ -137,12 +139,12 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun anErrorThatIsNotTheDatabasesIsNotHidden() = runTest {
+    fun anErrorThatIsNotTheDatabasesIsNotHidden() = runTest(dispatcher) {
         permissions.set(Access.Granted)
-        dao.storeFailure = IllegalStateException("a mistake")
+        driver.fail(IllegalStateException("a mistake"), STORING)
         val uncaught = mutableListOf<Throwable>()
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + SupervisorJob() + CoroutineExceptionHandler { _, error -> uncaught += error })
-        val indexer = MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), scope) { it is DatabaseIsFull }
+        val indexer = MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), scope, errors)
         indexer.ensureStarted()
         runCurrent()
         assertEquals(listOf("a mistake"), uncaught.map { it.message })
@@ -150,18 +152,18 @@ class MediaIndexerTest {
     }
 
     @Test
-    fun ensureStartedTwiceStartsOneCollector() = runTest {
+    fun ensureStartedTwiceStartsOneCollector() = runTest(dispatcher) {
         permissions.set(Access.Granted)
         val indexer = indexer()
         val first = indexer.ensureStarted()
         val second = indexer.ensureStarted()
         runCurrent()
         assertSame(first, second)
-        assertEquals(1, dao.replaceCount)
+        assertEquals(1, source.collectors)
     }
 
     private fun TestScope.indexer() =
-        MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope) { it is DatabaseIsFull }
+        MediaIndexer(source, dao, permissions, StandardTestDispatcher(testScheduler), backgroundScope, errors)
 
     private suspend fun ids() = dao.observeAll().first().map { it.id }
 
@@ -176,5 +178,7 @@ class MediaIndexerTest {
         volume = null,
     )
 
-    private class DatabaseIsFull : RuntimeException()
+    private companion object {
+        const val STORING = "INTO `media`"
+    }
 }

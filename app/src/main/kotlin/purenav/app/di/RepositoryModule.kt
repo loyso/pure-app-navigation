@@ -9,6 +9,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import purenav.core.data.ContinuationStore
+import purenav.core.data.DatabaseErrors
 import purenav.core.data.EditHistory
 import purenav.core.data.EditSaver
 import purenav.core.data.MediaIndexer
@@ -24,6 +25,9 @@ import purenav.core.db.ShownVersionDao
 @InstallIn(SingletonComponent::class)
 object RepositoryModule {
     @Provides
+    fun databaseErrors() = DatabaseErrors { it is SQLException }
+
+    @Provides
     @Singleton
     fun mediaIndexer(
         source: MediaSource,
@@ -31,29 +35,28 @@ object RepositoryModule {
         permissions: PermissionStatus,
         @Dispatcher(PureDispatchers.IO) io: CoroutineDispatcher,
         @ApplicationScope scope: CoroutineScope,
-    ): MediaIndexer = MediaIndexer(source, dao, permissions, io, scope, ::isDatabaseError)
+        errors: DatabaseErrors,
+    ): MediaIndexer = MediaIndexer(source, dao, permissions, io, scope, errors)
 
     @Provides
     @Singleton
     fun mediaRepository(
         dao: MediaDao,
-        shownVersions: ShownVersionDao,
         indexer: MediaIndexer,
         @Dispatcher(PureDispatchers.Default) background: CoroutineDispatcher,
-    ): MediaRepository = MediaRepository(dao, shownVersions, indexer, background, ::isDatabaseError)
+        errors: DatabaseErrors,
+    ): MediaRepository = MediaRepository(dao, indexer, background, errors)
 
     @Provides
     @Singleton
-    fun editHistory(shownVersions: ShownVersionDao, repository: MediaRepository): EditHistory =
-        EditHistory(shownVersions, repository, ::isDatabaseError)
+    fun editHistory(shownVersions: ShownVersionDao, repository: MediaRepository, errors: DatabaseErrors): EditHistory =
+        EditHistory(shownVersions, repository, errors)
 
     @Provides
     @Singleton
-    fun continuationStore(dao: EditDraftDao, copies: PhotoCopies): ContinuationStore = ContinuationStore(dao, copies, ::isDatabaseError)
+    fun continuationStore(dao: EditDraftDao, copies: PhotoCopies, errors: DatabaseErrors): ContinuationStore = ContinuationStore(dao, copies, errors)
 
     @Provides
     fun editSaver(continuations: ContinuationStore, copies: PhotoCopies, repository: MediaRepository, history: EditHistory): EditSaver =
         EditSaver(continuations, copies, repository, history)
-
-    private fun isDatabaseError(error: Throwable) = error is SQLException
 }

@@ -19,12 +19,9 @@ import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
 import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeEditDraftDao
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakePhotoCopies
-import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditSaverTest {
@@ -32,16 +29,19 @@ class EditSaverTest {
     private var stored = listOf(original)
     private val gallery = FakeMediaSource(stored)
     private val copies = FakePhotoCopies(onDeleted = { id -> galleryBecomes(stored.filter { it.id != id }) }) { id, place -> galleryBecomes(stored + wire(id, place.name)) }
-    private val continuations = ContinuationStore(FakeEditDraftDao(), copies) { false }
-    private val shownVersions = FakeShownVersionDao()
-    private val media = FakeMediaDao(shownVersions = shownVersions)
+    private val dispatcher = StandardTestDispatcher()
+    private val database = inMemoryDatabase(dispatcher)
+    private val errors = DatabaseErrors { false }
+    private val continuations = ContinuationStore(database.editDraftDao(), copies, errors)
+    private val shownVersions = database.shownVersionDao()
+    private val media = database.mediaDao()
     private val draft = EditDraft(MediaId(7), original.contentUri, 400, 300, EditOperation.Crop(CropFrame(0f, 0f, 0.5f, 0.5f)))
 
     private val neverAsked: suspend (ConsentRequest) -> Boolean = { error("Nobody needs to be asked") }
     private val dialog = object : ConsentRequest {}
 
     @Test
-    fun undoneEditsOfAnEarlierInstallationGoWithTheUsersConsent() = runTest {
+    fun undoneEditsOfAnEarlierInstallationGoWithTheUsersConsent() = runTest(dispatcher) {
         galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(9, "IMG_7_edit2.jpg")))
         shownVersions.put(ShownVersionRow(7, edit = 0))
         copies.refusal = dialog
@@ -50,7 +50,7 @@ class EditSaverTest {
     }
 
     @Test
-    fun withoutConsentTheUndoneEditsLieBelowTheNewOne() = runTest {
+    fun withoutConsentTheUndoneEditsLieBelowTheNewOne() = runTest(dispatcher) {
         galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(9, "IMG_7_edit2.jpg")))
         shownVersions.put(ShownVersionRow(7, edit = 0))
         copies.refusal = dialog
@@ -59,11 +59,11 @@ class EditSaverTest {
         runCurrent()
         assertEquals(1, questions)
         assertEquals(listOf(7L, 8L, 9L, 100L), media.versionsOf(7).map { it.id })
-        assertEquals(100L, idOf(media.observeAll().first().single().contentUri))
+        assertEquals(100L, shownFile())
     }
 
     @Test
-    fun aDialogThatNeverHelpsIsNotRepeatedForever() = runTest {
+    fun aDialogThatNeverHelpsIsNotRepeatedForever() = runTest(dispatcher) {
         galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(9, "IMG_7_edit2.jpg")))
         shownVersions.put(ShownVersionRow(7, edit = 0))
         copies.refusal = dialog
@@ -73,14 +73,14 @@ class EditSaverTest {
     }
 
     @Test
-    fun aCopyThatTheGalleryNeverListsDoesNotHoldTheSaveUp() = runTest {
+    fun aCopyThatTheGalleryNeverListsDoesNotHoldTheSaveUp() = runTest(dispatcher) {
         val unlisted = FakePhotoCopies()
         assertTrue(saver(copies = unlisted).save(draft, neverAsked))
         assertTrue(unlisted.all.values.single().isPublished)
     }
 
     @Test
-    fun aNewEditAfterAnUndoReplacesTheUndoneOnes() = runTest {
+    fun aNewEditAfterAnUndoReplacesTheUndoneOnes() = runTest(dispatcher) {
         galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(9, "IMG_7_edit2.jpg"), wire(10, "IMG_7_edit3.jpg")))
         shownVersions.put(ShownVersionRow(7, edit = 1))
         val fromTheFirstEdit = draft.copy(contentUri = "content://media/external/images/media/8")
@@ -90,22 +90,22 @@ class EditSaverTest {
         assertEquals("IMG_7_edit4.jpg", copies.all.values.single().place.name)
         assertEquals(listOf(9L, 10L), copies.deleted.map { it.substringAfterLast('/').toLong() })
         assertEquals(setOf(7L, 8L, 100L), media.all().map { it.id }.toSet())
-        assertEquals(emptyList(), shownVersions.observeAll().first())
+        assertEquals(100L, shownFile())
     }
 
     @Test
-    fun aSaveThatEndedAfterPublishingStillRemovesTheUndoneEdits() = runTest {
+    fun aSaveThatEndedAfterPublishingStillRemovesTheUndoneEdits() = runTest(dispatcher) {
         val copy = checkNotNull(copies.create(CopyPlace(null, "DCIM/", "IMG_7_edit2.jpg")))
         copies.publish(copy)
         galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(100, "IMG_7_edit2.jpg")))
         shownVersions.put(ShownVersionRow(7, edit = 0))
         assertTrue(saver().wasSavedBefore(draft.copy(copy = copy), neverAsked))
         assertEquals(listOf("content://media/external/images/media/8"), copies.deleted.toList())
-        assertEquals(emptyList(), shownVersions.observeAll().first())
+        assertEquals(100L, shownFile())
     }
 
     @Test
-    fun aSavedCopyIsPublishedNotedAndInTheTable() = runTest {
+    fun aSavedCopyIsPublishedNotedAndInTheTable() = runTest(dispatcher) {
         continuations.begin(draft)
         assertTrue(saver().save(draft, neverAsked))
         val (address, copy) = copies.all.entries.single()
@@ -116,7 +116,7 @@ class EditSaverTest {
     }
 
     @Test
-    fun aFailedCopyLeavesNothingBehind() = runTest {
+    fun aFailedCopyLeavesNothingBehind() = runTest(dispatcher) {
         continuations.begin(draft)
         copies.canWrite = false
         assertFalse(saver().save(draft, neverAsked))
@@ -127,7 +127,7 @@ class EditSaverTest {
     }
 
     @Test
-    fun aSaveThatEndedBeforePublishingStartsOver() = runTest {
+    fun aSaveThatEndedBeforePublishingStartsOver() = runTest(dispatcher) {
         continuations.begin(draft)
         copies.beforePublishing = { awaitCancellation() }
         val save = backgroundScope.launch { saver().save(draft, neverAsked) }
@@ -141,12 +141,12 @@ class EditSaverTest {
     }
 
     @Test
-    fun aDraftWithoutACopyWasNotSaved() = runTest {
+    fun aDraftWithoutACopyWasNotSaved() = runTest(dispatcher) {
         assertFalse(saver().wasSavedBefore(draft, neverAsked))
     }
 
     @Test
-    fun aPublishedCopyIsSavedEvenIfTheGalleryCannotBeRead() = runTest {
+    fun aPublishedCopyIsSavedEvenIfTheGalleryCannotBeRead() = runTest(dispatcher) {
         media.replaceSnapshot(listOf(original.toRow()))
         val unreadable = FakeMediaSource(initial = null).apply { fail() }
         val published = FakePhotoCopies()
@@ -154,17 +154,19 @@ class EditSaverTest {
         assertTrue(published.all.values.single().isPublished)
     }
 
+    private suspend fun shownFile() = idOf(media.observeAll().first().single().contentUri)
+
     private fun galleryBecomes(photos: List<MediaWire>) {
         stored = photos
         gallery.publish(photos)
     }
 
     private fun TestScope.saver(source: MediaSource = gallery, copies: PhotoCopies = this@EditSaverTest.copies): EditSaver {
-        val indexer = MediaIndexer(source, media, FakePermissionStatus(Access.Granted), StandardTestDispatcher(testScheduler), backgroundScope) { false }
+        val indexer = MediaIndexer(source, media, FakePermissionStatus(Access.Granted), StandardTestDispatcher(testScheduler), backgroundScope, errors)
         indexer.ensureStarted()
         runCurrent()
-        val repository = MediaRepository(media, shownVersions, indexer, StandardTestDispatcher(testScheduler)) { false }
-        return EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository) { false })
+        val repository = MediaRepository(media, indexer, StandardTestDispatcher(testScheduler), errors)
+        return EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository, errors))
     }
 
     private fun wire(id: Long, name: String) =

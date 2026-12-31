@@ -29,15 +29,11 @@ import org.robolectric.util.ReflectionHelpers
 import purenav.app.di.DatabaseModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
+import purenav.app.testing.inMemoryDatabase
 import purenav.core.data.MediaSource
-import purenav.core.db.EditDraftDao
-import purenav.core.db.MediaDao
-import purenav.core.db.ShownVersionDao
+import purenav.core.db.PureDatabase
 import purenav.core.model.MediaWire
-import purenav.core.testing.FakeEditDraftDao
-import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
-import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, SourceModule::class)
@@ -58,13 +54,7 @@ class AccessFlowTest {
         FakeMediaSource(listOf(MediaWire(7, "content://media/external/images/media/7", 100, 100, 0, 0, "image/jpeg", null)))
 
     @BindValue
-    val shownVersions: ShownVersionDao = FakeShownVersionDao()
-
-    @BindValue
-    val drafts: EditDraftDao = FakeEditDraftDao()
-
-    @BindValue
-    val dao: MediaDao = FakeMediaDao(shownVersions = shownVersions)
+    val database: PureDatabase = inMemoryDatabase()
 
     private val app = RuntimeEnvironment.getApplication()
 

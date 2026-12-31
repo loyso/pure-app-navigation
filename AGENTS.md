@@ -27,7 +27,7 @@ What you need to know before you change this repository. The [README](README.md)
 ## Code and tests
 
 - No comments and no KDoc. Names and types carry the meaning.
-- Use the hand-written fakes in `core/testing`, no mocking library.
+- Use the hand-written fakes in `core/testing`, no mocking library. The database is never faked: use `inMemoryDatabase()`.
 - Take screenshots with `captureScreenshot()`. Test single screens without `SharedTransitionLayout`. Otherwise pictures can
   come out blank in a long test run.
 - Use `performClick()` where screens overlap. A semantics action skips hit testing.

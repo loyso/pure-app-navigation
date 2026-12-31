@@ -4,6 +4,7 @@ import android.app.UiModeManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -108,6 +109,7 @@ class ThemeTest {
     fun theThemeIsThereInTheFirstFrameOfARebuiltScreen() {
         choose(ThemeChoice.Dark)
         compose.activityRule.scenario.recreate()
+        awaitTheMenu()
         compose.onNodeWithContentDescription("Menu").assertIsDisplayed()
         assertTrue(hasLightBarIcons())
     }
@@ -132,6 +134,11 @@ class ThemeTest {
 
     private fun choose(choice: ThemeChoice) {
         runBlocking { theme.choose(choice) }
+        awaitTheMenu()
+    }
+
+    private fun awaitTheMenu() {
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Menu").fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
     }
 

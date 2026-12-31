@@ -1,17 +1,16 @@
 package purenav.app.gallery
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import purenav.app.editor.EditorScreen
 import purenav.app.editor.EditorViewModel
+import purenav.app.transition.isArriving
+import purenav.app.transition.isLeaving
 import purenav.app.transition.touchableWhile
 import purenav.app.viewer.ViewerScreen
 import purenav.core.model.ThemeChoice
@@ -31,6 +30,7 @@ fun EntryProviderScope<NavKey>.galleryEntries(
             onOpenViewer = navigator::openViewer,
             theme = theme(),
             onChooseTheme = onChooseTheme,
+            onOpenAbout = navigator::openAbout,
         )
     }
     entry<Route.Viewer>(clazzContentKey = { ONE_VISIT }) { route ->
@@ -45,14 +45,6 @@ fun EntryProviderScope<NavKey>.galleryEntries(
             EditorScreen(vm = hiltViewModel<EditorViewModel, EditorViewModel.Factory> { it.create(route) }, onLeave = navigator::leaveEditor)
         }
     }
-}
-
-@Composable
-private fun isLeaving(): Boolean = LocalNavAnimatedContentScope.current.transition.targetState == EnterExitState.PostExit
-
-@Composable
-private fun isArriving(): Boolean = LocalNavAnimatedContentScope.current.transition.run {
-    currentState == EnterExitState.PreEnter && targetState == EnterExitState.Visible
 }
 
 private const val ONE_VISIT = "viewer"

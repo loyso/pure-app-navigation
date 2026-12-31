@@ -14,6 +14,11 @@ class RouteSerializationTest {
     }
 
     @Test
+    fun aboutRoundTrips() {
+        assertEquals(Route.About, roundTrip(Route.About))
+    }
+
+    @Test
     fun viewerRoundTrips() {
         assertEquals(Route.Viewer(MediaId(7)), roundTrip(Route.Viewer(MediaId(7))))
     }

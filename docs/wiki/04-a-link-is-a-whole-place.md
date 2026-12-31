@@ -15,6 +15,7 @@ Here the back stack is a list, so the link can simply describe the whole list:
 
 ```
 https://pureapp.example/photo/42   →   [Grid, Viewer(42)]
+https://pureapp.example/about      →   [Grid, About]
 https://pureapp.example            →   [Grid]
 anything else                      →   nothing
 ```
@@ -28,7 +29,7 @@ The photo screen is the same screen, and back is the same back. **There is no
 own address parser rather than Android's, so it lives in the pure core and its
 tests are a table of texts and answers.
 
-**It is strict.** The word `photo` followed by a number is a photo. A name
+**It is strict.** The word `photo` followed by a number is a photo, and `about` alone is the About page. A name
 instead of a number, a missing number, an extra part at the end, another site
 or a plain `http` address are all "nothing". A link comes from outside, and
 anyone can write one. The app acts only on links it fully understands.
@@ -102,7 +103,7 @@ The app knows two forms:
   works as a web page when the app isn't installed. Android lets an app open
   such links directly only when the site confirms the app, and this example
   site can't. On a phone, this link will usually open the browser.
-- **`pureapp-test://photo/42`** goes straight to the app, and is there for
+- **`pureapp-test://photo/42`** or `pureapp-test://about` goes straight to the app, and is there for
   testing. Any app may claim such an address, so **it works only in debug
   builds.** The released app doesn't know it.
 
@@ -120,8 +121,8 @@ app that is handed a test link opens the grid, or stays where it is.
 ## How it was checked
 
 - The reader: good links, the bare site, the test form when it is allowed and
-  when it isn't, and ten kinds of bad link.
-- In the real app on a simulated Android, nine tests of links that work or
+  when it isn't, the About page, and eleven kinds of bad link.
+- In the real app on a simulated Android, ten tests of links that work or
   fail, before the start and while running. They cover back from a link, a link
   over an open photo, an Activity rebuilt after each kind of link, and
   unreadable links. One more covers a link before gallery access.

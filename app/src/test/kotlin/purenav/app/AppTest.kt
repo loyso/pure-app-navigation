@@ -1,5 +1,7 @@
 package purenav.app
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.window.OnBackInvokedCallback
 import androidx.activity.BackEventCompat
 import androidx.compose.ui.platform.ViewRootForTest
@@ -186,6 +188,29 @@ class AppTest {
         compose.activityRule.scenario.recreate()
         compose.waitUntil(5_000) { photos().isNotEmpty() }
         assertEquals(large, photoWidth())
+    }
+
+    @Test
+    fun aboutOpensFromTheMenuSurvivesARebuiltScreenAndGoesBackToTheGrid() {
+        awaitPhoto("Photo 60")
+        compose.onNodeWithContentDescription("Menu").performClick()
+        compose.onNodeWithText("About").performClick()
+        compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").performClick()
+        awaitPhoto("Photo 60")
+        compose.waitForIdle()
+        compose.onNodeWithText("Version ${BuildConfig.VERSION_NAME}").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Photo 59").performClick()
+        awaitPhoto(VIEWED)
+    }
+
+    @Test
+    fun theAppCannotUseTheInternetAsAboutSays() {
+        val packages = compose.activity.packageManager
+        val app = packages.getPackageInfo(compose.activity.packageName, PackageManager.GET_PERMISSIONS)
+        assertFalse(Manifest.permission.INTERNET in app.requestedPermissions.orEmpty())
     }
 
     @Test

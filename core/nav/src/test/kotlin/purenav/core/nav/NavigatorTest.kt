@@ -110,6 +110,17 @@ class NavigatorTest {
     }
 
     @Test
+    fun aboutOpensOnceAndOnlyOnTheGrid() {
+        nav.openAbout()
+        nav.openAbout()
+        assertEquals(listOf(Route.Grid, Route.About), stack.routes)
+        nav.back()
+        nav.openViewer(MediaId(7))
+        nav.openAbout()
+        assertEquals(listOf(Route.Grid, Route.Viewer(MediaId(7))), stack.routes)
+    }
+
+    @Test
     fun leavingTheEditorTwiceStaysOnThePhoto() {
         nav.openViewer(MediaId(7))
         nav.openEditor(MediaId(7))

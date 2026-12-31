@@ -9,6 +9,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="pureapp-test" android:host="photo" />
+                <data android:host="about" />
             </intent-filter>
         </activity>
     </application>

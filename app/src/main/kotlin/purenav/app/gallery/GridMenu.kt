@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ fun GridMenu(
     onChooseSize: (ThumbnailSize) -> Unit,
     theme: ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -54,6 +56,17 @@ fun GridMenu(
             DropdownMenuGroup(MenuDefaults.groupShape(0, GROUPS), Modifier.fillMaxWidth()) { Choices("Photo size", ThumbnailSize.entries, size, onChooseSize) }
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices("Theme", ThemeChoice.entries, theme, onChooseTheme) }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(MenuDefaults.groupShape(2, GROUPS), Modifier.fillMaxWidth()) {
+                DropdownMenuItem(
+                    text = { Text("About") },
+                    onClick = {
+                        open = false
+                        onOpenAbout()
+                    },
+                    contentPadding = PaddingValues(horizontal = Spacing.screenMargin),
+                )
+            }
         }
     }
 }
@@ -88,4 +101,4 @@ private fun <T> connectedShapes(choice: T, choices: List<T>): ToggleButtonShapes
     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
 }
 
-private const val GROUPS = 2
+private const val GROUPS = 3

@@ -40,21 +40,13 @@ after there is something to measure, and structure work after there are enough s
 
 ## 1. A fuller interface
 
-**Adds:** an About page, and layouts for languages that read from right to left.
+**Adds:** layouts for languages that read from right to left.
 
 **Ready:** the Material 3 Expressive theme in light and dark, and a menu button whose menu holds the thumbnail
-size and the theme. Every screen is drawn from one value and lambdas, so it can be dressed without touching its logic.
+size, the theme and the About page. Every screen is drawn from one value and lambdas, so it can be dressed without touching its logic.
 Paddings are the same on both sides, and the grid follows the reading direction by itself.
 **Missing:** texts in resource files. All of them are in the code, so nothing can be translated. The app also never
 tells Android that it supports the other direction, and the default is no.
-
-### About
-
-**About would be the first screen that isn't a photo,** and a good test of the design. It is one more route
-without any data, one more operation in the navigator, and one registration in the app module. The
-core learns that the place exists and nothing about how it looks. If it needed more
-than that, the navigation design would be weaker than it claims.
-The page itself holds the version, a sentence about the app and the licenses of its libraries.
 
 ### A second way to change the thumbnail size
 

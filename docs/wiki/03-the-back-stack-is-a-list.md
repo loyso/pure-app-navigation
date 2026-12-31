@@ -27,11 +27,12 @@ a function, and compares the result. No screen is involved.
 
 ## A route is an address
 
-Each item is a route, and there are three kinds:
+Each item is a route, and there are four kinds:
 
 ```kotlin
 sealed interface Route : NavKey {
     data object Grid : Route
+    data object About : Route
     data class Viewer(val mediaId: MediaId) : Route
     data class Editor(val mediaId: MediaId) : Route
 }
@@ -76,6 +77,7 @@ Only one class changes the list, and it is short:
   called when a swipe has come to rest. On the grid it does nothing.
 - **`openEditor(id)`** puts the editor on top of that photo, and **`leaveEditor()`** takes it off again. A second
   quick tap on Cancel does nothing, so it can't close the photo as well.
+- **`openAbout()`** puts the About page on top of the grid, once.
 
 The first rule handles a double tap. Two quick taps on one cell call the
 function twice, the second call finds the photo already on top, and the user
@@ -105,6 +107,12 @@ Screens don't get this class. The grid is given one function, "open this photo",
 and that is all it can do. It can't go back, clear the list or look at what is
 under it. The photo screen is given "show this photo instead" and "edit this photo", and nothing more. **A screen that can't
 reach the back stack can't come to depend on it.**
+
+## A place that isn't a photo
+
+The About page has no id and no photo flies to it. **It needed one route and one function here,** one registration in the
+app, and one line in the reader of links. The display, the saved state and Back took it as it was. That is a small test of
+the design: a new kind of place didn't change the idea of a place.
 
 ## The bridge to the real thing
 
@@ -139,7 +147,7 @@ simple as a list.
 - The navigator's rules: add, double tap, a second photo, back,
   back at the bottom, a good link, a test link, a bad link, and swapping the photo on
   top, for itself, and on the grid. The editor opens only on its photo, and leaving it twice
-  stays on the photo.
+  stays on the photo. About opens only on the grid, and only once.
 - The adapter runs against Navigation 3's real list, and one test counts the
   changes others can see during a replace. There is exactly one.
 - In the real app on a simulated Android: tap, back to the grid, and back from
@@ -149,11 +157,11 @@ simple as a list.
 
 | Piece | File |
 |---|---|
-| The three places | `core/nav/.../Route.kt` |
+| The four places | `core/nav/.../Route.kt` |
 | The id | `core/model/.../MediaId.kt` |
 | The one writer | `core/nav/.../Navigator.kt` |
 | The four operations | `core/nav/.../RouteStack.kt` |
 | The bridge | `core/nav/.../NavBackStackAdapter.kt` |
 | The plain list for tests | `core/testing/.../FakeRouteStack.kt` |
 | Where the list is created and shown | `app/.../App.kt` |
-| What each screen is given | `app/.../gallery/GalleryEntries.kt` |
+| What each screen is given | `app/.../gallery/GalleryEntries.kt`, `app/.../about/AboutEntry.kt` |

@@ -20,6 +20,12 @@ class ParseRouteTest {
     }
 
     @Test
+    fun aboutIsOverTheGridToo() {
+        assertEquals(listOf(Route.Grid, Route.About), parseRoute("https://pureapp.example/about"))
+        assertEquals(listOf(Route.Grid, Route.About), parseRoute("pureapp-test://about", testLinks = true))
+    }
+
+    @Test
     fun testLinksTakePhotoAsTheHost() {
         assertEquals(photo42, parseRoute("pureapp-test://photo/42", testLinks = true))
     }
@@ -35,6 +41,7 @@ class ParseRouteTest {
             "https://pureapp.example/photo/abc",
             "https://pureapp.example/photo/",
             "https://pureapp.example/photo",
+            "https://pureapp.example/about/42",
             "https://pureapp.example/album/42",
             "https://pureapp.example/photo/42/edit",
             "https://other.example/photo/42",

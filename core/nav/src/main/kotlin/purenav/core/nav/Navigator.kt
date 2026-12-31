@@ -10,6 +10,10 @@ class Navigator(private val stack: RouteStack) {
         if (stack.routes.last() != viewer) stack.push(viewer)
     }
 
+    fun openAbout() {
+        if (stack.routes.last() == Route.Grid) stack.push(Route.About)
+    }
+
     fun openEditor(mediaId: MediaId) {
         if (stack.routes.last() == Route.Viewer(mediaId)) stack.push(Route.Editor(mediaId))
     }

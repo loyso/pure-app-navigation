@@ -18,7 +18,7 @@ see Android.
 | `MediaId.kt` | the id of a photo, with a type of its own | 3 |
 | `MediaWire.kt` | a photo as the gallery delivers it | 6 |
 | `MediaData.kt` | a photo as the screens want it | 6 |
-| `EditOperation.kt` | the kinds of edits: a crop | 16 |
+| `EditOperation.kt` | the kinds of edits: a crop or a rotation | 16 |
 | `CropFrame.kt` | the kept part of a photo, and how a finger changes it | 16 |
 | `PhotoName.kt` | the name of a file, split into the original's name and the number of the edit | 7 |
 | `PhotoTransitionKey.kt` | the name that both ends of a flight share | 11 |
@@ -134,15 +134,16 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `ViewerContent.kt` | draws | 10, 11 |
 | `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
 
-### `editor`: cropping
+### `editor`: cropping and rotating
 
 | File | What it is | Chapter |
 |---|---|---|
 | `EditorUiState.kt` | everything that the editor can show | 16 |
-| `EditorViewModel.kt` | begins a draft or finds one, and stores each new frame | 16 |
+| `EditorViewModel.kt` | begins a draft or finds one, and stores each change | 16 |
 | `EditorScreen.kt` | connects the state to the drawing | 16 |
 | `EditorContent.kt` | draws the photo and the buttons | 16 |
 | `Consent.kt` | shows Android's dialog and waits for the answer | 16 |
+| `Turned.kt` | shows the photo turned, before anything is saved | 16 |
 | `CropFrameLayer.kt` | draws the frame and follows the finger | 16 |
 
 ### `media` and `permission`: where Android is asked
@@ -150,7 +151,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `media/MediaStoreSource.kt` | reads the phone's gallery | 7, 6 |
-| `media/MediaStorePhotoCopies.kt` | crops a photo, writes the copy, and deletes undone ones | 16 |
+| `media/MediaStorePhotoCopies.kt` | crops or rotates a photo, writes the copy, and deletes undone ones | 16 |
 | `media/ConsentDialog.kt` | Android's dialog, as a value that the core can pass on | 16 |
 | `media/NoPhotoCopies.kt` | the same before Android 10: no copies | 16 |
 | `permission/AndroidPermissionStatus.kt` | asks Android what is allowed | 8 |

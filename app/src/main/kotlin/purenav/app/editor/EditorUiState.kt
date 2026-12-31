@@ -1,13 +1,14 @@
 package purenav.app.editor
 
 import purenav.core.data.EditDraft
-import purenav.core.model.CropFrame
+import purenav.core.model.canTurn
 
 sealed interface EditorUiState {
     data object Loading : EditorUiState
-    data class Cropping(val draft: EditDraft, val frame: CropFrame, val save: Save = Save.NotStarted) : EditorUiState {
-        val canMove: Boolean get() = save == Save.NotStarted || save == Save.Failed
-        val canSave: Boolean get() = canMove && frame != CropFrame.WholePhoto
+    data class Editing(val draft: EditDraft, val save: Save = Save.NotStarted) : EditorUiState {
+        val canChange: Boolean get() = save == Save.NotStarted || save == Save.Failed
+        val canRotate: Boolean get() = canChange && draft.operation.canTurn
+        val canSave: Boolean get() = canChange && !draft.operation.changesNothing
     }
     data object Unopenable : EditorUiState
     data object NotFound : EditorUiState

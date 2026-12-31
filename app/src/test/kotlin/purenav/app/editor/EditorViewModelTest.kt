@@ -26,6 +26,7 @@ import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
 import purenav.core.model.MediaId
 import purenav.core.model.MediaWire
+import purenav.core.model.QuarterTurn
 import purenav.core.nav.Route
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
@@ -55,12 +56,35 @@ class EditorViewModelTest {
     }
 
     @Test
+    fun aTurnIsStoredAndSavedAsOneOperation() = runTest(main) {
+        val vm = viewModel()
+        runCurrent()
+        vm.onRotate()
+        runCurrent()
+        val turned = EditOperation.Rotate(QuarterTurn.Right)
+        assertEquals(turned, continuations.find(MediaId(7))?.operation)
+        vm.onSave()
+        runCurrent()
+        assertEquals(turned, copies.all.values.single().operation)
+    }
+
+    @Test
+    fun aStartedCropIsNotLostToATurn() = runTest(main) {
+        val vm = viewModel()
+        runCurrent()
+        vm.onFrameMoved(moved)
+        assertEquals(false, (vm.state.value as EditorUiState.Editing).canRotate)
+        vm.onRotate()
+        assertEquals(EditOperation.Crop(moved), (vm.state.value as EditorUiState.Editing).draft.operation)
+    }
+
+    @Test
     fun theWholePhotoIsNothingToSave() = runTest(main) {
         val vm = viewModel()
         runCurrent()
         vm.onSave()
         runCurrent()
-        assertEquals(Save.NotStarted, (vm.state.value as EditorUiState.Cropping).save)
+        assertEquals(Save.NotStarted, (vm.state.value as EditorUiState.Editing).save)
         assertEquals(0, copies.all.size)
     }
 
@@ -71,11 +95,11 @@ class EditorViewModelTest {
         runCurrent()
         vm.onFrameMoved(moved)
         vm.onSave()
-        assertEquals(Save.Running, (vm.state.value as EditorUiState.Cropping).save)
+        assertEquals(Save.Running, (vm.state.value as EditorUiState.Editing).save)
         runCurrent()
-        assertEquals(EditorUiState.Cropping(draft(CropFrame.WholePhoto), moved, Save.Failed), vm.state.value)
+        assertEquals(EditorUiState.Editing(draft(moved), Save.Failed), vm.state.value)
         assertEquals(0, copies.all.size)
-        assertEquals(true, (vm.state.value as EditorUiState.Cropping).canSave)
+        assertEquals(true, (vm.state.value as EditorUiState.Editing).canSave)
     }
 
     @Test
@@ -85,7 +109,7 @@ class EditorViewModelTest {
         continuations.begin(draft(moved).copy(copy = copy))
         val vm = viewModel()
         runCurrent()
-        assertEquals(Save.Done, (vm.state.value as EditorUiState.Cropping).save)
+        assertEquals(Save.Done, (vm.state.value as EditorUiState.Editing).save)
     }
 
     @Test
@@ -93,7 +117,7 @@ class EditorViewModelTest {
         val vm = viewModel()
         assertEquals(EditorUiState.Loading, vm.state.value)
         runCurrent()
-        assertEquals(EditorUiState.Cropping(draft(CropFrame.WholePhoto), CropFrame.WholePhoto), vm.state.value)
+        assertEquals(EditorUiState.Editing(draft(CropFrame.WholePhoto)), vm.state.value)
         assertEquals(draft(CropFrame.WholePhoto), continuations.find(MediaId(7)))
     }
 
@@ -101,7 +125,7 @@ class EditorViewModelTest {
     fun aPhotoOnceListedIsThereAtOnce() = runTest(main) {
         val repository = repository()
         repository.all.first { it.photos.isNotEmpty() }
-        assertEquals(CropFrame.WholePhoto, (viewModel(repository = repository).state.value as EditorUiState.Cropping).frame)
+        assertEquals(EditOperation.Nothing, (viewModel(repository = repository).state.value as EditorUiState.Editing).draft.operation)
     }
 
     @Test
@@ -109,7 +133,7 @@ class EditorViewModelTest {
         val vm = viewModel()
         runCurrent()
         vm.onFrameMoved(moved)
-        assertEquals(moved, (vm.state.value as EditorUiState.Cropping).frame)
+        assertEquals(EditOperation.Crop(moved), (vm.state.value as EditorUiState.Editing).draft.operation)
         runCurrent()
         assertEquals(EditOperation.Crop(moved), continuations.find(MediaId(7))?.operation)
     }
@@ -120,7 +144,7 @@ class EditorViewModelTest {
         gallery.fail()
         val vm = viewModel()
         runCurrent()
-        assertEquals(EditorUiState.Cropping(draft(moved), moved), vm.state.value)
+        assertEquals(EditorUiState.Editing(draft(moved)), vm.state.value)
     }
 
     @Test
@@ -130,7 +154,7 @@ class EditorViewModelTest {
         runCurrent()
         vm.onFrameMoved(moved)
         runCurrent()
-        assertEquals(moved, (vm.state.value as EditorUiState.Cropping).frame)
+        assertEquals(EditOperation.Crop(moved), (vm.state.value as EditorUiState.Editing).draft.operation)
     }
 
     @Test

@@ -15,6 +15,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.graphics.drawable.Icon
 import android.media.ExifInterface
@@ -43,6 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 import purenav.core.data.CopyPlace
 import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
+import purenav.core.model.QuarterTurn
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -135,6 +137,19 @@ class MediaStorePhotoCopiesTest {
         assertRed(picture.getPixel(20, 20))
         val orientation = ExifInterface(gallery.fileOf(Uri.parse(copy)).path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED)
         assertTrue(orientation in setOf(ExifInterface.ORIENTATION_UNDEFINED, ExifInterface.ORIENTATION_NORMAL))
+    }
+
+    @Test
+    fun aTurnIsANoteBesideTheUprightPixels() = runTest {
+        val source = photo { it.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString()) }
+        val copy = checkNotNull(copies.create(place))
+        assertTrue(copies.write(copy, source, EditOperation.Rotate(QuarterTurn.Left)))
+        assertEquals(40 to 80, pictureOf(copy).run { width to height })
+        val file = gallery.fileOf(Uri.parse(copy))
+        assertEquals(ExifInterface.ORIENTATION_ROTATE_270, ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0))
+        val seen = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, _, _ -> decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+        assertEquals(80 to 40, seen.width to seen.height)
+        assertRed(seen.getPixel(20, 20))
     }
 
     @Test

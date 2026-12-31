@@ -24,6 +24,7 @@ import purenav.core.data.ConsentRequest
 import purenav.core.data.CopyPlace
 import purenav.core.data.PhotoCopies
 import purenav.core.model.EditOperation
+import purenav.core.model.QuarterTurn
 
 @RequiresApi(Build.VERSION_CODES.Q)
 class MediaStorePhotoCopies(
@@ -45,7 +46,7 @@ class MediaStorePhotoCopies(
         val draft = File(scratch, "edit-${ContentUris.parseId(Uri.parse(copy))}.jpg")
         try {
             write(decode(Uri.parse(source), operation), draft)
-            copyDates(Uri.parse(source), draft)
+            describe(draft, Uri.parse(source), operation)
             resolver.openOutputStream(Uri.parse(copy), "w")?.use { target -> draft.inputStream().use { it.copyTo(target) } } != null
         } catch (_: IOException) {
             false
@@ -108,6 +109,7 @@ class MediaStorePhotoCopies(
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             when (operation) {
                 is EditOperation.Crop -> decoder.crop = operation.pixelsOf(picture.size)
+                is EditOperation.Rotate -> Unit
             }
         }
 
@@ -122,12 +124,19 @@ class MediaStorePhotoCopies(
         if (!isWritten) throw IOException("The picture can't be written")
     }
 
-    private fun copyDates(source: Uri, target: File) {
-        val original = resolver.openInputStream(source)?.use(::ExifInterface) ?: return
-        ExifInterface(target.path).apply {
-            datesInExif.forEach { tag -> original.getAttribute(tag)?.let { setAttribute(tag, it) } }
+    private fun describe(copy: File, source: Uri, operation: EditOperation) {
+        val original = resolver.openInputStream(source)?.use(::ExifInterface)
+        ExifInterface(copy.path).apply {
+            datesInExif.forEach { tag -> original?.getAttribute(tag)?.let { setAttribute(tag, it) } }
+            if (operation is EditOperation.Rotate) setAttribute(ExifInterface.TAG_ORIENTATION, orientationOf(operation.turn).toString())
             saveAttributes()
         }
+    }
+
+    private fun orientationOf(turn: QuarterTurn): Int = when (turn) {
+        QuarterTurn.Right -> ExifInterface.ORIENTATION_ROTATE_90
+        QuarterTurn.UpsideDown -> ExifInterface.ORIENTATION_ROTATE_180
+        QuarterTurn.Left -> ExifInterface.ORIENTATION_ROTATE_270
     }
 
     private companion object {

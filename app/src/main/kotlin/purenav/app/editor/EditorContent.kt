@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,10 +35,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import purenav.app.R
 import purenav.app.insets.insideSafeArea
 import purenav.app.transition.FlightLayer
 import purenav.app.transition.abovePhotos
@@ -45,65 +50,73 @@ import purenav.app.ui.Message
 import purenav.app.ui.MessageText
 import purenav.app.ui.Spacing
 import purenav.core.model.CropFrame
+import purenav.core.model.EditOperation
 import purenav.core.model.PhotoTransitionKey
 import purenav.core.model.PhotoTransitionRole
 
 @Composable
-fun EditorContent(state: EditorUiState, onFrameMoved: (CropFrame) -> Unit, onPictureFailed: () -> Unit, onCancel: () -> Unit, onSave: () -> Unit) {
+fun EditorContent(state: EditorUiState, onFrameMoved: (CropFrame) -> Unit, onRotate: () -> Unit, onPictureFailed: () -> Unit, onCancel: () -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxSize().insideSafeArea()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (state) {
                 EditorUiState.Loading -> Message("Loading photo")
                 EditorUiState.Unopenable -> Message("Couldn't open this photo")
                 EditorUiState.NotFound -> Message("This photo is no longer in your gallery")
-                is EditorUiState.Cropping -> CropArea(state, onFrameMoved, onPictureFailed)
+                is EditorUiState.Editing -> EditArea(state, onFrameMoved, onPictureFailed)
             }
         }
-        val cropping = state as? EditorUiState.Cropping
-        if (cropping?.save == Save.Failed) MessageText("Couldn't save the photo. Your storage may be full", Modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin))
-        Buttons(canSave = cropping?.canSave == true, isSaving = cropping?.save == Save.Running, onCancel, onSave)
+        val editing = state as? EditorUiState.Editing
+        if (editing?.save == Save.Failed) MessageText("Couldn't save the photo. Your storage may be full", Modifier.fillMaxWidth().padding(horizontal = Spacing.screenMargin))
+        Buttons(editing, onCancel, onRotate, onSave)
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Buttons(canSave: Boolean, isSaving: Boolean, onCancel: () -> Unit, onSave: () -> Unit) {
+private fun Buttons(editing: EditorUiState.Editing?, onCancel: () -> Unit, onRotate: () -> Unit, onSave: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().abovePhotos().padding(Spacing.screenMargin),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextButton(onCancel, ButtonDefaults.shapes()) { Text("Cancel") }
-        if (isSaving) LoadingIndicator(Modifier.semantics { contentDescription = "Saving" })
-        Button(onSave, ButtonDefaults.shapes(), enabled = canSave) { Text("Save") }
+        if (editing?.save == Save.Running) {
+            LoadingIndicator(Modifier.semantics { contentDescription = "Saving" })
+        } else {
+            IconButton(onRotate, IconButtonDefaults.shapes(), enabled = editing?.canRotate == true) { Icon(painterResource(R.drawable.rotate), "Rotate") }
+        }
+        Button(onSave, ButtonDefaults.shapes(), enabled = editing?.canSave == true) { Text("Save") }
     }
 }
 
 @Composable
-private fun CropArea(state: EditorUiState.Cropping, onFrameMoved: (CropFrame) -> Unit, onPictureFailed: () -> Unit) {
+private fun EditArea(state: EditorUiState.Editing, onFrameMoved: (CropFrame) -> Unit, onPictureFailed: () -> Unit) {
     val draft = state.draft
-    val kept = state.frame.inPixels(draft.width, draft.height)
+    val turn = (draft.operation as? EditOperation.Rotate)?.turn
     val context = LocalPlatformContext.current
     var picture by remember { mutableStateOf(Rect.Zero) }
     Box(Modifier.fillMaxSize()) {
         AsyncImage(
             model = remember(draft.contentUri) { viewerPhotoRequest(context, draft.contentUri) },
-            contentDescription = "Photo ${draft.photo.value} to crop",
+            contentDescription = if (turn == null) "Photo ${draft.photo.value} to crop" else "Photo ${draft.photo.value}, rotated by ${turn.degrees}°",
             onError = { onPictureFailed() },
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(clearOfTheBackSwipe())
                 .wrapContentSize()
-                .aspectRatio(draft.aspectRatio)
+                .aspectRatio(if (turn?.swapsSides == true) 1 / draft.aspectRatio else draft.aspectRatio)
                 .onPlaced { picture = checkNotNull(it.parentLayoutCoordinates).localBoundingBoxOf(it) }
-                .sharedMedia(PhotoTransitionKey(draft.photo, PhotoTransitionRole.Image), FlightLayer.Photo),
+                .sharedMedia(PhotoTransitionKey(draft.photo, PhotoTransitionRole.Image), FlightLayer.Photo)
+                .turned(turn),
         )
+        val frame = (draft.operation as? EditOperation.Crop)?.frame ?: return@Box
+        val kept = frame.inPixels(draft.width, draft.height)
         CropFrameLayer(
-            frame = state.frame,
+            frame = frame,
             picture = { picture },
             size = "${kept.width} × ${kept.height}",
-            canMove = state.canMove,
+            canMove = state.canChange,
             onFrameMoved = onFrameMoved,
             modifier = Modifier.matchParentSize().abovePhotos(),
         )

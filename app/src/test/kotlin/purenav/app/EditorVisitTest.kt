@@ -48,7 +48,9 @@ import purenav.core.data.PhotoCopies
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.ShownVersionDao
+import purenav.core.model.EditOperation
 import purenav.core.model.MediaWire
+import purenav.core.model.QuarterTurn
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
@@ -268,6 +270,22 @@ class EditorVisitTest {
         assertEquals(cropped, keptSize())
         assertEquals(0, written.all.size)
         compose.onNodeWithText("Save").assertIsEnabled()
+    }
+
+    @Test
+    fun anUnsavedTurnSurvivesTheEndOfTheProcessAndIsSaved() {
+        val app = inTheEditor()
+        repeat(2) { compose.onNodeWithContentDescription("Rotate").performClick() }
+        awaitNode("Photo 5, rotated by 180°")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Crop frame").assertDoesNotExist()
+        endAndRestart(app)
+        awaitNode("Photo 5, rotated by 180°")
+        compose.waitForIdle()
+        compose.onNodeWithText("Save").performClick()
+        awaitNode("Photo 5, 75 × 100")
+        assertEquals(EditOperation.Rotate(QuarterTurn.UpsideDown), written.all.values.single().operation)
+        awaitNoDraft()
     }
 
     @Test

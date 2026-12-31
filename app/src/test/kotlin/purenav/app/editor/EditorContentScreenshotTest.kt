@@ -15,6 +15,7 @@ import purenav.core.data.EditDraft
 import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
 import purenav.core.model.MediaId
+import purenav.core.model.QuarterTurn
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -47,15 +48,24 @@ class EditorContentScreenshotTest {
     fun landscape() = capture("landscape", cropping(middle))
 
     @Test
+    fun rotated() = capture("rotated", editing(EditOperation.Rotate(QuarterTurn.Right)))
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun upsideDownAtNight() = capture("upsideDownAtNight", editing(EditOperation.Rotate(QuarterTurn.UpsideDown)))
+
+    @Test
     fun unopenable() = capture("unopenable", EditorUiState.Unopenable)
 
     private val middle = CropFrame(0.2f, 0.15f, 0.75f, 0.8f)
 
-    private fun cropping(frame: CropFrame, width: Int = 4000, height: Int = 3000) =
-        EditorUiState.Cropping(EditDraft(MediaId(2), "content://media/external/images/media/2", width, height, EditOperation.Crop(frame)), frame)
+    private fun cropping(frame: CropFrame, width: Int = 4000, height: Int = 3000) = editing(EditOperation.Crop(frame), width, height)
+
+    private fun editing(operation: EditOperation, width: Int = 4000, height: Int = 3000) =
+        EditorUiState.Editing(EditDraft(MediaId(2), "content://media/external/images/media/2", width, height, operation))
 
     private fun capture(name: String, state: EditorUiState) {
-        compose.setContent { WithFakePhotos { PureTheme { EditorContent(state, onFrameMoved = {}, onPictureFailed = {}, onCancel = {}, onSave = {}) } } }
+        compose.setContent { WithFakePhotos { PureTheme { EditorContent(state, onFrameMoved = {}, onRotate = {}, onPictureFailed = {}, onCancel = {}, onSave = {}) } } }
         compose.onRoot().captureScreenshot("EditorContent_$name")
     }
 }

@@ -53,7 +53,7 @@ development.
 | Where the user is | the list of routes | Android, as saved instance state |
 | The photos | a Room table | the database file |
 | The version shown after an undo | a Room table | the database file |
-| An unfinished crop | a Room table | the database file, while the editor is on the back stack |
+| An unfinished edit | a Room table | the database file, while the editor is on the back stack |
 
 Screens are not saved. They are built again from the route and the database. `rememberNavBackStack` serializes the
 routes and gives them to Android.
@@ -179,7 +179,7 @@ adb shell am start -a android.intent.action.VIEW -d "pureapp-test://photo/42"
 
 ## Limits
 
-- **Cropping is the only edit,** and it needs Android 10. More ideas are on the list of
+- **Cropping and rotating are the only edits,** and they need Android 10. More ideas are on the list of
   [possible future developments](docs/potential-future-developments.md).
 - **Process death is not yet checked on a real phone.** Automated tests cover saving and restoring. The script above is
   written, but has not been run on a device.

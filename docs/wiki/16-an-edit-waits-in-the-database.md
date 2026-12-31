@@ -101,7 +101,18 @@ published copy at the next start and does them again.
 | Undone version | After a new edit |
 |---|---|
 | written by this installation of the app | deleted |
-| written before the app was installed again | stays below the new one, because Android doesn't let the app delete it |
+| written before the app was installed again | Android asks the user |
+
+Android remembers which installation wrote a file. After a new installation the app is a stranger to its own edits, and
+Android refuses to delete them. Then the app shows Android's own dialog for exactly these files, once the new copy is
+safe. Android 10 asks for each file, and later versions ask once for all.
+
+**A no costs nothing.** The old edits stay below the new one, which is still the version shown. They count on the cell, and
+undo steps through them. If the process ends while the dialog is open, the answer still counts when it arrives.
+Without an answer, the editor asks again when it comes back.
+
+We turned down the permission to manage all media. It needs no dialogs, but it covers the whole gallery, and the user has to
+find it in the settings.
 
 The original isn't an edit, so it is never deleted.
 
@@ -133,9 +144,9 @@ The original isn't an edit, so it is never deleted.
 - Saving: each step fails once, the process ends before and after publishing, and Cancel comes in the middle.
 - The copy itself, with Android's real decoder on a computer: the right half, the date, and a photo that lies on its side.
 - Undo and redo: both ends of the stack, a full database, a new edit after an undo, and a process that ends before the
-  undone files are deleted.
+  undone files are deleted. The dialog: a yes, a no, a rotation, and an answer that arrives in a new process.
 - **Not checked yet, all on a phone:** a real kill during a save, the sorting in other galleries, very large
-  photos, a drag beside the back swipe, and deleting edits after a new installation.
+  photos, a drag beside the back swipe, and Android's real dialog.
 - **Missing:** the frame can't be moved with a screen reader. It only says how large the kept part is.
 
 ## Where it lives
@@ -146,6 +157,7 @@ The original isn't an edit, so it is never deleted.
 | The table | `core/db/.../EditDraftRow.kt`, `core/db/.../EditDraftDao.kt` |
 | Saving in steps | `core/data/.../EditSaver.kt`, `core/data/.../PhotoCopies.kt` |
 | Undo and redo | `core/data/.../EditHistory.kt`, `core/data/.../EditStack.kt` |
+| Android's dialog | `app/.../editor/Consent.kt`, `app/.../media/ConsentDialog.kt` |
 | The version to show | `core/db/.../ShownVersionRow.kt`, `core/db/.../ShownVersionDao.kt` |
 | Writing the picture | `app/.../media/MediaStorePhotoCopies.kt` |
 | The kinds of edits | `core/model/.../EditOperation.kt` |

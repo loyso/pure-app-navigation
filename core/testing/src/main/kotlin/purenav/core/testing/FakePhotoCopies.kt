@@ -2,6 +2,7 @@ package purenav.core.testing
 
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import purenav.core.data.ConsentRequest
 import purenav.core.data.CopyPlace
 import purenav.core.data.PhotoCopies
 import purenav.core.model.EditOperation
@@ -15,6 +16,7 @@ class FakePhotoCopies(
     val all = ConcurrentHashMap<String, Copy>()
     var canCreate = true
     var canWrite = true
+    var refusal: ConsentRequest? = null
     var beforeWriting: suspend () -> Unit = {}
     var beforePublishing: suspend () -> Unit = {}
 
@@ -45,9 +47,13 @@ class FakePhotoCopies(
 
     val deleted = CopyOnWriteArrayList<String>()
 
-    override suspend fun deleteOwn(photo: String) {
-        deleted += photo
-        onDeleted(photo.substringAfterLast('/').toLong())
+    override suspend fun delete(photos: List<String>): ConsentRequest? {
+        refusal?.let { return it }
+        photos.filter { it !in deleted }.forEach { photo ->
+            deleted += photo
+            onDeleted(photo.substringAfterLast('/').toLong())
+        }
+        return null
     }
 
     private companion object {

@@ -1,5 +1,7 @@
 package purenav.app
 
+import android.app.Activity
+import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -23,12 +25,14 @@ import dagger.hilt.android.testing.UninstallModules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import purenav.app.di.CopiesModule
@@ -36,6 +40,7 @@ import purenav.app.di.DatabaseModule
 import purenav.app.di.PermissionModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
+import purenav.app.media.ConsentDialog
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
@@ -109,6 +114,70 @@ class EditorVisitTest {
         awaitNode("Photo 5, 75 × 100")
         assertEquals(0, written.deleted.size)
     }
+
+    @Test
+    fun androidsDialogAsksForAnUndoneEditThatTheAppMayNotDelete() {
+        val app = cropAfterAnUndoOfAForeignEdit()
+        app.recreate()
+        compose.waitForIdle()
+        assertNull(shadowOf(app.get()).lastIntentSenderRequest)
+        written.refusal = null
+        answer(app, question, Activity.RESULT_OK)
+        awaitNode("Photo 5, 74 × 100")
+        compose.waitForIdle()
+        assertEquals(10, photos.size)
+        awaitNoDraft()
+    }
+
+    @Test
+    fun aRefusedDialogStillShowsTheNewCrop() {
+        val app = cropAfterAnUndoOfAForeignEdit()
+        answer(app, question, Activity.RESULT_CANCELED)
+        awaitNode("Photo 5, 74 × 100")
+        compose.waitForIdle()
+        assertEquals(11, photos.size)
+        awaitNoDraft()
+        compose.onNodeWithContentDescription("Undo").performClick()
+        awaitNode("Photo 5, 75 × 100")
+    }
+
+    @Test
+    fun anAnswerThatArrivesInANewProcessCounts() {
+        val saved = Bundle()
+        cropAfterAnUndoOfAForeignEdit().pause().stop().saveInstanceState(saved).destroy()
+        val app = Robolectric.buildActivity(MainActivity::class.java, launcher()).create(saved)
+        answer(app, question, Activity.RESULT_CANCELED)
+        app.start().restoreInstanceState(saved).postCreate(null).resume().visible()
+        awaitNode("Photo 5, 74 × 100")
+        assertNull(shadowOf(app.get()).lastIntentSenderRequest)
+        awaitNoDraft()
+    }
+
+    private var question = 0
+
+    private fun cropAfterAnUndoOfAForeignEdit(): ActivityController<MainActivity> {
+        val app = inTheEditor()
+        cropAndSave()
+        awaitNode("Photo 5, 75 × 100")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Undo").performClick()
+        awaitNode(VIEWED)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Edit").performClick()
+        awaitNode("Photo 5 to crop")
+        compose.waitForIdle()
+        written.refusal = ConsentDialog(PendingIntent.getActivity(app.get(), 0, launcher(), PendingIntent.FLAG_IMMUTABLE).intentSender)
+        cropAndSave()
+        compose.waitUntil(5_000) {
+            compose.waitForIdle()
+            shadowOf(app.get()).lastIntentSenderRequest != null
+        }
+        question = shadowOf(app.get()).lastIntentSenderRequest.requestCode
+        return app
+    }
+
+    private fun answer(app: ActivityController<MainActivity>, question: Int, result: Int) =
+        compose.runOnUiThread { app.get().activityResultRegistry.dispatchResult(question, result, null) }
 
     @Test
     fun aCropAfterAnUndoReplacesTheUndoneOne() {

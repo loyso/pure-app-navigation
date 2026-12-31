@@ -6,32 +6,41 @@ class EditSaver(
     private val repository: MediaRepository,
     private val history: EditHistory,
 ) {
-    suspend fun save(draft: EditDraft): Boolean {
+    suspend fun save(draft: EditDraft, askUser: suspend (ConsentRequest) -> Boolean): Boolean {
         val copy = repository.stackOf(draft.photo)?.placeOfNextEdit()?.let { copies.create(it) } ?: return false
         continuations.noteCopy(draft.photo, copy)
         if (!copies.write(copy, draft.contentUri, draft.operation) || !copies.publish(copy)) {
             startOver(draft, copy)
             return false
         }
-        finish(draft, copy)
+        finish(draft, copy, askUser)
         return true
     }
 
-    suspend fun wasSavedBefore(draft: EditDraft): Boolean {
+    suspend fun wasSavedBefore(draft: EditDraft, askUser: suspend (ConsentRequest) -> Boolean): Boolean {
         val copy = draft.copy ?: return false
         if (copies.isPublished(copy)) {
-            finish(draft, copy)
+            finish(draft, copy, askUser)
             return true
         }
         startOver(draft, copy)
         return false
     }
 
-    private suspend fun finish(draft: EditDraft, copy: String) {
+    private suspend fun finish(draft: EditDraft, copy: String, askUser: suspend (ConsentRequest) -> Boolean) {
         repository.awaitStored(copy)
         history.showNewest(draft.photo)
         val undone = repository.stackOf(draft.photo)?.undoneSince(draft.contentUri).orEmpty()
-        undone.filter { it.id != idOf(copy) }.forEach { copies.deleteOwn(it.contentUri) }
+        delete(undone.filter { it.id != idOf(copy) }.map { it.contentUri }, askUser)
+    }
+
+    private suspend fun delete(photos: List<String>, askUser: suspend (ConsentRequest) -> Boolean) {
+        if (photos.isEmpty()) return
+        var request = copies.delete(photos)
+        repeat(photos.size) {
+            if (!askUser(request ?: return)) return
+            request = copies.delete(photos)
+        }
     }
 
     private suspend fun startOver(draft: EditDraft, copy: String) {

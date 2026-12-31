@@ -18,7 +18,7 @@ class PureDatabaseTest {
         }
         db.close()
         assertEquals(
-            listOf("id", "contentUri", "width", "height", "orientation", "dateTakenMs", "mimeType", "volume", "displayName", "folder", "generation"),
+            listOf("id", "contentUri", "width", "height", "orientation", "dateTakenMs", "mimeType", "volume", "displayName", "folder"),
             columns,
         )
     }

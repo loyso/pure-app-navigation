@@ -80,7 +80,7 @@ middle may play. **Proposal:** one player for the whole screen, handed to the pa
 **Ready:** the photos come from Room, which can hand out pages.
 
 **Missing:** more than the grid. Reading the gallery builds the full list in memory, and
-storing it writes the full list every time. Paging alone fixes only the last step.
+so does the comparison with the stored photos. Paging alone fixes only the last step.
 
 **Why here:** nobody has seen a problem yet, and a first start with ten thousand photos on a
 phone would tell. But an archive on memory cards (the next item) makes a huge grid normal.

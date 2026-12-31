@@ -1,6 +1,7 @@
 package purenav.core.db
 
 import androidx.room3.Dao
+import androidx.room3.Delete
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
@@ -19,17 +20,18 @@ interface MediaDao {
 
     @Transaction
     suspend fun replaceSnapshot(rows: List<MediaRow>) {
-        val generation = (maxGeneration() ?: 0L) + 1
-        upsertAll(rows.map { it.copy(generation = generation) })
-        deleteOlderThan(generation)
+        val stored = all().associateBy(MediaRow::id)
+        val ids = rows.mapTo(HashSet(rows.size), MediaRow::id)
+        upsertAll(rows.filter { it != stored[it.id] })
+        deleteAll(stored.values.filter { it.id !in ids })
     }
+
+    @Query("SELECT * FROM media")
+    suspend fun all(): List<MediaRow>
 
     @Upsert
     suspend fun upsertAll(rows: List<MediaRow>)
 
-    @Query("SELECT MAX(generation) FROM media")
-    suspend fun maxGeneration(): Long?
-
-    @Query("DELETE FROM media WHERE generation < :generation")
-    suspend fun deleteOlderThan(generation: Long)
+    @Delete
+    suspend fun deleteAll(rows: List<MediaRow>)
 }

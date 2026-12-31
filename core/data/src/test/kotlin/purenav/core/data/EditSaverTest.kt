@@ -164,7 +164,7 @@ class EditSaverTest {
         val indexer = MediaIndexer(source, media, FakePermissionStatus(Access.Granted), StandardTestDispatcher(testScheduler), backgroundScope) { false }
         indexer.ensureStarted()
         runCurrent()
-        val repository = MediaRepository(media, shownVersions, indexer) { false }
+        val repository = MediaRepository(media, shownVersions, indexer, StandardTestDispatcher(testScheduler)) { false }
         return EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository) { false })
     }
 

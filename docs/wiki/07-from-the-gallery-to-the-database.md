@@ -92,10 +92,18 @@ in this list", with the list in the command. A database limits how many values
 one command may carry, and a gallery with thousands of photos goes past it. It
 works on the developer's phone and fails for the people with the most pictures.
 
-So each copy gets a number, one higher than the last. Every photo in the new
-list is written with the new number. Then one short command finishes the job:
-delete everything with a lower number. **The command is the same size for ten
-photos and for a hundred thousand.**
+So the table is compared with the new list first. The app reads the stored rows, writes
+those that are new or different, and deletes those that are gone, one command for each
+row. No command grows with the gallery.
+
+**Writing only what is different.** Every return to the grid reads the gallery again, and
+most of the time nothing has changed. Then nothing is written, and the screens hear
+nothing. An earlier version gave each copy a number, wrote the number into every row, and
+deleted the rows with an older one. It was correct, and it changed every row each time. So the
+database wrote the whole table, told all its readers, and they read it all again to find
+the same photos. For 30,000 photos on a computer, that took about 450
+milliseconds, and the comparison takes about a tenth of it. **A write that changes nothing is not
+free: everyone who watches pays for it.**
 
 **Never showing a mixture.** Writing and deleting happen in one transaction. The
 grid sees the old list, and then the new one. Without the transaction there would
@@ -215,10 +223,15 @@ The indexer and the source don't choose their own threads. They are given one fo
 slow work, and the indexer is given an owner that lives as long as the process.
 Tests give them a fake clock instead, so a test about waiting takes no time.
 
+The repository is given a thread for its own work, too. Building the stacks takes longer
+with every photo, and a screen would otherwise do it on the thread that draws. The screens
+get a finished list.
+
 ## How it was checked
 
 - The database, with real SQLite in memory: order, one photo, deleted photos,
-  5,000 rows, and nobody seeing half a list.
+  5,000 rows, and nobody seeing half a list. The number of written rows is counted: none for
+  the same list again, and only the different ones for a new list.
 - The indexer: nothing without access, partial access, added, edited and deleted
   photos, starting twice.
 - A list that is too big for a tiny database: storing it fails, the old list stays, and the
@@ -226,7 +239,7 @@ Tests give them a fake clock instead, so a test about waiting takes no time.
 - The indexer and a full database: the failure is remembered, the next list is stored, and
   an error that isn't the database's still passes through.
 - The repository: a photo reached without any grid, and each of the three answers,
-  in order.
+  in order. No stack is built on the thread of the one who listens.
 - The stacks: the order of ten edits, a missing original, two originals, other folders, and a photo in
   `Download`. In the whole app, an open photo gets an edit, shows it, and stays one page and one cell.
 - The source, against a stand-in gallery: every change is noticed, a failed read is
@@ -238,7 +251,7 @@ Tests give them a fake clock instead, so a test about waiting takes no time.
 - **Not checked yet:** a real phone with full storage.
 - On an emulator: one real photo goes from Android's gallery to the grid.
 - **Not checked yet:** a gallery with thousands of photos on a real phone. The
-  copy should take longer there, and nobody has measured how long.
+  comparison has been timed with 100,000 made-up rows, but only on a computer.
 
 ## Where it lives
 

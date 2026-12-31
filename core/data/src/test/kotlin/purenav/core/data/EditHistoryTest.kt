@@ -47,7 +47,7 @@ class EditHistoryTest {
         val indexer = MediaIndexer(gallery, media, FakePermissionStatus(Access.Granted), StandardTestDispatcher(testScheduler), backgroundScope) { false }
         indexer.ensureStarted()
         runCurrent()
-        return MediaRepository(media, shownVersions, indexer) { false }
+        return MediaRepository(media, shownVersions, indexer, StandardTestDispatcher(testScheduler)) { false }
     }
 
     private fun wire(id: Long, name: String) =

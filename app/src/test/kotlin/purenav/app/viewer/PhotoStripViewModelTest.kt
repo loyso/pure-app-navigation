@@ -125,7 +125,7 @@ class PhotoStripViewModelTest {
         val dao = FakeMediaDao()
         val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
         val shownVersions = FakeShownVersionDao()
-        val repository = MediaRepository(dao, shownVersions, indexer) { it is SQLException }
+        val repository = MediaRepository(dao, shownVersions, indexer, main) { it is SQLException }
         return PhotoStripViewModel(Route.Viewer(MediaId(first)), repository, permissions, EditHistory(shownVersions, repository) { it is SQLException })
     }
 

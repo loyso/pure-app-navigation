@@ -179,7 +179,7 @@ class EditorViewModelTest {
 
     private fun TestScope.repository(): MediaRepository {
         val dao = FakeMediaDao()
-        return MediaRepository(dao, shownVersions, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }) { it is SQLException }
+        return MediaRepository(dao, shownVersions, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }, main) { it is SQLException }
     }
 
     private companion object {

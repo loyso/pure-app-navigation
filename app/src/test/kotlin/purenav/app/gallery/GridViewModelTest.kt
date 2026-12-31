@@ -252,7 +252,7 @@ class GridViewModelTest {
 
     private fun TestScope.viewModel(dao: FakeMediaDao = FakeMediaDao(), gallery: MediaSource = source): GridViewModel {
         val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
-        return GridViewModel(MediaRepository(dao, FakeShownVersionDao(), indexer) { it is SQLException }, indexer, permissions, thumbnailSize)
+        return GridViewModel(MediaRepository(dao, FakeShownVersionDao(), indexer, main) { it is SQLException }, indexer, permissions, thumbnailSize)
     }
 
     private fun TestScope.collect(vm: GridViewModel): List<GridUiState> {

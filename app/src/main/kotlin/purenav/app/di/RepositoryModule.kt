@@ -35,8 +35,12 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun mediaRepository(dao: MediaDao, shownVersions: ShownVersionDao, indexer: MediaIndexer): MediaRepository =
-        MediaRepository(dao, shownVersions, indexer, ::isDatabaseError)
+    fun mediaRepository(
+        dao: MediaDao,
+        shownVersions: ShownVersionDao,
+        indexer: MediaIndexer,
+        @Dispatcher(PureDispatchers.Default) background: CoroutineDispatcher,
+    ): MediaRepository = MediaRepository(dao, shownVersions, indexer, background, ::isDatabaseError)
 
     @Provides
     @Singleton

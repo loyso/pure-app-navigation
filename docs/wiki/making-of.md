@@ -34,6 +34,9 @@ suspend fun replaceSnapshot(rows: List<MediaRow>) {
 One test checks that observers never see a half-applied snapshot. We removed `@Transaction` to see whether the test
 would notice. It failed, so it does its job.
 
+The generation didn't stay. It changed every row on every read, even when the gallery was the same, and Room told all
+observers to read the table again. Now the app compares the new list with the stored rows and writes only the difference.
+
 **Takeaway:** break the code on purpose once, to prove that the test can fail.
 
 ## 3. The screens, and a link on a fresh install

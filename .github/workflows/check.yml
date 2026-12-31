@@ -67,6 +67,8 @@ jobs:
       - if: always()
         run: grep -rhoE '<testsuite [^>]*tests="[0-9]+"[^>]*failures="[0-9]+"' app/build/outputs/androidTest-results/ || echo "No emulator test results"
       - if: failure()
+        run: grep -rhA 25 '<failure' app/build/outputs/androidTest-results/ --include='*.xml' || echo "No failure in the results"
+      - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: emulator-results

@@ -24,8 +24,8 @@ import purenav.core.testing.FakeShownVersionDao
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaRepositoryTest {
     private val source = FakeMediaSource(listOf(wire(1, dateTakenMs = 10), wire(2, dateTakenMs = 20)))
-    private val dao = FakeMediaDao()
     private val shownVersions = FakeShownVersionDao()
+    private val dao = FakeMediaDao(shownVersions = shownVersions)
     private val permissions = FakePermissionStatus(Access.Granted)
 
     @Test

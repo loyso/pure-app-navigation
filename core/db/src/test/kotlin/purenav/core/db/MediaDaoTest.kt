@@ -45,10 +45,49 @@ class MediaDaoTest {
     }
 
     @Test
-    fun observeNamedFindsEveryNameWithTheSameBeginning() = runBlocking {
-        val names = listOf("IMG_1.jpg", "IMG_1_edit1.jpg", "IMG_10.jpg", "img_1.jpg", "PIC_1.jpg", "IMG%1.jpg")
-        dao.replaceSnapshot(names.mapIndexed { index, name -> row(index.toLong()).copy(displayName = name) })
-        assertEquals(setOf("IMG_1.jpg", "IMG_1_edit1.jpg", "IMG_10.jpg"), dao.observeNamed("IMG_1").first().map { it.displayName }.toSet())
+    fun aStackIsOneRowInThePlaceOfItsOriginal() = runBlocking {
+        val original = row(1, takenAt = 10).copy(width = 400)
+        val edit = row(3, takenAt = 99).copy(width = 200, orientation = 90, stackId = 1, edit = 1)
+        dao.replaceSnapshot(listOf(edit, original, row(2, takenAt = 20)))
+        val stack = StackRow(1, edit.contentUri, 200, 100, 90, 10, versions = 2, version = 1)
+        assertEquals(listOf(2L, 1L), dao.observeAll().first().map { it.id })
+        assertEquals(stack, dao.observeAll().first().last())
+        assertEquals(listOf(stack, stack), listOf(1L, 3L).map { dao.observe(it).first() })
+    }
+
+    @Test
+    fun anUndoneEditIsNotShownAndStaysInTheStack() = runBlocking {
+        dao.replaceSnapshot(listOf(row(1), edit(2, 1), edit(4, 3)))
+        suspend fun shown() = dao.observe(1).first()?.run { Triple(contentUri.substringAfterLast('/'), version, versions) }
+        assertEquals(Triple("4", 2, 3), shown())
+        val expected = mapOf(3 to Triple("4", 2, 3), 2 to Triple("2", 1, 3), 1 to Triple("2", 1, 3), 0 to Triple("1", 0, 3))
+        for ((edit, stack) in expected) {
+            db.shownVersionDao().put(ShownVersionRow(1, edit))
+            assertEquals(stack, shown(), "edit $edit")
+        }
+    }
+
+    @Test
+    fun anUndoIsNewsForObservers() = runBlocking {
+        dao.replaceSnapshot(listOf(row(1), edit(2, 1)))
+        val seen = async(start = CoroutineStart.UNDISPATCHED) { dao.observeAll().first { it.single().version == 0 } }
+        yield()
+        db.shownVersionDao().put(ShownVersionRow(1, 0))
+        assertEquals(row(1).contentUri, seen.await().single().contentUri)
+    }
+
+    @Test
+    fun twoEditsWithTheSameNumberAreTwoVersions() = runBlocking {
+        dao.replaceSnapshot(listOf(row(1), edit(2, 1), edit(3, 1)))
+        assertEquals(StackRow(1, row(2).contentUri, 100, 100, 0, 0, versions = 3, version = 2), dao.observe(1).first())
+    }
+
+    @Test
+    fun theVersionsOfAStackComeInTheirOrder() = runBlocking {
+        dao.replaceSnapshot(listOf(edit(4, 10), edit(3, 2), row(2), row(1)))
+        for (id in listOf(1L, 3L, 4L)) assertEquals(listOf(1L, 3L, 4L), dao.versionsOf(id).map { it.id })
+        assertEquals(listOf(2L), dao.versionsOf(2).map { it.id })
+        assertEquals(emptyList(), dao.versionsOf(9))
     }
 
     @Test
@@ -87,7 +126,7 @@ class MediaDaoTest {
         yield()
         repeat(5) { dao.replaceSnapshot(listOf(row(1))) }
         dao.replaceSnapshot(listOf(row(2)))
-        assertEquals(listOf(listOf(row(1)), listOf(row(2))), seen.await())
+        assertEquals(listOf(listOf(1L), listOf(2L)), seen.await().map { all -> all.map { it.id } })
     }
 
     @Test
@@ -120,6 +159,8 @@ class MediaDaoTest {
     private suspend fun rowsWritten(): Int = db.useWriterConnection { connection ->
         connection.usePrepared("SELECT total_changes()") { it.step(); it.getInt(0) }
     }
+
+    private fun edit(id: Long, number: Int) = row(id).copy(stackId = 1, edit = number)
 
     private fun row(id: Long, takenAt: Long = 0) = MediaRow(
         id = id,

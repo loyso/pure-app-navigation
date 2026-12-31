@@ -32,9 +32,9 @@ usually the only thing to edit.
 arrives from outside. Nothing is corrected here. If the gallery doesn't know a
 photo's width, the width is 0.
 
-**`MediaRow` is what we wrote down.** Its fields are the columns of the table. Today they
-are the gallery's fields, one for one. The day the database needs a column of its own,
-only the row gets it.
+**`MediaRow` is what we wrote down.** It has the gallery's fields and two more: the id of
+the photo it is an edit of, and the number of that edit. Only the database needs them, to put a
+photo and its edits into one stack ([chapter 7](07-from-the-gallery-to-the-database.md)), so only the row has them.
 
 **`MediaData` is what a screen wants.** It is the smallest of the three. The
 rotation, the file type, the name and the folder are not there, because no screen
@@ -103,6 +103,10 @@ opens it with today's code.
 Version 2 added two columns, the photo's file name and its folder. Room compares the
 two descriptions and writes the migration itself. The old rows get an empty name, and
 the next read of the gallery fills it in.
+
+Version 7 added the columns of the stack. A row from before knows nothing about stacks, and the grid
+would leave it out. So the migration makes each photo a stack of its own. An edit gets a cell of its own for a moment,
+until the next read of the gallery puts it back on its original.
 
 **This guard has a hole, and it is worth knowing.** The build tool rewrites the
 description file whenever the row changes and the version number doesn't. Someone

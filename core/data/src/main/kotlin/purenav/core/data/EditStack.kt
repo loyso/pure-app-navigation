@@ -1,9 +1,6 @@
 package purenav.core.data
 
 import purenav.core.db.MediaRow
-import purenav.core.db.toMediaData
-import purenav.core.model.MediaData
-import purenav.core.model.MediaId
 import purenav.core.model.PhotoName
 import purenav.core.model.editedName
 import purenav.core.model.photoName
@@ -11,11 +8,8 @@ import purenav.core.model.withoutExtension
 
 data class EditStack(val original: MediaRow, val edits: List<MediaRow>, private val shownEdit: Int? = null) {
     val version: Int get() = if (shownEdit == null) edits.size else edits.count { it.edit <= shownEdit }
-    val shown: MediaRow get() = if (version == 0) original else edits[version - 1]
 
     fun editAt(version: Int): Int = if (version == 0) 0 else edits[version - 1].edit
-
-    operator fun contains(id: MediaId): Boolean = original.id == id.value || edits.any { it.id == id.value }
 
     fun placeOfNextEdit(): CopyPlace? {
         val folder = original.folder ?: return null
@@ -27,31 +21,21 @@ data class EditStack(val original: MediaRow, val edits: List<MediaRow>, private 
         original.contentUri -> edits
         else -> edits.dropWhile { it.contentUri != contentUri }.drop(1)
     }
-
-    fun toMediaData(): MediaData = shown.toMediaData().copy(
-        id = MediaId(original.id),
-        takenAtEpochMs = original.dateTakenMs,
-        versions = 1 + edits.size,
-        version = version,
-    )
 }
 
-fun editStacks(photos: List<MediaRow>, shownEdits: Map<Long, Int> = emptyMap()): List<EditStack> {
-    val originals = OriginalPhotos(photos)
-    val edits = photos.filter { originals.of(it) != null }.groupBy { originals.of(it)?.id }
-    val edited = edits.values.flatten().mapTo(mutableSetOf(), MediaRow::id)
-    return photos.filter { it.id !in edited }.map { photo ->
-        EditStack(photo, edits[photo.id].orEmpty().sortedBy { it.edit }, shownEdits[photo.id])
+fun List<MediaRow>.inStacks(): List<MediaRow> {
+    val originals = OriginalPhotos(this)
+    return map { photo ->
+        val original = originals.of(photo)
+        if (original == null) photo else photo.copy(stackId = original.id, edit = photoName(photo.displayName).edit ?: 0)
     }
 }
 
 fun folderOfEdits(folder: String): String =
     if (foldersOpenToApps.any(folder::startsWith)) folder else "Pictures/$folder"
 
-private val MediaRow.edit: Int get() = photoName(displayName).edit ?: 0
-
 private class OriginalPhotos(photos: List<MediaRow>) {
-    private val names = photos.associate { it.id to photoName(it.displayName) }.filterValues { it.edit != null }
+    private val names = buildMap { for (photo in photos) photoName(photo.displayName).let { if (it.edit != null) put(photo.id, it) } }
     private val bases = names.values.mapTo(mutableSetOf(), PhotoName::base)
     private val byPlace = photos
         .filter { it.folder != null && it.displayName.withoutExtension() in bases }

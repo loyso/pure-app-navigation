@@ -41,12 +41,13 @@ see Android.
 | File | What it is | Chapter |
 |---|---|---|
 | `MediaRow.kt` | a photo as a row of the table | 6 |
+| `StackRow.kt` | a photo and its edits as one row, the version to show on top | 7 |
 | `Mappers.kt` | the two translations, and the place where rotation is fixed | 6 |
 | `MediaDao.kt` | the queries, and replacing the whole snapshot at once | 7 |
 | `EditDraftRow.kt`, `EditDraftDao.kt` | the table of unfinished edits | 16 |
 | `ShownVersionRow.kt`, `ShownVersionDao.kt` | the version to show after an undo | 16 |
 | `PureDatabase.kt` | the database and its version | 6 |
-| `schemas/.../1.json` to `5.json` | the written layout of each version | 6 |
+| `schemas/.../1.json` to `7.json` | the written layout of each version | 6 |
 
 ### `core/data`: how photos get in and out
 
@@ -62,7 +63,7 @@ see Android.
 | `EditSaver.kt` | saves an edit in steps, and finds out how far an earlier save got | 16 |
 | `EditHistory.kt` | undo and redo | 16 |
 | `PhotoCopies.kt` | what the app needs to write and delete its own pictures | 16 |
-| `EditStack.kt` | which photos are edits of which original, and the version to show | 7 |
+| `EditStack.kt` | which photos are edits of which original, and what undo steps through | 7 |
 | `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
 | `Access.kt` | which permissions to ask for, and what the answer means | 8 |

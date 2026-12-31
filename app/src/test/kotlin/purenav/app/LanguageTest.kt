@@ -69,7 +69,7 @@ class LanguageTest {
     val drafts: EditDraftDao = FakeEditDraftDao()
 
     @BindValue
-    val dao: MediaDao = FakeMediaDao()
+    val dao: MediaDao = FakeMediaDao(shownVersions = shownVersions)
 
     @Test
     @Config(sdk = [32])

@@ -77,14 +77,17 @@ middle may play. **Proposal:** one player for the whole screen, handed to the pa
 
 **Adds:** loading tens of thousands of photos in pieces, with Paging 3.
 
-**Ready:** the photos come from Room, which can hand out pages.
+**Ready:** Room can hand out pages, and the database has one row for each cell of the grid, so
+a page never cuts a photo off from its edits. An unchanged gallery isn't written again.
 
-**Missing:** more than the grid. Reading the gallery builds the full list in memory, and
-so does the comparison with the stored photos. Paging alone fixes only the last step.
+**Missing:** an index on the date, and a grid that can show a cell before its photo is loaded.
+The page strip, the size change and the way back from a photo find a photo by its place in the
+full list. They would need a list of ids instead. Reading the gallery and the comparison
+with the stored photos still build the full list in memory, and paging doesn't change that.
 
-**Why here:** nobody has seen a problem yet, and a first start with ten thousand photos on a
-phone would tell. But an archive on memory cards (the next item) makes a huge grid normal.
-The photo screen would have to load its neighbors from the same pages.
+**Why here:** nobody has seen a problem yet. On a computer, the grid gets 30,000 photos from the
+database in about 50 milliseconds, and nobody has timed a phone. But an archive on memory
+cards (the next item) makes a huge grid normal.
 
 ## 4. An offline archive on memory cards
 

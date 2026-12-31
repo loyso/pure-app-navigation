@@ -122,9 +122,9 @@ class PhotoStripViewModelTest {
     }
 
     private fun TestScope.viewModel(first: Long): PhotoStripViewModel {
-        val dao = FakeMediaDao()
-        val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
         val shownVersions = FakeShownVersionDao()
+        val dao = FakeMediaDao(shownVersions = shownVersions)
+        val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
         val repository = MediaRepository(dao, shownVersions, indexer, main) { it is SQLException }
         return PhotoStripViewModel(Route.Viewer(MediaId(first)), repository, permissions, EditHistory(shownVersions, repository) { it is SQLException })
     }

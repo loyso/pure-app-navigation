@@ -18,6 +18,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import purenav.app.R
@@ -30,23 +31,23 @@ fun AboutContent(version: String, libraries: List<Library>, onBack: () -> Unit, 
     val safeArea = LocalSafeArea.current
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("About") },
-            navigationIcon = { IconButton(onBack) { Icon(painterResource(R.drawable.back), "Back") } },
+            title = { Text(stringResource(R.string.about)) },
+            navigationIcon = { IconButton(onBack) { Icon(painterResource(R.drawable.back), stringResource(R.string.back)) } },
             windowInsets = safeArea.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
         )
         LazyColumn(contentPadding = safeArea.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom).asPaddingValues()) {
             item {
-                ListItem(supportingContent = { Text("Version $version") }) { Text("Pure Navigation") }
-                ListItem { Text("Browse, crop and rotate the photos on this phone. The app can't use the internet.") }
+                ListItem(supportingContent = { Text(stringResource(R.string.version, version)) }) { Text(stringResource(R.string.app_name)) }
+                ListItem { Text(stringResource(R.string.about_app)) }
                 Text(
-                    text = "Libraries",
+                    text = stringResource(R.string.libraries),
                     modifier = Modifier.padding(Spacing.screenMargin).semantics { heading() },
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
             items(libraries) { library ->
-                ListItem(onClick = { onOpenLicense(library.license) }, supportingContent = { Text(library.license.title) }) { Text(library.name) }
+                ListItem(onClick = { onOpenLicense(library.license) }, supportingContent = { Text(stringResource(library.license.title)) }) { Text(library.name) }
             }
         }
     }

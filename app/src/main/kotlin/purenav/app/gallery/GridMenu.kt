@@ -1,5 +1,6 @@
 package purenav.app.gallery
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -47,19 +49,19 @@ fun GridMenu(
 ) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        FloatingActionButton(onClick = { open = true }) { Icon(painterResource(R.drawable.menu), "Menu") }
+        FloatingActionButton(onClick = { open = true }) { Icon(painterResource(R.drawable.menu), stringResource(R.string.menu)) }
         DropdownMenuPopup(
             expanded = open,
             onDismissRequest = { open = false },
             popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Above),
         ) {
-            DropdownMenuGroup(MenuDefaults.groupShape(0, GROUPS), Modifier.fillMaxWidth()) { Choices("Photo size", ThumbnailSize.entries, size, onChooseSize) }
+            DropdownMenuGroup(MenuDefaults.groupShape(0, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.photo_size), ThumbnailSize.entries, size, ThumbnailSize::label, onChooseSize) }
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices("Theme", ThemeChoice.entries, theme, onChooseTheme) }
+            DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.theme), ThemeChoice.entries, theme, ThemeChoice::label, onChooseTheme) }
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
             DropdownMenuGroup(MenuDefaults.groupShape(2, GROUPS), Modifier.fillMaxWidth()) {
                 DropdownMenuItem(
-                    text = { Text("About") },
+                    text = { Text(stringResource(R.string.about)) },
                     onClick = {
                         open = false
                         onOpenAbout()
@@ -72,7 +74,7 @@ fun GridMenu(
 }
 
 @Composable
-private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, onChoose: (T) -> Unit) {
+private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, labelOf: (T) -> Int, onChoose: (T) -> Unit) {
     MenuDefaults.DropdownMenuGroupLabel(padding = PaddingValues(horizontal = Spacing.screenMargin)) { Text(label) }
     Row(
         modifier = Modifier.padding(horizontal = Spacing.screenMargin).selectableGroup(),
@@ -88,7 +90,7 @@ private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, on
                 },
                 shapes = connectedShapes(choice, choices),
             ) {
-                Text(choice.name)
+                Text(stringResource(labelOf(choice)))
             }
         }
     }
@@ -100,5 +102,21 @@ private fun <T> connectedShapes(choice: T, choices: List<T>): ToggleButtonShapes
     choices.last() -> ButtonGroupDefaults.connectedTrailingButtonShapes()
     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
 }
+
+@get:StringRes
+private val ThumbnailSize.label: Int
+    get() = when (this) {
+        ThumbnailSize.Small -> R.string.photo_size_small
+        ThumbnailSize.Medium -> R.string.photo_size_medium
+        ThumbnailSize.Large -> R.string.photo_size_large
+    }
+
+@get:StringRes
+private val ThemeChoice.label: Int
+    get() = when (this) {
+        ThemeChoice.System -> R.string.theme_system
+        ThemeChoice.Light -> R.string.theme_light
+        ThemeChoice.Dark -> R.string.theme_dark
+    }
 
 private const val GROUPS = 3

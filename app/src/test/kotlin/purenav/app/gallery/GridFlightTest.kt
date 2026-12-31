@@ -61,7 +61,13 @@ class GridFlightTest {
     private val flightTime = SlowMotion.flightTime().inWholeMilliseconds
 
     @Test
-    fun aFlightStartsAtTheOldGridAndEndsAtTheNewOne() {
+    fun aFlightStartsAtTheOldGridAndEndsAtTheNewOne() = fliesFromTheOldGridToTheNewOne()
+
+    @Test
+    @Config(qualifiers = "+iw")
+    fun aFlightFromRightToLeftStartsAtTheOldGridAndEndsAtTheNewOne() = fliesFromTheOldGridToTheNewOne()
+
+    private fun fliesFromTheOldGridToTheNewOne() {
         showGridAt(200)
         for (new in listOf(ThumbnailSize.Large, ThumbnailSize.Medium, ThumbnailSize.Small)) {
             val old = picture("old")
@@ -92,12 +98,18 @@ class GridFlightTest {
     }
 
     @Test
-    fun aTapInTheMiddleOfAFlightOpensThePhotoThatIsSeenThere() {
+    fun aTapInTheMiddleOfAFlightOpensThePhotoThatIsSeenThere() = opensThePhotoSeenAt(x = 0.4f)
+
+    @Test
+    @Config(qualifiers = "+iw")
+    fun aTapInTheMiddleOfAFlightFromRightToLeftOpensThePhotoThatIsSeenThere() = opensThePhotoSeenAt(x = 0.6f)
+
+    private fun opensThePhotoSeenAt(x: Float) {
         showGridAt(200)
         change(ThumbnailSize.Large)
         compose.mainClock.advanceTimeBy(flightTime / 4)
         val seen = picture("tapped")
-        val point = Offset(seen.width * 0.4f, seen.height * 0.65f)
+        val point = Offset(seen.width * x, seen.height * 0.65f)
         val color = seen.getPixel(point.x.toInt(), point.y.toInt())
         compose.onRoot().performTouchInput { down(point) }
         compose.mainClock.advanceTimeByFrame()

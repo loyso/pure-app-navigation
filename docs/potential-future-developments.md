@@ -28,8 +28,7 @@ What this app could grow into, in the order we would build it.
 | 12 | [One module per feature](#12-one-module-per-feature) | more screens |
 | 13 | [Glide in place of Coil](#13-glide-in-place-of-coil) | a reason |
 
-**Why this order.** The interface comes first, because it touches every screen and every
-screenshot, and there will never be fewer of them. Video builds on the photo screen. Paging prepares the
+**Why this order.** The interface comes first, because little of it is left. Video builds on the photo screen. Paging prepares the
 grid for an archive that is larger than one phone. Memory cards and user-owned storage follow,
 because both ask the same question:
 how can several sources share one database, when some of them are away? Speed work comes
@@ -40,42 +39,19 @@ after there is something to measure, and structure work after there are enough s
 
 ## 1. A fuller interface
 
-**Adds:** layouts for languages that read from right to left.
+**Adds:** a second way to change the thumbnail size, and translations.
 
-**Ready:** the Material 3 Expressive theme in light and dark, and a menu button whose menu holds the thumbnail
-size, the theme and the About page. Every screen is drawn from one value and lambdas, so it can be dressed without touching its logic.
-Paddings are the same on both sides, and the grid follows the reading direction by itself.
-**Missing:** texts in resource files. All of them are in the code, so nothing can be translated. The app also never
-tells Android that it supports the other direction, and the default is no.
+**Ready:** the menu with the three sizes, and every text in a resource file. The app works in both reading directions.
 
-### A second way to change the thumbnail size
+### Pinching the grid
 
-Pinching the grid with two fingers. **Nothing may store a row or a column:** the number of columns can change while a
+Two fingers change the size of the thumbnails. **Nothing may store a row or a column:** the number of columns can change while a
 photo is open, or while the app isn't running. A place in the grid is a photo's id or its index.
 
-### Right to left
+### Translations
 
-Arabic, Hebrew and Persian readers start at the right edge.
-
-| Part | What should happen |
-|---|---|
-| The grid | the newest photo is at the top right. Compose does this once the app declares its support |
-| The button | sits at the end side, so it moves to the left |
-| Swiping | the next photo comes from the left. Not tested yet |
-| The back swipe | Android offers it from both edges, and a fade fits both |
-| Photos | **never mirrored.** A mirrored photo is a wrong photo |
-| Icons | arrows turn around, and a menu icon doesn't have to |
-| Texts | come from resources, with whole sentences and no pieces glued together |
-
-Numbers such as "400 × 300" inside a right-to-left sentence can come out in the wrong order and
-need a look by someone who reads the language. Android has made-up test languages that
-show most mistakes without a translation.
-
-### Tests
-
-Every screen in two themes and two directions would make far more pictures than anybody looks at. **Proposal:** each
-picture has to be able to find a mistake that no other one finds. For right to left, that is the grid with photos and the
-open menu. A plain test, without a picture, checks that every text comes from resources.
+A second language is one more `strings.xml`. Numbers such as "400 × 300" inside a right-to-left sentence can come out in the
+wrong order and need a look by someone who reads the language.
 
 ## 2. Video
 

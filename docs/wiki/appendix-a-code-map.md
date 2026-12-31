@@ -95,6 +95,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `PureApplication.kt` | the process: it gives Coil the one image loader | 9, 10 |
 | `AndroidManifest.xml` in `app/src/main` | permissions, and the addresses that open the app | 4, 8 |
 | `themes.xml` in `app/src/main/res/values` and `values-night` | the window's color before the app draws, by day and at night | 10 |
+| `strings.xml` in `app/src/main/res/values` | every text of the app | 10 |
 | `AndroidManifest.xml` in `app/src/debug` | the test address, in debug builds only | 4 |
 
 ### `di`: how things are built
@@ -227,6 +228,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
 | `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
 | `ThemeTest.kt` | a chosen theme against the phone's, in the real app | 10 |
+| `TextsTest.kt` | no text is fixed in the code | 10 |
 | `LibrariesTest.kt` | the About page names every library that the release contains | 12 |
 | `AccessFlowTest.kt` | the way from a refusal to the settings | 8 |
 | `AppGraphTest.kt` | everything can be built from the instructions | 9 |

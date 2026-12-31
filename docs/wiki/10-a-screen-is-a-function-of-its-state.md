@@ -298,6 +298,24 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
   Android which theme was chosen. On older versions, the empty window still has the phone's color.
 - **Messages and buttons exist once.** A new look is an edit in three small files, not in every screen.
 
+## Any language, both directions
+
+**Every text is in `strings.xml`,** also the words that only a screen reader says. A sentence is one entry with places for its
+numbers. Code that glues a sentence together from pieces has already decided the order of the words, and another language
+has a different one. The app has only English texts so far.
+
+**Arabic and Hebrew start at the right edge, and so does the app.** The newest photo is at the top right, the menu button is at
+the bottom left, and the next photo comes from the left. Compose does nearly all of this once the manifest says
+`supportsRtl`. Arrows for back, undo and redo turn around. Photos never do: a mirrored photo is a wrong photo. The Rotate button
+doesn't either, because clockwise is the same everywhere.
+
+**Code that does its own geometry has to know the direction.** The layer that flies the photos between two sizes finds a cell
+from its place in the list. It counted the columns from the left, so in Hebrew each photo would have landed in the mirrored cell
+and then jumped. Now it counts from the side where the row starts.
+
+A debug build contains two languages that Android makes up. One puts brackets around every text, so a text without brackets is
+one that somebody left in the code. The other writes from right to left. **Mistakes show up without a translator.**
+
 ## How it was checked
 
 - Each state of every screen has a test for its words and buttons, and a saved picture.
@@ -312,6 +330,9 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
   tried again when the photo changes or the user comes back.
 - The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
   paints before the app starts.
+- Every screen in every state, in the language with brackets: no text without them, except the names of libraries.
+- From right to left: a swipe, the flight between sizes and a tap in the middle of it, and pictures of the menu and the edit bar. Nobody who
+  reads Arabic or Hebrew has seen the app.
 - Bars and a camera that the test makes up: at rest, scrolled, at the end, in landscape, and
   with some photos allowed. In the whole app, the first row doesn't move in any frame while a
   photo flies back.
@@ -328,6 +349,7 @@ No screen names a color. They ask the theme, and the theme wraps the whole app o
 | The half that draws | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The theme, messages and buttons | `app/.../ui/` |
 | The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredTheme.kt` |
+| The texts | `app/src/main/res/values/strings.xml` |
 | The menu | `app/.../gallery/GridMenu.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
 | The free area and the shade | `app/.../insets/SafeArea.kt`, `app/.../gallery/StatusBarShade.kt` |

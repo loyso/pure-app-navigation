@@ -10,9 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
+import purenav.app.R
 import purenav.app.permission.AccessNeeded
 import purenav.app.transition.FlightLayer
 import purenav.app.transition.sharedMedia
@@ -35,20 +37,20 @@ fun ViewerContent(
     steps: PhotoSteps? = null,
 ) {
     when (state) {
-        ViewerUiState.Loading -> Message("Loading photo", Modifier.photoSteps(steps))
-        ViewerUiState.Unopenable -> Message("Couldn't open this photo", Modifier.photoSteps(steps))
-        ViewerUiState.NotFound -> Message("This photo is no longer in your gallery", Modifier.photoSteps(steps))
+        ViewerUiState.Loading -> Message(stringResource(R.string.loading_photo), Modifier.photoSteps(steps))
+        ViewerUiState.Unopenable -> Message(stringResource(R.string.photo_unopenable), Modifier.photoSteps(steps))
+        ViewerUiState.NotFound -> Message(stringResource(R.string.photo_not_found), Modifier.photoSteps(steps))
         ViewerUiState.NotAmongPicked ->
-            MessageWithActions("This photo was deleted, or you haven't allowed the app to see it", Modifier.photoSteps(steps)) { Action("Pick more", onRequestAccess) }
-        ViewerUiState.Unreadable -> MessageWithActions("Couldn't read your gallery", Modifier.photoSteps(steps)) { Action("Try again", onTryAgain) }
-        ViewerUiState.Unstorable -> MessageWithActions("Couldn't save your list of photos. Your storage may be full", Modifier.photoSteps(steps)) { Action("Try again", onTryAgain) }
-        is ViewerUiState.NeedsAccess -> AccessNeeded("Allow access to show this photo", state.dialog, onRequestAccess, onOpenSettings)
+            MessageWithActions(stringResource(R.string.photo_not_among_picked), Modifier.photoSteps(steps)) { Action(stringResource(R.string.pick_more), onRequestAccess) }
+        ViewerUiState.Unreadable -> MessageWithActions(stringResource(R.string.gallery_unreadable), Modifier.photoSteps(steps)) { Action(stringResource(R.string.try_again), onTryAgain) }
+        ViewerUiState.Unstorable -> MessageWithActions(stringResource(R.string.gallery_unstorable), Modifier.photoSteps(steps)) { Action(stringResource(R.string.try_again), onTryAgain) }
+        is ViewerUiState.NeedsAccess -> AccessNeeded(stringResource(R.string.access_for_photo), state.dialog, onRequestAccess, onOpenSettings)
         is ViewerUiState.Ready -> {
             val context = LocalPlatformContext.current
             var lastSeen by remember(state.media.id) { mutableStateOf<MemoryCache.Key?>(null) }
             AsyncImage(
                 model = remember(state.media) { lastSeen?.let { viewerPhotoRequest(context, state.media.contentUri, until = it) } ?: viewerPhotoRequest(context, state.media.contentUri) },
-                contentDescription = "Photo ${state.media.id.value}, ${state.media.width} × ${state.media.height}",
+                contentDescription = stringResource(R.string.photo_with_dimensions, state.media.id.value, state.media.width, state.media.height),
                 onSuccess = { lastSeen = it.result.memoryCacheKey },
                 onError = { onPictureFailed(state.media) },
                 contentScale = ContentScale.Crop,

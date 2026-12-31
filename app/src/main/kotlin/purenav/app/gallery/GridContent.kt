@@ -46,12 +46,15 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import kotlinx.coroutines.flow.filter
+import purenav.app.R
 import purenav.app.insets.LocalSafeArea
 import purenav.app.permission.AccessNeeded
 import purenav.app.transition.FlightLayer
@@ -86,19 +89,19 @@ fun GridContent(
     onOpenAbout: () -> Unit = {},
 ) {
     if (state.access == Access.NeedsPermission) {
-        AccessNeeded("Allow access to show your photos here", state.dialog, onRequestAccess, onOpenSettings)
+        AccessNeeded(stringResource(R.string.access_for_photos), state.dialog, onRequestAccess, onOpenSettings)
         return
     }
     when (val photos = state.photos) {
         GridPhotos.Starting -> Unit
-        GridPhotos.Loading -> Message("Loading photos")
-        GridPhotos.Unreadable -> MessageWithActions("Couldn't read your gallery") { Action("Try again", onTryAgain) }
-        GridPhotos.Unstorable -> MessageWithActions("Couldn't save your list of photos. Your storage may be full") { Action("Try again", onTryAgain) }
+        GridPhotos.Loading -> Message(stringResource(R.string.loading_photos))
+        GridPhotos.Unreadable -> MessageWithActions(stringResource(R.string.gallery_unreadable)) { Action(stringResource(R.string.try_again), onTryAgain) }
+        GridPhotos.Unstorable -> MessageWithActions(stringResource(R.string.gallery_unstorable)) { Action(stringResource(R.string.try_again), onTryAgain) }
         is GridPhotos.Ready -> Column(Modifier.fillMaxSize()) {
             val picked = state.access == Access.Partial
             if (picked) PickedHeader(onRequestAccess)
             when {
-                photos.items.isEmpty() -> Message("No photos yet")
+                photos.items.isEmpty() -> Message(stringResource(R.string.no_photos))
                 else -> Box(Modifier.fillMaxSize()) {
                     val barsOver = if (picked) LocalSafeArea.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else LocalSafeArea.current
                     var menuHeight by rememberSaveable { mutableIntStateOf(0) }
@@ -127,9 +130,9 @@ fun GridContent(
 private fun PickedHeader(onPickMore: () -> Unit) {
     ListItem(
         modifier = Modifier.windowInsetsPadding(LocalSafeArea.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
-        trailingContent = { Action("Pick more", onPickMore) },
+        trailingContent = { Action(stringResource(R.string.pick_more), onPickMore) },
     ) {
-        Text("Showing the photos you picked")
+        Text(stringResource(R.string.showing_picked))
     }
 }
 
@@ -137,7 +140,8 @@ private fun PickedHeader(onPickMore: () -> Unit) {
 private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: WindowInsets, menuHeight: Int, gridState: LazyGridState, onOpenViewer: (MediaId) -> Unit) {
     val cells = GridCells.Adaptive(size.smallestCell)
     val padding = barsOver.add(WindowInsets(Spacing.aroundPhoto, Spacing.aroundPhoto, Spacing.aroundPhoto, Spacing.aroundPhoto)).asPaddingValues()
-    val flight = remember(gridState) { GridFlight(gridState, size) }
+    val direction = LocalLayoutDirection.current
+    val flight = remember(gridState, direction) { GridFlight(gridState, size, direction) }
     val gap = with(LocalDensity.current) { Spacing.aroundPhoto.toPx() }
     val empty = MaterialTheme.colorScheme.surfaceContainerHighest
     flight.FlyOnChange(size, items, MaterialTheme.motionScheme.flightBounds())
@@ -189,7 +193,7 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, onClick:
     Box(Modifier.padding(Spacing.aroundPhoto)) {
         AsyncImage(
             model = remember(media) { gridPhotoRequest(context, media) },
-            contentDescription = if (media.versions > 1) "Photo ${media.id.value}, ${media.versions} versions" else "Photo ${media.id.value}",
+            contentDescription = media.description(),
             onSuccess = { flight.show(media.id, it.painter) },
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -204,8 +208,12 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, onClick:
 }
 
 @Composable
+private fun MediaData.description(): String =
+    if (versions > 1) pluralStringResource(R.plurals.photo_with_versions, versions, id.value, versions) else stringResource(R.string.photo, id.value)
+
+@Composable
 private fun VersionCount(versions: Int, modifier: Modifier) {
-    Badge(modifier.clearAndSetSemantics {}, containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text("$versions") }
+    Badge(modifier.clearAndSetSemantics {}, containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(stringResource(R.string.version_count, versions)) }
 }
 
 private val ThumbnailSize.smallestCell: Dp

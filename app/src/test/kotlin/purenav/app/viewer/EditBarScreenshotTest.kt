@@ -36,6 +36,10 @@ class EditBarScreenshotTest {
     @Config(qualifiers = "+night")
     fun originalAtNight() = capture("originalAtNight", versions = 3, version = 0)
 
+    @Test
+    @Config(qualifiers = "+iw")
+    fun undoneFromRightToLeft() = capture("undoneFromRightToLeft", versions = 3, version = 1)
+
     private fun capture(name: String, versions: Int, version: Int) {
         compose.setContent {
             PureTheme {

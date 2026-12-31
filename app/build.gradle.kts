@@ -29,6 +29,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            isPseudoLocalesEnabled = true
+        }
         release {
             signingConfig = signingConfigs.getByName("debug")
         }

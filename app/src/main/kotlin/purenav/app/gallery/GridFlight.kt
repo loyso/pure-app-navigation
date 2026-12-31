@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.times
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import kotlin.math.roundToInt
@@ -37,7 +38,7 @@ import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.model.ThumbnailSize
 
-class GridFlight(private val gridState: LazyGridState, private var size: ThumbnailSize) {
+class GridFlight(private val gridState: LazyGridState, private var size: ThumbnailSize, private val direction: LayoutDirection) {
     private var underway by mutableStateOf<Flight?>(null)
     private val pictures = mutableMapOf<MediaId, Painter>()
 
@@ -154,11 +155,13 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
         val layout = gridState.layoutInfo
         val photos = layout.visibleItemsInfo.filter { it.key is Long }
         val first = photos.firstOrNull() ?: return null
+        val nextColumn = if (direction == LayoutDirection.Ltr) first.size.width.toFloat() else -first.size.width.toFloat()
         return Cells(
             indices = photos.map { it.index }.toSet(),
             columns = layout.maxSpan,
+            nextColumn = nextColumn,
             size = first.size.toSize(),
-            origin = Offset(first.offset.x - first.column * first.size.width.toFloat(), first.offset.y - first.index / layout.maxSpan * first.size.height.toFloat()),
+            origin = Offset(first.offset.x - first.column * nextColumn, first.offset.y - first.index / layout.maxSpan * first.size.height.toFloat()),
         )
     }
 
@@ -177,8 +180,8 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
         }
     }
 
-    private class Cells(val indices: Set<Int>, private val columns: Int, private val size: Size, val origin: Offset) {
-        fun placeOf(index: Int): Rect = Rect(origin + Offset(index % columns * size.width, index / columns * size.height), size)
+    private class Cells(val indices: Set<Int>, private val columns: Int, private val nextColumn: Float, private val size: Size, val origin: Offset) {
+        fun placeOf(index: Int): Rect = Rect(origin + Offset(index % columns * nextColumn, index / columns * size.height), size)
     }
 }
 

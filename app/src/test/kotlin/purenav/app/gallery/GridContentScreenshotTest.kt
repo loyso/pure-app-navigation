@@ -2,7 +2,10 @@ package purenav.app.gallery
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -69,6 +72,15 @@ class GridContentScreenshotTest {
 
     @Test
     fun largeThumbnails() = capture("largeThumbnails", GridUiState(Access.Granted, GridPhotos.Ready(photos(1, 2, 3, 4, 5)), size = ThumbnailSize.Large))
+
+    @Test
+    @Config(qualifiers = "ar-rXB-w360dp-h640dp-xhdpi")
+    fun openMenuFromRightToLeft() {
+        showUnderBars(portraitBars)
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.onNode(isPopup()).captureScreenshot("GridContent_openMenuFromRightToLeft")
+    }
 
     @Test
     fun openMenu() = captureOpenMenu("openMenu")

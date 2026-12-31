@@ -233,6 +233,17 @@ class ViewerVisitTest {
     }
 
     @Test
+    @Config(qualifiers = "+iw")
+    fun fromRightToLeftTheNextPhotoComesFromTheLeft() {
+        val app = onPhoto(59)
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.waitForIdle()
+        assertShown("Photo 58, 100 × 100")
+        app.get().onBackPressedDispatcher.onBackPressed()
+        assertLandsWithoutMoving("Photo 58")
+    }
+
+    @Test
     fun swipingFarFromSmallThumbnailsLandsOnTheCell() = swipesFarAndLands(ThumbnailSize.Small)
 
     @Test

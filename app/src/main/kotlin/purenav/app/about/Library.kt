@@ -1,10 +1,13 @@
 package purenav.app.about
 
+import androidx.annotation.StringRes
+import purenav.app.R
+
 data class Library(val name: String, val license: License)
 
-enum class License(val title: String, val url: String) {
-    Apache2("Apache License 2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
-    PublicDomain("Public domain", "https://sqlite.org/copyright.html"),
+enum class License(@get:StringRes val title: Int, val url: String) {
+    Apache2(R.string.license_apache_2, "https://www.apache.org/licenses/LICENSE-2.0"),
+    PublicDomain(R.string.license_public_domain, "https://sqlite.org/copyright.html"),
 }
 
 val libraries = listOf(

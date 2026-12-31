@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pure Navigation</string>
+
+    <string name="back">Back</string>
+    <string name="try_again">Try again</string>
+
+    <string name="allow_access">Allow access</string>
+    <string name="open_settings">Open settings</string>
+    <string name="pick_more">Pick more</string>
+    <string name="access_for_photos">Allow access to show your photos here</string>
+    <string name="access_for_photo">Allow access to show this photo</string>
+
+    <string name="loading_photos">Loading photos</string>
+    <string name="loading_photo">Loading photo</string>
+    <string name="gallery_unreadable">Couldn\'t read your gallery</string>
+    <string name="gallery_unstorable">Couldn\'t save your list of photos. Your storage may be full</string>
+    <string name="no_photos">No photos yet</string>
+    <string name="showing_picked">Showing the photos you picked</string>
+
+    <string name="menu">Menu</string>
+    <string name="photo_size">Photo size</string>
+    <string name="photo_size_small">Small</string>
+    <string name="photo_size_medium">Medium</string>
+    <string name="photo_size_large">Large</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="photo">Photo %1$d</string>
+    <plurals name="photo_with_versions">
+        <item quantity="one">Photo %1$d, %2$d version</item>
+        <item quantity="other">Photo %1$d, %2$d versions</item>
+    </plurals>
+    <string name="version_count">%1$d</string>
+    <string name="photo_with_dimensions">Photo %1$d, %2$d × %3$d</string>
+    <string name="photo_position">%1$d of %2$d</string>
+    <string name="next_photo">Next photo</string>
+    <string name="previous_photo">Previous photo</string>
+    <string name="photo_unopenable">Couldn\'t open this photo</string>
+    <string name="photo_not_found">This photo is no longer in your gallery</string>
+    <string name="photo_not_among_picked">This photo was deleted, or you haven\'t allowed the app to see it</string>
+
+    <string name="edit">Edit</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="rotate">Rotate</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="saving">Saving</string>
+    <string name="save_failed">Couldn\'t save the photo. Your storage may be full</string>
+    <string name="photo_to_crop">Photo %1$d to crop</string>
+    <string name="photo_rotated">Photo %1$d, rotated by %2$d°</string>
+    <string name="crop_frame">Crop frame</string>
+    <string name="crop_dimensions">%1$d × %2$d</string>
+
+    <string name="about">About</string>
+    <string name="about_app">Browse, crop and rotate the photos on this phone. The app can\'t use the internet.</string>
+    <string name="version">Version %1$s</string>
+    <string name="libraries">Libraries</string>
+    <string name="license_apache_2">Apache License 2.0</string>
+    <string name="license_public_domain">Public domain</string>
+</resources>

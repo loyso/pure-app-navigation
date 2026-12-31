@@ -25,9 +25,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import purenav.app.R
 import purenav.app.ui.Spacing
 import purenav.core.model.CropFrame
 
@@ -40,10 +42,11 @@ fun CropFrameLayer(frame: CropFrame, picture: () -> Rect, size: String, canMove:
     val touchTarget = LocalMinimumInteractiveComponentSize.current
     val shade = DrawerDefaults.scrimColor
     val line = MaterialTheme.colorScheme.primaryFixed
+    val name = stringResource(R.string.crop_frame)
     Spacer(
         modifier
             .semantics {
-                contentDescription = "Crop frame"
+                contentDescription = name
                 stateDescription = size
             }
             .pointerInput(touchTarget, canMove) {

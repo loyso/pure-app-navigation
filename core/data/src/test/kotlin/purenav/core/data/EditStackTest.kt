@@ -68,12 +68,22 @@ class EditStackTest {
         assertSeparate(photo(1, "IMG_1.jpg"), photo(2, "IMG_1.dng"), photo(3, "IMG_1_edit1.jpg"))
     }
 
+    @Test
+    fun aVideoIsNeitherAnEditNorHasEdits() {
+        assertSeparate(photo(1, "a.jpg"), video(2, "a_edit1.mp4"))
+        assertSeparate(video(1, "a.mp4"), photo(2, "a_edit1.jpg"))
+        assertStacked(photo(1, "a.jpg"), photo(2, "a_edit1.jpg"), beside = video(3, "a.mp4"))
+    }
+
+    private fun video(id: Long, name: String) = photo(id, name).copy(mimeType = "video/mp4", lengthMs = 1_000)
+
     private fun stacksOf(photos: List<MediaRow>) =
         photos.inStacks().groupBy { it.stackId }.values.map { stack -> stack.sortedBy { it.edit } }.map { EditStack(it.first(), it.drop(1)) }
 
     private fun placeAfter(vararg photos: MediaRow) = stacksOf(photos.toList()).single().placeOfNextEdit()
 
-    private fun assertStacked(vararg photos: MediaRow) = assertEquals(listOf(photos.map { it.id }), stacksOf(photos.toList()).map(::idsOf))
+    private fun assertStacked(vararg photos: MediaRow, beside: MediaRow? = null) =
+        assertEquals(listOf(photos.map { it.id }) + listOfNotNull(beside).map { listOf(it.id) }, stacksOf(photos.toList() + listOfNotNull(beside)).map(::idsOf))
 
     private fun assertSeparate(vararg photos: MediaRow) = assertEquals(photos.map { listOf(it.id) }, stacksOf(photos.toList()).map(::idsOf))
 

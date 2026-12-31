@@ -8,7 +8,7 @@
     <string name="allow_access">Разрешить доступ</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="pick_more">Выбрать ещё</string>
-    <string name="access_for_photos">Разрешите доступ, чтобы увидеть здесь свои фото</string>
+    <string name="access_for_photos">Разрешите доступ, чтобы увидеть здесь свои фото и видео</string>
     <string name="access_for_photo">Разрешите доступ, чтобы увидеть это фото</string>
 
     <string name="loading_photos">Загрузка фото…</string>
@@ -16,7 +16,7 @@
     <string name="gallery_unreadable">Не удалось прочитать галерею</string>
     <string name="gallery_unstorable">Не удалось сохранить список фото. Возможно, в памяти нет места</string>
     <string name="no_photos">Фото пока нет</string>
-    <string name="showing_picked">Показаны выбранные вами фото</string>
+    <string name="showing_picked">Показаны выбранные вами фото и видео</string>
 
     <string name="menu">Меню</string>
     <string name="photo_size">Размер фото</string>
@@ -38,9 +38,13 @@
     </plurals>
     <string name="version_count">%1$d</string>
     <string name="photo_with_dimensions">Фото %1$d, %2$d × %3$d</string>
+    <string name="video">Видео %1$d</string>
+    <string name="video_with_length">Видео %1$d, %2$s</string>
+    <string name="video_with_dimensions">Видео %1$d, %2$d × %3$d</string>
+    <string name="video_unopenable">Не удалось открыть это видео</string>
     <string name="photo_position">%1$d из %2$d</string>
-    <string name="next_photo">Следующее фото</string>
-    <string name="previous_photo">Предыдущее фото</string>
+    <string name="next_photo">Следующее</string>
+    <string name="previous_photo">Предыдущее</string>
     <string name="photo_unopenable">Не удалось открыть это фото</string>
     <string name="photo_not_found">Этого фото больше нет в галерее</string>
     <string name="photo_not_among_picked">Это фото удалено, или вы не разрешили приложению его видеть</string>
@@ -59,7 +63,7 @@
     <string name="crop_dimensions">%1$d × %2$d</string>
 
     <string name="about">О приложении</string>
-    <string name="about_app">Просмотр, обрезка и поворот фото на этом телефоне. Приложение не может выходить в интернет.</string>
+    <string name="about_app">Просмотр фото и видео на этом телефоне. Обрезка и поворот фото. Приложение не может выходить в интернет.</string>
     <string name="version">Версия %1$s</string>
     <string name="libraries">Библиотеки</string>
     <string name="license_public_domain">Общественное достояние</string>

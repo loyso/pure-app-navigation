@@ -38,6 +38,7 @@ fun ViewerContent(
     when (state) {
         ViewerUiState.Loading -> Message(stringResource(R.string.loading_photo), Modifier.photoSteps(steps))
         ViewerUiState.Unopenable -> Message(stringResource(R.string.photo_unopenable), Modifier.photoSteps(steps))
+        ViewerUiState.VideoUnopenable -> Message(stringResource(R.string.video_unopenable), Modifier.photoSteps(steps))
         ViewerUiState.NotFound -> Message(stringResource(R.string.photo_not_found), Modifier.photoSteps(steps))
         ViewerUiState.NotAmongPicked ->
             MessageWithActions(stringResource(R.string.photo_not_among_picked), Modifier.photoSteps(steps)) { Action(stringResource(R.string.pick_more), onRequestAccess) }
@@ -48,7 +49,7 @@ fun ViewerContent(
             var lastSeen by remember(state.media.id) { mutableStateOf<MemoryCache.Key?>(null) }
             AsyncImage(
                 model = remember(state.media) { lastSeen?.let { viewerPhotoRequest(context, state.media.contentUri, until = it) } ?: viewerPhotoRequest(context, state.media.contentUri) },
-                contentDescription = stringResource(R.string.photo_with_dimensions, state.media.id.value, state.media.width, state.media.height),
+                contentDescription = stringResource(if (state.media.isVideo) R.string.video_with_dimensions else R.string.photo_with_dimensions, state.media.id.value, state.media.width, state.media.height),
                 onSuccess = { lastSeen = it.result.memoryCacheKey },
                 onError = { onPictureFailed(state.media) },
                 contentScale = ContentScale.Crop,

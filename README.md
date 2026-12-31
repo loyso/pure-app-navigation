@@ -3,7 +3,7 @@
 A technical demo of how a modern Android app can be structured, with one simple idea of navigation between screens:
 **the back stack is a list of values that the app owns.**
 
-The app is a photo viewer: a grid of the phone's photos and a full-screen viewer, with the photo animated between them.
+The app is a photo viewer: a grid of the phone's photos and videos and a full-screen viewer, with the photo animated between them.
 It is small on purpose. The subject is the structure: Kotlin, Jetpack Compose, Navigation 3 and Room, one Activity,
 no Fragments, and logic that compiles without the Android SDK.
 

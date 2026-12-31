@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -289,6 +290,14 @@ class EditorVisitTest {
     @Config(sdk = [28])
     fun olderPhonesHaveNoEditButton() {
         onPhoto5()
+        compose.onNodeWithContentDescription("Edit").assertDoesNotExist()
+    }
+
+    @Test
+    fun aVideoHasNoEditButton() {
+        onPhoto5()
+        galleryBecomes(photos.map { it.copy(lengthMs = 65_000) })
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Video 5, 100 × 100").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Edit").assertDoesNotExist()
     }
 

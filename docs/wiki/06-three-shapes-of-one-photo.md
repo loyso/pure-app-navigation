@@ -36,6 +36,8 @@ photo's width, the width is 0.
 the photo it is an edit of, and the number of that edit. Only the database needs them, to put a
 photo and its edits into one stack ([chapter 7](07-from-the-gallery-to-the-database.md)), so only the row has them.
 
+Videos have the same three shapes, with one more field: the length. A photo has none, and that is how the app tells them apart.
+
 **`MediaData` is what a screen wants.** It is the smallest of the three. The
 rotation, the file type, the name and the folder are not there, because no screen
 asks for them. It has something the others don't: the photo's shape, ready to
@@ -100,7 +102,7 @@ When the row changes, the number goes up and the new description joins the old o
 can write the migration itself, for example for a new column. It asks for help when it can't know what the old
 rows should hold.
 
-**The history starts at version 8.** The versions before it were never released, so there is no code that reads
+**The history starts at version 8.** Version 9 added the length of a video, and Room wrote that migration. The versions before it were never released, so there is no code that reads
 them. The app deletes such a database and fills a new one from the gallery. Only versions 1 to 7 are deleted.
 A later version without a migration fails on start, and doesn't lose anybody's data in silence.
 
@@ -115,7 +117,7 @@ What gives it away is the changed file in the review.
 - The shape: normal, unknown width, unknown height.
 - The gallery side, against a stand-in gallery: every column, a missing date with
   its conversion, a missing size.
-- A database of each version from 1 to 7 starts empty and works, one of version 8 keeps its rows, and a newer one is refused.
+- A database of each version from 1 to 7 starts empty and works, one of version 8 keeps its rows and its undo, and a newer one is refused.
 - **Not checked yet:** a photo from a real camera with a rotation note, on a real
   phone.
 

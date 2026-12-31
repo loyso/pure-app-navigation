@@ -50,20 +50,9 @@ wrong order and need a look by someone who reads the language.
 
 ## 2. Video
 
-**Adds:** videos in the grid, playback with Media3 ExoPlayer, and maybe later playback
-in the background with controls on the lock screen.
+**Adds:** playback with Media3 ExoPlayer, and maybe later playback in the background with controls on the lock screen.
 
-**Ready:**
-- Each page of the photo screen has a view model that ends with the page. That is the right
-  moment to release a player.
-- Every stored row already has its file type.
-
-**Missing:**
-- The gallery source asks only for images, and the app asks only for permission to see
-  images. Since Android 13 video is a permission of its own.
-- The file type stops at the database. Screens don't get it, and they need it to choose
-  between a picture and a player.
-- Thumbnails need a video decoder for the image loader.
+**Ready:** videos are in the grid with their length. They open on the photo screen as their first frame.
 
 **The rules that make it hard:** a player holds a hardware decoder, and a phone has few,
 so each player needs one strict owner that releases it. A disk cache for video must exist

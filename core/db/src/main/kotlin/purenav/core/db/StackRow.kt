@@ -13,7 +13,8 @@ import androidx.room3.DatabaseView
             shown.orientation AS orientation,
             original.dateTakenMs AS dateTakenMs,
             (SELECT COUNT(*) FROM media AS version WHERE version.stackId = original.id) AS versions,
-            (SELECT COUNT(*) FROM media AS version WHERE version.stackId = original.id AND version.edit BETWEEN 1 AND shown.edit) AS version
+            (SELECT COUNT(*) FROM media AS version WHERE version.stackId = original.id AND version.edit BETWEEN 1 AND shown.edit) AS version,
+            shown.lengthMs AS lengthMs
         FROM media AS original
         LEFT JOIN shown_version ON shown_version.photoId = original.id
         JOIN media AS shown ON shown.id = (
@@ -33,4 +34,5 @@ data class StackRow(
     val dateTakenMs: Long,
     val versions: Int,
     val version: Int,
+    val lengthMs: Long? = null,
 )

@@ -71,6 +71,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.coil.compose)
+    implementation(libs.coil.video)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.datastore.preferences)

@@ -11,4 +11,5 @@ data class MediaWire(
     val volume: String?,
     val displayName: String = "",
     val folder: String? = null,
+    val lengthMs: Long? = null,
 )

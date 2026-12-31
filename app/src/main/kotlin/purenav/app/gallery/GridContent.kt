@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -24,7 +25,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Badge
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -207,17 +211,32 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, onClick:
                 .then(with(flight) { Modifier.whereItIsSeen(index) })
                 .then(if (isOnItsWayOut) Modifier else Modifier.sharedMedia(media.id, FlightLayer.Thumbnail)),
         )
-        if (media.versions > 1) VersionCount(media.versions, Modifier.align(Alignment.TopEnd).padding(Spacing.insidePhoto))
+        val corner = Modifier.align(Alignment.TopEnd).padding(Spacing.insidePhoto)
+        when {
+            media.isVideo -> VideoMark(media, corner)
+            media.versions > 1 -> VersionCount(media.versions, corner)
+        }
     }
 }
 
 @Composable
-private fun MediaData.description(): String =
-    if (versions > 1) pluralStringResource(R.plurals.photo_with_versions, versions, id.value, versions) else stringResource(R.string.photo, id.value)
+private fun MediaData.description(): String = when {
+    isVideo -> spokenLength()?.let { stringResource(R.string.video_with_length, id.value, it) } ?: stringResource(R.string.video, id.value)
+    versions > 1 -> pluralStringResource(R.plurals.photo_with_versions, versions, id.value, versions)
+    else -> stringResource(R.string.photo, id.value)
+}
 
 @Composable
 private fun VersionCount(versions: Int, modifier: Modifier) {
     Badge(modifier.clearAndSetSemantics {}, containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(stringResource(R.string.version_count, versions)) }
+}
+
+@Composable
+private fun VideoMark(video: MediaData, modifier: Modifier) {
+    Badge(modifier.clearAndSetSemantics {}, containerColor = MaterialTheme.colorScheme.secondaryContainer) {
+        Icon(painterResource(R.drawable.play), contentDescription = null, Modifier.size(with(LocalDensity.current) { LocalTextStyle.current.lineHeight.toDp() }))
+        video.shownLength()?.let { Text(it) }
+    }
 }
 
 val ThumbnailSize.smallestCell: Dp

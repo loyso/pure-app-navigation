@@ -22,7 +22,7 @@ data class EditStack(val original: MediaRow, val edits: List<MediaRow>, val vers
 }
 
 fun List<MediaRow>.inStacks(): List<MediaRow> {
-    val originals = OriginalPhotos(this)
+    val originals = OriginalPhotos(filter { it.lengthMs == null })
     return map { photo ->
         val original = originals.of(photo)
         if (original == null) photo else photo.copy(stackId = original.id, edit = photoName(photo.displayName).edit ?: 0)

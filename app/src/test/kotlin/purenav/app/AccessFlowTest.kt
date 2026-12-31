@@ -32,10 +32,12 @@ import purenav.app.testing.PicturesRule
 import purenav.core.data.MediaSource
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
+import purenav.core.db.ShownVersionDao
 import purenav.core.model.MediaWire
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
+import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, SourceModule::class)
@@ -54,6 +56,9 @@ class AccessFlowTest {
     @BindValue
     val source: MediaSource =
         FakeMediaSource(listOf(MediaWire(7, "content://media/external/images/media/7", 100, 100, 0, 0, "image/jpeg", null)))
+
+    @BindValue
+    val shownVersions: ShownVersionDao = FakeShownVersionDao()
 
     @BindValue
     val drafts: EditDraftDao = FakeEditDraftDao()

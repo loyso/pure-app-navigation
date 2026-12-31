@@ -34,9 +34,11 @@ import purenav.core.data.PermissionStatus
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
 import purenav.core.db.MediaRow
+import purenav.core.db.ShownVersionDao
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeShownVersionDao
 
 @HiltAndroidTest
 @UninstallModules(DatabaseModule::class, PermissionModule::class)
@@ -56,6 +58,9 @@ class GalleryReadTest {
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
     private val storage = FakeMediaDao()
+
+    @BindValue
+    val shownVersions: ShownVersionDao = FakeShownVersionDao()
 
     @BindValue
     val drafts: EditDraftDao = FakeEditDraftDao()

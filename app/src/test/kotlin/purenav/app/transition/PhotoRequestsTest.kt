@@ -26,6 +26,13 @@ class PhotoRequestsTest {
     private val photo = MediaData(MediaId(5), "content://media/external/images/media/5", 4000, 3000, 0)
 
     @Test
+    fun anotherVersionStartsOnThePictureThatWasSeen() = runTest {
+        val seen = ColorDrawable(Color.GREEN).asImage()
+        loader.memoryCache!![MemoryCache.Key("seen")] = MemoryCache.Value(seen)
+        assertSame(seen, firstImageOf(viewerPhotoRequest(app, photo.contentUri, until = MemoryCache.Key("seen"))))
+    }
+
+    @Test
     fun theGridCachesEachThumbnailUnderItsPhotosKey() {
         assertEquals(THUMBNAIL, gridPhotoRequest(app, photo).memoryCacheKey)
     }

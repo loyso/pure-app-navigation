@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import purenav.core.db.ShownVersionRow
 import purenav.core.db.toRow
 import purenav.core.model.CropFrame
 import purenav.core.model.EditOperation
@@ -23,15 +24,50 @@ import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakePhotoCopies
+import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditSaverTest {
     private val original = wire(7, "IMG_7.jpg")
-    private val gallery = FakeMediaSource(listOf(original))
-    private val copies = FakePhotoCopies { id, place -> gallery.publish(listOf(original, wire(id, place.name))) }
+    private var stored = listOf(original)
+    private val gallery = FakeMediaSource(stored)
+    private val copies = FakePhotoCopies(onDeleted = { id -> galleryBecomes(stored.filter { it.id != id }) }) { id, place -> galleryBecomes(stored + wire(id, place.name)) }
     private val continuations = ContinuationStore(FakeEditDraftDao(), copies) { false }
     private val media = FakeMediaDao()
+    private val shownVersions = FakeShownVersionDao()
     private val draft = EditDraft(MediaId(7), original.contentUri, 400, 300, EditOperation.Crop(CropFrame(0f, 0f, 0.5f, 0.5f)))
+
+    @Test
+    fun aCopyThatTheGalleryNeverListsDoesNotHoldTheSaveUp() = runTest {
+        val unlisted = FakePhotoCopies()
+        assertTrue(saver(copies = unlisted).save(draft))
+        assertTrue(unlisted.all.values.single().isPublished)
+    }
+
+    @Test
+    fun aNewEditAfterAnUndoReplacesTheUndoneOnes() = runTest {
+        galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(9, "IMG_7_edit2.jpg"), wire(10, "IMG_7_edit3.jpg")))
+        shownVersions.put(ShownVersionRow(7, edit = 1))
+        val fromTheFirstEdit = draft.copy(contentUri = "content://media/external/images/media/8")
+        continuations.begin(fromTheFirstEdit)
+        assertTrue(saver().save(fromTheFirstEdit))
+        runCurrent()
+        assertEquals("IMG_7_edit4.jpg", copies.all.values.single().place.name)
+        assertEquals(listOf(9L, 10L), copies.deleted.map { it.substringAfterLast('/').toLong() })
+        assertEquals(setOf(7L, 8L, 100L), media.observeAll().first().map { it.id }.toSet())
+        assertEquals(emptyList(), shownVersions.observeAll().first())
+    }
+
+    @Test
+    fun aSaveThatEndedAfterPublishingStillRemovesTheUndoneEdits() = runTest {
+        val copy = checkNotNull(copies.create(CopyPlace(null, "DCIM/", "IMG_7_edit2.jpg")))
+        copies.publish(copy)
+        galleryBecomes(listOf(original, wire(8, "IMG_7_edit1.jpg"), wire(100, "IMG_7_edit2.jpg")))
+        shownVersions.put(ShownVersionRow(7, edit = 0))
+        assertTrue(saver().wasSavedBefore(draft.copy(copy = copy)))
+        assertEquals(listOf("content://media/external/images/media/8"), copies.deleted.toList())
+        assertEquals(emptyList(), shownVersions.observeAll().first())
+    }
 
     @Test
     fun aSavedCopyIsPublishedNotedAndInTheTable() = runTest {
@@ -83,11 +119,17 @@ class EditSaverTest {
         assertTrue(published.all.values.single().isPublished)
     }
 
+    private fun galleryBecomes(photos: List<MediaWire>) {
+        stored = photos
+        gallery.publish(photos)
+    }
+
     private fun TestScope.saver(source: MediaSource = gallery, copies: PhotoCopies = this@EditSaverTest.copies): EditSaver {
         val indexer = MediaIndexer(source, media, FakePermissionStatus(Access.Granted), StandardTestDispatcher(testScheduler), backgroundScope) { false }
         indexer.ensureStarted()
         runCurrent()
-        return EditSaver(continuations, copies, MediaRepository(media, indexer) { false })
+        val repository = MediaRepository(media, shownVersions, indexer) { false }
+        return EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository) { false })
     }
 
     private fun wire(id: Long, name: String) =

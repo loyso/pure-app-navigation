@@ -52,6 +52,7 @@ development.
 |---|---|---|
 | Where the user is | the list of routes | Android, as saved instance state |
 | The photos | a Room table | the database file |
+| The version shown after an undo | a Room table | the database file |
 | An unfinished crop | a Room table | the database file, while the editor is on the back stack |
 
 Screens are not saved. They are built again from the route and the database. `rememberNavBackStack` serializes the

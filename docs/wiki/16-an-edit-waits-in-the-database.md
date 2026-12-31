@@ -85,9 +85,29 @@ Cancel works during a save, too. It takes the editor off the back stack, so the 
 After publishing, the editor waits until the new picture is in the app's table. Without that, the photo would come
 back uncropped and change a moment later.
 
+## Undo and redo
+
+Every version of an edited photo is still a file. So **undo deletes nothing. It only shows the version below,** and
+redo shows the one above. The buttons appear when a photo has more than one version.
+
+The app stores which version is shown in a table called `shown_version`. It has a row only for a photo with something
+undone. Without a row, the newest version is shown. The row is the app's own memory: other galleries show every file, and
+after a new installation the newest version is back.
+
+A new edit after an undo replaces the undone versions, as in any editor. Their files are deleted, but **only after the
+new copy is published**. These steps belong to the end of a save. If the process ends between them, the editor finds a
+published copy at the next start and does them again.
+
+| Undone version | After a new edit |
+|---|---|
+| written by this installation of the app | deleted |
+| written before the app was installed again | stays below the new one, because Android doesn't let the app delete it |
+
+The original isn't an edit, so it is never deleted.
+
 ## What the copy is made of
 
-- **A second crop starts from the first one.** Each version is the one before it plus one operation.
+- **A second crop starts from the version on the screen.** Each version is the one it started from plus one operation.
 - **The crop follows what people see.** Android's decoder turns the photo upright before it crops, so the copy needs no
   rotation note.
 - **The date moves with the picture,** so other galleries sort the copy beside its original. The place where it was taken
@@ -112,8 +132,10 @@ back uncropped and change a moment later.
   Cancel, Back, a link and a fresh start each delete the draft.
 - Saving: each step fails once, the process ends before and after publishing, and Cancel comes in the middle.
 - The copy itself, with Android's real decoder on a computer: the right half, the date, and a photo that lies on its side.
-- **Not checked yet, all on a phone:** a real kill during a crop or a save, the sorting in other galleries, very large
-  photos, and a drag beside the back swipe.
+- Undo and redo: both ends of the stack, a full database, a new edit after an undo, and a process that ends before the
+  undone files are deleted.
+- **Not checked yet, all on a phone:** a real kill during a save, the sorting in other galleries, very large
+  photos, a drag beside the back swipe, and deleting edits after a new installation.
 - **Missing:** the frame can't be moved with a screen reader. It only says how large the kept part is.
 
 ## Where it lives
@@ -123,9 +145,11 @@ back uncropped and change a moment later.
 | Reading and writing drafts | `core/data/.../ContinuationStore.kt`, `core/data/.../EditDraft.kt` |
 | The table | `core/db/.../EditDraftRow.kt`, `core/db/.../EditDraftDao.kt` |
 | Saving in steps | `core/data/.../EditSaver.kt`, `core/data/.../PhotoCopies.kt` |
+| Undo and redo | `core/data/.../EditHistory.kt`, `core/data/.../EditStack.kt` |
+| The version to show | `core/db/.../ShownVersionRow.kt`, `core/db/.../ShownVersionDao.kt` |
 | Writing the picture | `app/.../media/MediaStorePhotoCopies.kt` |
 | The kinds of edits | `core/model/.../EditOperation.kt` |
 | The frame and its rules | `core/model/.../CropFrame.kt` |
 | Watching the back stack | `app/.../App.kt`, `app/.../MainActivity.kt` |
 | The editor | `app/.../editor/` |
-| The button | `app/.../viewer/EditButton.kt` |
+| The buttons on the photo | `app/.../viewer/EditBar.kt` |

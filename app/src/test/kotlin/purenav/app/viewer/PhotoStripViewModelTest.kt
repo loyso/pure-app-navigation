@@ -5,8 +5,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -17,6 +16,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import purenav.core.data.Access
+import purenav.core.data.EditHistory
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
 import purenav.core.model.MediaId
@@ -25,6 +25,7 @@ import purenav.core.nav.Route
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PhotoStripViewModelTest {
@@ -40,6 +41,22 @@ class PhotoStripViewModelTest {
     @AfterTest
     fun resetMain() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun undoAndRedoStepThroughTheVersionsOfThePhotoOnTop() = runTest(main) {
+        val names = listOf("IMG_1.jpg", "IMG_1_edit1.jpg", "IMG_1_edit2.jpg")
+        gallery.publish(photos(1, 2, 3).zip(names) { photo, name -> photo.copy(displayName = name, folder = "DCIM/") })
+        val vm = viewModel(first = 1)
+        collect(vm)
+        runCurrent()
+        assertEquals(2, vm.state.value.shown?.version)
+        repeat(3) { vm.onUndo() }
+        runCurrent()
+        assertEquals(0, vm.state.value.shown?.version)
+        vm.onRedo()
+        runCurrent()
+        assertEquals(1, vm.state.value.shown?.version)
     }
 
     @Test
@@ -87,7 +104,7 @@ class PhotoStripViewModelTest {
         vm.onShown(MediaId(9))
         runCurrent()
         assertEquals(ids(9), seen.last())
-        assertFalse(vm.state.value.isStored)
+        assertNull(vm.state.value.shown)
     }
 
     @Test
@@ -95,19 +112,21 @@ class PhotoStripViewModelTest {
         val vm = viewModel(first = 2)
         collect(vm)
         runCurrent()
-        assertFalse(vm.state.value.isStored)
+        assertNull(vm.state.value.shown)
         gallery.publish(photos(1, 2))
         runCurrent()
-        assertTrue(vm.state.value.isStored)
+        assertEquals(MediaId(2), vm.state.value.shown?.id)
         permissions.set(Access.NeedsPermission)
         runCurrent()
-        assertFalse(vm.state.value.isStored)
+        assertNull(vm.state.value.shown)
     }
 
     private fun TestScope.viewModel(first: Long): PhotoStripViewModel {
         val dao = FakeMediaDao()
         val indexer = MediaIndexer(gallery, dao, permissions, main, backgroundScope) { it is SQLException }
-        return PhotoStripViewModel(Route.Viewer(MediaId(first)), MediaRepository(dao, indexer) { it is SQLException }, permissions)
+        val shownVersions = FakeShownVersionDao()
+        val repository = MediaRepository(dao, shownVersions, indexer) { it is SQLException }
+        return PhotoStripViewModel(Route.Viewer(MediaId(first)), repository, permissions, EditHistory(shownVersions, repository) { it is SQLException })
     }
 
     private fun TestScope.collect(vm: PhotoStripViewModel): List<List<MediaId>> {

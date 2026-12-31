@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import purenav.core.db.MediaDao
 import purenav.core.db.toRow
@@ -24,6 +24,7 @@ class MediaIndexer(
 ) {
     private var job: Job? = null
     private val lastIndex = MutableStateFlow<Access?>(null)
+    private val reads = MutableStateFlow(0)
     private val lastFailure = MutableStateFlow<IndexFailure?>(null)
 
     val indexedWith: StateFlow<Access?> = lastIndex.asStateFlow()
@@ -38,6 +39,7 @@ class MediaIndexer(
                 is GalleryRead.Complete -> store(read.photos)
                 GalleryRead.Failed -> lastFailure.value = IndexFailure.Reading
             }
+            reads.update { it + 1 }
         }
     }.also { job = it }
 
@@ -49,10 +51,16 @@ class MediaIndexer(
     suspend fun awaitStored(id: Long) {
         if (permissions.access.value == Access.NeedsPermission) return
         ensureStarted()
-        refresh()
-        val row = dao.observe(id).catch { error -> if (isDatabaseError(error)) emit(null) else throw error }
-        combine(row, failure) { stored, failure -> stored != null || failure != null }.first { it }
+        repeat(READS_UNTIL_A_FRESH_ONE) {
+            if (isStored(id)) return
+            val before = reads.value
+            refresh()
+            reads.first { it != before }
+        }
     }
+
+    private suspend fun isStored(id: Long): Boolean =
+        dao.observe(id).catch { error -> if (isDatabaseError(error)) emit(null) else throw error }.first() != null
 
     private suspend fun store(photos: List<MediaWire>) {
         val rows = photos.map(MediaWire::toRow)
@@ -65,5 +73,9 @@ class MediaIndexer(
         }
         lastIndex.value = permissions.access.value
         lastFailure.value = null
+    }
+
+    private companion object {
+        const val READS_UNTIL_A_FRESH_ONE = 2
     }
 }

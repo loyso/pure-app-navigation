@@ -41,12 +41,14 @@ import purenav.core.data.PermissionStatus
 import purenav.core.data.ThumbnailSizeSetting
 import purenav.core.db.EditDraftDao
 import purenav.core.db.MediaDao
+import purenav.core.db.ShownVersionDao
 import purenav.core.model.MediaWire
 import purenav.core.model.ThumbnailSize
 import purenav.core.testing.FakeEditDraftDao
 import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
+import purenav.core.testing.FakeShownVersionDao
 import purenav.core.testing.FakeThumbnailSizeSetting
 
 @HiltAndroidTest
@@ -72,6 +74,9 @@ class WikiPicturesTest {
 
     @BindValue
     val sizes: ThumbnailSizeSetting = FakeThumbnailSizeSetting()
+
+    @BindValue
+    val shownVersions: ShownVersionDao = FakeShownVersionDao()
 
     @BindValue
     val drafts: EditDraftDao = FakeEditDraftDao()

@@ -18,6 +18,7 @@ import purenav.core.data.Access
 import purenav.core.data.ContinuationStore
 import purenav.core.data.CopyPlace
 import purenav.core.data.EditDraft
+import purenav.core.data.EditHistory
 import purenav.core.data.EditSaver
 import purenav.core.data.MediaIndexer
 import purenav.core.data.MediaRepository
@@ -31,6 +32,7 @@ import purenav.core.testing.FakeMediaDao
 import purenav.core.testing.FakeMediaSource
 import purenav.core.testing.FakePermissionStatus
 import purenav.core.testing.FakePhotoCopies
+import purenav.core.testing.FakeShownVersionDao
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorViewModelTest {
@@ -38,6 +40,7 @@ class EditorViewModelTest {
     private val gallery = FakeMediaSource(listOf(MediaWire(7, URI, 400, 300, 0, 0, "image/jpeg", null, "IMG_7.jpg", "DCIM/")))
     private val drafts = FakeEditDraftDao()
     private val copies = FakePhotoCopies()
+    private val shownVersions = FakeShownVersionDao()
     private val continuations = ContinuationStore(drafts, copies) { it is SQLException }
     private val moved = CropFrame(0.1f, 0.2f, 0.9f, 0.8f)
 
@@ -148,11 +151,11 @@ class EditorViewModelTest {
     private fun draft(frame: CropFrame) = EditDraft(MediaId(7), URI, 400, 300, EditOperation.Crop(frame))
 
     private fun TestScope.viewModel(photo: Long = 7, repository: MediaRepository = repository()) =
-        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository, EditSaver(continuations, copies, repository))
+        EditorViewModel(Route.Editor(MediaId(photo)), continuations, repository, EditSaver(continuations, copies, repository, EditHistory(shownVersions, repository) { it is SQLException }))
 
     private fun TestScope.repository(): MediaRepository {
         val dao = FakeMediaDao()
-        return MediaRepository(dao, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }) { it is SQLException }
+        return MediaRepository(dao, shownVersions, MediaIndexer(gallery, dao, FakePermissionStatus(Access.Granted), main, backgroundScope) { it is SQLException }) { it is SQLException }
     }
 
     private companion object {

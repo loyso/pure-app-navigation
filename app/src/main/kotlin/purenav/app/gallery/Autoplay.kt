@@ -18,31 +18,34 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import purenav.app.playback.Playback
+import purenav.app.playback.Showing
 import purenav.core.data.VideoInSight
 import purenav.core.data.keeps
 import purenav.core.data.nextToPlay
 import purenav.core.model.MediaData
 
 @Composable
-fun AutoplayViewModel.playbackIn(gridState: LazyGridState, items: List<MediaData>, isAtRest: Boolean): Playback? {
+fun AutoplayViewModel.playbackIn(gridState: LazyGridState, items: List<MediaData>, isAtRest: Boolean): Showing? {
     val activity = LocalActivity.current as ComponentActivity
     val isOn by isOn.collectAsStateWithLifecycle()
     val latest by rememberUpdatedState(items)
     LifecycleStartEffect(this, lifecycleOwner = activity) {
-        onStopOrDispose { if (!activity.isChangingConfigurations) stop() }
+        onStopOrDispose { if (!activity.isChangingConfigurations) leave() }
     }
     LaunchedEffect(this, gridState, isOn, isAtRest) {
         when {
             !isOn -> stop()
-            !isAtRest -> pause()
+            !isAtRest -> {
+                hold()
+                takeOver { contentUri -> latest.any { it.contentUri == contentUri } }
+            }
             else -> activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 resume()
                 followTheGrid(gridState) { latest }
             }
         }
     }
-    return playing?.takeIf { isOn && isAtRest }
+    return playing?.run { Showing(contentUri, player.takeIf { isOn && isAtRest }, lastFrame) }
 }
 
 private suspend fun AutoplayViewModel.followTheGrid(gridState: LazyGridState, items: () -> List<MediaData>) = coroutineScope {

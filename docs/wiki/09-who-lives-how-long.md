@@ -103,7 +103,8 @@ grid borrows a player for the cell that plays. The visit to the photo screen bor
 
 - **At the limit, a new borrower gets the player that was lent first.** It is the same object with another video in it, so no second
   player is made. The old borrower hears about it, with the position, before the video changes.
-- **A video that is already playing goes on.** If the next borrower asks for the same video, the player moves with everything in it.
+- **A video that is already playing goes on.** If the next borrower asks for the same video, the player moves with everything in it: the place,
+  the frame on the screen, and whether it was playing. So a video goes from its cell to the photo screen and back without a second player.
 - **A borrower has one player at most.**
 
 `Players` lives as long as the Activity and its rebuilt versions, and whoever needs it gets it through the constructor. It isn't a
@@ -112,7 +113,8 @@ global object. The limit is a number in one place, so two players at once are a 
 The visit gives its player back, and the player is released, when:
 
 - the swipe stops on another photo or video,
-- the user goes back. The video pauses at once, and the player goes after the flight, because releasing it takes time on the thread that draws,
+- the user goes back and the grid doesn't play videos. The video pauses at once, and the player goes after the flight, because releasing
+  it takes time on the thread that draws. If the grid plays videos, it takes the player at the start of the flight instead,
 - the app goes to the background,
 - the video is deleted, or the access to it is taken away.
 
@@ -196,7 +198,7 @@ takes longer.** One number tells the two apart.
 - Each photo of a visit gets one view model, and the one before it has stopped working by then.
   After going back, none is left.
 - The player, with a stand-in for it: made for a video and not for a photo, released in each case above, one at a
-  time, still playing after a rebuild, and paused at the same place after the background.
+  time, still playing after a rebuild, and paused at the same place after the background. On the way from the grid and back it stays the same player.
 - The owner of the players, with limits of one and two: who gets a player, who loses one, and what goes on playing.
 - The bars of the time line were measured once, in the real app on a simulated Android. Every view
   model reported its birth and its end during that visit.
@@ -214,7 +216,8 @@ takes longer.** One number tells the two apart.
 | Handing over the route | `app/.../viewer/ViewerScreen.kt`, `app/.../viewer/ViewerViewModel.kt` |
 | The owner of the players | `app/.../playback/Players.kt`, `app/.../di/PlayersModule.kt` |
 | What the visit remembers of a video | `app/.../viewer/PlaybackViewModel.kt` |
-| When a page gets the player | `app/.../viewer/PlayerOf.kt` |
+| When a page gets the player | `app/.../viewer/ShowingOf.kt` |
+| A video with its player, its last frame, and whether it goes on after a flight | `app/.../playback/Playback.kt` |
 | How a player is made | `app/.../di/PlayerModule.kt` |
 | The window | `app/.../MainActivity.kt` |
 | The test of the whole set | `app/.../di/AppGraphTest.kt` |

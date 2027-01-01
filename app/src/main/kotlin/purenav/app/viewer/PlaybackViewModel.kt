@@ -1,7 +1,7 @@
 package purenav.app.viewer
 
 import android.os.Bundle
-import androidx.core.os.bundleOf
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,7 +40,14 @@ class PlaybackViewModel @Inject constructor(
     private var left: Place? = saved.get<Bundle>(PLACE)?.let { Place(it.getString(VIDEO).orEmpty(), it.getLong(POSITION)) }
 
     init {
-        saved.setSavedStateProvider(PLACE) { bundleOf(VIDEO to place()?.contentUri, POSITION to place()?.positionMs) }
+        saved.setSavedStateProvider(PLACE) {
+            Bundle().apply {
+                place()?.let {
+                    putString(VIDEO, it.contentUri)
+                    putLong(POSITION, it.positionMs)
+                }
+            }
+        }
         viewModelScope.launch {
             settings.settings.map { it.sound }.distinctUntilChanged().collect {
                 sound = it
@@ -50,19 +57,28 @@ class PlaybackViewModel @Inject constructor(
     }
 
     fun open(contentUri: String) {
-        if (current.value?.contentUri == contentUri) return
+        if (current.value?.contentUri == contentUri) {
+            current.value?.goOn()
+            return
+        }
         val start = left?.takeIf { it.contentUri == contentUri }?.positionMs ?: 0
-        val player = players.lend(borrower, contentUri, start)
-        player.setSound(sound)
-        current.value = Playback(contentUri, player)
+        current.value = players.lend(borrower, contentUri, start).apply {
+            player.setSound(sound)
+            goOn()
+        }
     }
+
+    fun lastFrameOf(contentUri: String): ImageBitmap? = players.lent.find { it.contentUri == contentUri }?.lastFrame
 
     fun onSwitchSound() {
         viewModelScope.launch { settings.change { it.copy(sound = !it.sound) } }
     }
 
-    fun pause() {
-        current.value?.player?.pause()
+    fun hold(lastFrame: ImageBitmap?) {
+        current.value?.run {
+            keepFrame { lastFrame }
+            hold()
+        }
     }
 
     fun close(contentUri: String) {

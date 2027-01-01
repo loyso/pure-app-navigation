@@ -30,6 +30,7 @@ import purenav.app.di.DatabaseModule
 import purenav.app.di.SourceModule
 import purenav.app.testing.PicturesRule
 import purenav.app.testing.inMemoryDatabase
+import purenav.app.testing.refuseWhatWasAsked
 import purenav.core.data.MediaSource
 import purenav.core.db.PureDatabase
 import purenav.core.model.MediaWire
@@ -102,8 +103,7 @@ class AccessFlowTest {
         scenario.onActivity { activity ->
             shadowOf(activity.packageManager).setShouldShowRequestPermissionRationale(Manifest.permission.READ_MEDIA_IMAGES, rationaleAfter)
             ReflectionHelpers.setField(Activity::class.java, activity, "mHasCurrentPermissionsRequest", false)
-            val asked = shadowOf(activity).lastRequestedPermission
-            activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, IntArray(asked.requestedPermissions.size) { -1 })
+            activity.refuseWhatWasAsked()
         }
         compose.waitForIdle()
     }

@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -42,6 +43,10 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
     private var underway by mutableStateOf<Flight?>(null)
     private val pictures = mutableMapOf<MediaId, Painter>()
 
+    val isUnderway: Boolean get() = underway != null
+
+    fun isLeaving(new: ThumbnailSize): Boolean = isUnderway || new != size
+
     fun show(id: MediaId, picture: Painter) {
         pictures[id] = picture
     }
@@ -63,7 +68,7 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
         }
     }
 
-    fun ContentDrawScope.drawPhotos(items: List<MediaData>, gap: Float, empty: Color, isOpening: Boolean) {
+    fun ContentDrawScope.drawPhotos(items: List<MediaData>, gap: Float, empty: Color, isOpening: Boolean, frameOf: (MediaData) -> Painter?) {
         val flight = underway
         val cells = cells()
         if (flight == null || cells == null) return drawContent()
@@ -71,7 +76,7 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
             val media = items.getOrNull(index) ?: continue
             val photo = flight.place(index, cells).translate(0f, topOfGrid()).deflate(gap)
             val drawnByTheOpening = isOpening && index == flight.opened
-            if (!drawnByTheOpening && photo.overlaps(size.toRect())) drawPhoto(pictures[media.id], photo, empty)
+            if (!drawnByTheOpening && photo.overlaps(size.toRect())) drawPhoto(frameOf(media) ?: pictures[media.id], photo, empty)
         }
     }
 
@@ -112,11 +117,11 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
     fun isOnItsWayOut(index: Int): Boolean = underway?.let { it.isTouchedWithoutCell && it.touched == index } == true
 
     @Composable
-    fun TouchedOnItsWayOut(items: List<MediaData>, gap: Float, photo: @Composable (MediaData, Painter, Modifier) -> Unit) {
+    fun TouchedOnItsWayOut(items: List<MediaData>, gap: Float, frameOf: (MediaData) -> Painter?, photo: @Composable (MediaData, Painter, Modifier) -> Unit) {
         val flight = underway?.takeIf { it.isTouchedWithoutCell } ?: return
         val index = flight.touched ?: return
         val media = items.getOrNull(index) ?: return
-        val picture = pictures[media.id] ?: return
+        val picture = frameOf(media) ?: pictures[media.id] ?: return
         photo(media, picture, Modifier.layout { measurable, constraints ->
             val seen = cells()?.let { flight.place(index, it).translate(0f, topOfGrid()).deflate(gap) } ?: Rect.Zero
             val placed = measurable.measure(Constraints.fixed(seen.width.roundToInt(), seen.height.roundToInt()))
@@ -185,13 +190,13 @@ class GridFlight(private val gridState: LazyGridState, private var size: Thumbna
     }
 }
 
-private fun DrawScope.drawPhoto(picture: Painter?, place: Rect, empty: Color) {
-    if (picture == null) return drawRect(empty, place.topLeft, place.size)
+private fun DrawScope.drawPhoto(picture: Painter?, place: Rect, empty: Color) =
+    if (picture == null) drawRect(empty, place.topLeft, place.size) else drawPhoto(picture, place)
+
+fun DrawScope.drawPhoto(picture: Painter, place: Rect) {
     val natural = picture.intrinsicSize.takeIf { it.isSpecified } ?: place.size
     val whole = natural * ContentScale.Crop.computeScaleFactor(natural, place.size)
     clipRect(place.left, place.top, place.right, place.bottom) {
         translate(place.center.x - whole.width / 2, place.center.y - whole.height / 2) { with(picture) { draw(whole) } }
     }
 }
-
-private fun Size.toRect() = Rect(Offset.Zero, this)

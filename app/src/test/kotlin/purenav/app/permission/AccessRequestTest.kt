@@ -11,6 +11,7 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import purenav.app.testing.refuseWhatWasAsked
 
 @RunWith(RobolectricTestRunner::class)
 class AccessRequestTest {
@@ -50,10 +51,7 @@ class AccessRequestTest {
     }
 
     private fun answer() {
-        val asked = shadowOf(compose.activity).lastRequestedPermission
-        compose.runOnUiThread {
-            compose.activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, IntArray(asked.requestedPermissions.size) { -1 })
-        }
+        compose.runOnUiThread { compose.activity.refuseWhatWasAsked() }
         compose.waitForIdle()
     }
 }

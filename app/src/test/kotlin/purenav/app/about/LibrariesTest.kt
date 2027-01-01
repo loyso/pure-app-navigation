@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LibrariesTest {
-    private val shipped = System.getProperty("shipped.groups").split(',')
+    private val shipped = checkNotNull(System.getProperty("shipped.groups")).split(',')
 
     @Test
     fun everyLibraryInTheReleaseIsOnThePageAndNothingElse() {

@@ -3,6 +3,7 @@ package purenav.app.gallery
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.PlaybackException
@@ -13,6 +14,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import purenav.app.playback.AutoplayCondition
 import purenav.app.playback.Borrower
 import purenav.app.playback.Playback
@@ -65,22 +68,44 @@ class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: Aut
     fun play(contentUri: String) {
         if (playing?.contentUri == contentUri) {
             playing?.player?.seekTo(0)
+            resume()
         } else {
             val start = left?.takeIf { it.contentUri == contentUri }?.positionMs ?: 0
-            val player = players.lend(borrower, contentUri, start)
+            borrow(contentUri, start)
+            resume()
+        }
+    }
+
+    fun takeOver(isInTheGrid: (contentUri: String) -> Boolean) {
+        if (playing != null) return
+        val shown = players.lent.find { isInTheGrid(it.contentUri) } ?: return
+        if (shown.player.playbackState == Player.STATE_ENDED) left = null else borrow(shown.contentUri, startMs = 0)
+    }
+
+    private fun borrow(contentUri: String, startMs: Long) {
+        playing = players.lend(borrower, contentUri, startMs).apply {
             player.setSound(false)
             player.addListener(listener)
-            playing = Playback(contentUri, player)
         }
-        resume()
+    }
+
+    fun keepFrame(copy: () -> ImageBitmap?) {
+        playing?.keepFrame(copy)
     }
 
     fun resume() {
-        playing?.player?.play()
+        playing?.play()
     }
 
-    fun pause() {
-        playing?.player?.pause()
+    fun hold() {
+        playing?.hold()
+    }
+
+    fun leave() {
+        viewModelScope.launch {
+            yield()
+            stop()
+        }
     }
 
     fun stop() = players.giveBack(borrower)

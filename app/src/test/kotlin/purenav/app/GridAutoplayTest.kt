@@ -124,16 +124,6 @@ class GridAutoplayTest {
     }
 
     @Test
-    fun thePlayingVideoOpensPaused() {
-        open()
-        compose.onNodeWithContentDescription("Video 99, 1 minute, 5 seconds").performClick()
-        await("Video 99, 160 × 90")
-        compose.waitForIdle()
-        assertEquals(listOf(false), players.filterNot { it.isReleased }.map { it.playWhenReady })
-        assertEquals(1f, players.last().volume)
-    }
-
-    @Test
     fun inTheBackgroundNoPlayerIsHeld() {
         val app = open()
         app.pause().stop()

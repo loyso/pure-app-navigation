@@ -249,7 +249,8 @@ One pure function picks the next video, and another says whether the current one
   it, with the surface the video is drawn on, though it is off the screen. So nothing flashes when it returns.
 - **After a longer look elsewhere it wins again.** If it can start when the grid comes to rest, it goes on from its place, before any video above it.
 
-A video that can't be played is skipped. A screen on top pauses the grid, and the background takes the player away.
+A video that can't be played is skipped until the grid is opened again, because the cause may be gone by then, like
+another app that held the decoder. A screen on top pauses the grid, and the background takes the player away.
 
 **The playing cell has a mute button, and it is the same switch as on the photo screen.** It starts muted. The button looks small, but it
 takes touches on the 48 dp that Material asks for, and the rest of the cell still opens the video.

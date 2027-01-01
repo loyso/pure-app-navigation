@@ -1,6 +1,7 @@
 package purenav.app
 
 import android.content.Intent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.hasContentDescription
@@ -10,7 +11,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -156,6 +161,57 @@ class GridAutoplayTest {
     }
 
     @Test
+    fun backAtTheTopTheTopVideoStarts() {
+        open()
+        scrollTo(80)
+        compose.mainClock.advanceTimeBy(1_100)
+        compose.waitForIdle()
+        assertPlays(15)
+        scrollTo(0)
+        compose.mainClock.advanceTimeBy(1_100)
+        compose.waitForIdle()
+        assertPlays(99)
+    }
+
+    @Test
+    fun aTopVideoUnderTheStatusBarStartsOnceTwoThirdsOfItAreFree() {
+        val app = open()
+        val bar = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 50, 0, 0)).build()
+        compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(app.get().window.decorView, bar) }
+        scrollTo(80)
+        compose.mainClock.advanceTimeBy(1_100)
+        compose.waitForIdle()
+        assertPlays(15)
+        compose.mainClock.autoAdvance = false
+        scrollTo(0)
+        scrollBy(50f)
+        compose.mainClock.autoAdvance = true
+        compose.mainClock.advanceTimeBy(1_100)
+        compose.waitForIdle()
+        assertTrue(players.last().isReleased)
+        scrollBy(-25f)
+        compose.waitForIdle()
+        assertPlays(99)
+    }
+
+    @Test
+    fun aVideoThatCouldNotBePlayedGetsAnotherChanceAfterAPhoto() {
+        val app = open()
+        compose.runOnUiThread { players.single().fail() }
+        compose.waitForIdle()
+        assertPlays(98)
+        compose.onNodeWithContentDescription("Photo 100").performClick()
+        await("Photo 100, 100 × 100")
+        compose.waitForIdle()
+        compose.runOnUiThread { app.get().onBackPressedDispatcher.onBackPressed() }
+        await("Photo 100")
+        compose.waitForIdle()
+        assertPlays(98)
+        end()
+        assertPlays(99)
+    }
+
+    @Test
     fun aPhotoPausesTheGridAndBackGoesOn() {
         val app = open()
         players.single().seekToOnTheMainThread(42_000)
@@ -235,6 +291,10 @@ class GridAutoplayTest {
 
     private fun scrollTo(index: Int) {
         compose.onNode(hasScrollToIndexAction()).performScrollToIndex(index)
+    }
+
+    private fun scrollBy(pixels: Float) {
+        compose.onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> assertTrue(scroll(0f, pixels)) }
     }
 
     private fun FakePlayer.seekToOnTheMainThread(positionMs: Long) = compose.runOnUiThread { seekTo(positionMs) }

@@ -45,6 +45,20 @@ class AutoplayTest {
         assertEquals(listOf(true, true, true, false, true, true), shares.map { listOf(seen(1, it), seen(2, 1f)).keeps(MediaId(1)) })
     }
 
+    @Test
+    fun backAtTheTopTheTopVideoStartsWhenTheEarlierOneIsAlmostGone() {
+        val top = listOf(seen(1, 1f), seen(2, 1f), seen(3, 0.3f))
+        assertEquals(false to MediaId(1), top.keeps(MediaId(3)) to top.next(interrupted = 3))
+    }
+
+    @Test
+    fun backAtTheTopTheEarlierVideoEndsAndTheRoundReachesTheTopVideo() {
+        val top = listOf(seen(1, 1f), seen(2, 1f), seen(3, 1f), seen(4, 0.5f))
+        val round = generateSequence(2L) { top.next(after = it)?.value }.take(5).toList()
+        assertEquals(listOf(2L, 3L, 1L, 2L, 3L), round)
+        assertEquals(MediaId(1), top.next(after = 4))
+    }
+
     private fun List<VideoInSight>.next(after: Long? = null, interrupted: Long? = null) = nextToPlay(after?.let(::MediaId), interrupted?.let(::MediaId))
 
     private fun seen(id: Long, visible: Float) = VideoInSight(MediaId(id), visible)

@@ -130,6 +130,10 @@ class AutoplayViewModel @Inject constructor(
         playing?.play()
     }
 
+    fun giveAllAChance() {
+        unplayable = emptySet()
+    }
+
     fun hold() {
         playing?.hold()
     }

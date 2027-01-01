@@ -40,6 +40,7 @@ fun AutoplayViewModel.playbackIn(gridState: LazyGridState, items: List<MediaData
                 takeOver { contentUri -> latest.any { it.contentUri == contentUri } }
             }
             else -> activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                giveAllAChance()
                 resume()
                 followTheGrid(gridState) { latest }
             }

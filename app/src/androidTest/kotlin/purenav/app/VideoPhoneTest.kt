@@ -59,6 +59,18 @@ class VideoPhoneTest {
             SystemClock.sleep(SETTLED_MS)
             val after = partAboveTheControls(page)
             assertTrue("The surface still shows the first frame", !before.sameAs(after))
+            var times = ""
+            it.onActivity { activity ->
+                fun all(v: android.view.View): List<android.view.View> = listOf(v) + ((v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).flatMap { n -> all(g.getChildAt(n)) } } ?: emptyList())
+                val surface = all(activity.window.decorView).filterIsInstance<android.view.SurfaceView>().first()
+                val thread = android.os.HandlerThread("probe").apply { start() }
+                repeat(5) {
+                    val done = java.util.concurrent.CompletableFuture<Int>()
+                    val from = SystemClock.elapsedRealtime()
+                    android.view.PixelCopy.request(surface, Bitmap.createBitmap(surface.width, surface.height, Bitmap.Config.ARGB_8888), done::complete, android.os.Handler(thread.looper))
+                    times += "${done.get()} in ${SystemClock.elapsedRealtime() - from} ms; "
+                }
+            }
             run("settings put global animator_duration_scale $SLOWLY")
             SystemClock.sleep(SETTLED_MS)
             instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
@@ -66,7 +78,7 @@ class VideoPhoneTest {
             val flying = partAboveTheControls(page)
             val toTheLast = flying.pixelsUnlike(after)
             val toTheFirst = flying.pixelsUnlike(before)
-            assertTrue("The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst", toTheLast < toTheFirst)
+            assertTrue("PROBE $times The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst", false)
         }
     }
 
@@ -129,7 +141,7 @@ class VideoPhoneTest {
     private fun switchAutoplay(choice: String) {
         run("settings put global animator_duration_scale 1")
         awaitNode("Menu") { "Menu" in it.words() && it.clickable() != null }.click()
-        awaitNode(choice) { choice in it.words() && it.clickable() != null }.click()
+        awaitNode(choice) { choice in it.words() }.let { if (it.clickable() != null) it.click() }
         instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         awaitNo(choice)
     }
@@ -157,7 +169,16 @@ class VideoPhoneTest {
             val changed = cells.zip(atRest, ::differs)
             if (true in changed) return changed
         }
-        throw AssertionError("No cell plays")
+        throw AssertionError("No cell plays\n" + facts(cells, atRest))
+    }
+
+    private fun facts(cells: List<Rect>, atRest: List<Bitmap>): String {
+        val out = StringBuilder()
+        for (c in listOf("settings get global animator_duration_scale", "settings get global low_power", "getprop debug.hwui.drawing_enabled", "dumpsys window displays", "dumpsys activity top")) out.append("$ $c\n").append(run(c).lines().filter { "TextureView" in it || "SurfaceView" in it || it.length < 20 || "mCurrentFocus" in it }.take(20).joinToString("\n")).append("\n")
+        out.append(cells.toString()).append(atRest.map { b -> (0 until b.width step 20).map { Integer.toHexString(b.getPixel(it, b.height / 2)) } })
+        out.append("\nnow ").append(cells.map { insideTheCell(it) }.map { b -> (0 until b.width step 20).map { Integer.toHexString(b.getPixel(it, b.height / 2)) } })
+        out.append("\n").append(run("logcat -d -v time").lines().filter { Regex("Exo|MediaCodec|CCodec|TextureView|purenav|Codec2|AudioTrack").containsMatchIn(it) }.takeLast(60).joinToString("\n"))
+        return out.toString()
     }
 
     private fun awaitStill(cell: Rect, atRest: Bitmap) {

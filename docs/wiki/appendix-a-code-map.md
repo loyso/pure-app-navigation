@@ -253,10 +253,11 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `TransitionGoldenTest.kt` | the flight looks as it did, at eight moments | 11, 12 |
 | `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
 | `PhoneTest.kt`, in `app/src/androidTest` | a real photo on an emulated phone | 12 |
+| `VideoFlightTest.kt` | the way back starts with the frame on the screen and ends with the first one | 10 |
 | `VideoPhoneTest.kt` | a video from the grid to its end and back, on an emulator | 12 |
 
 A few files help the app's tests: `TestPhotos.kt` and `FakePhotos.kt` make photos, and
-`PicturesRule.kt` decides whether a picture can be opened. `InMemoryDatabase.kt`, here and in `core/data`, makes the database. For this book, `PaintedPhoto.kt` paints numbered
+`PicturesRule.kt` decides whether a picture can be opened. `SurfaceCopies.kt` decides what a copy of a video's surface shows. `InMemoryDatabase.kt`, here and in `core/data`, makes the database. For this book, `PaintedPhoto.kt` paints numbered
 photos and `Strip.kt` lays screens side by side.
 
 ## Around the code

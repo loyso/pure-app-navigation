@@ -104,7 +104,7 @@ class VideoPhoneTest {
                 val atRest = insideTheCell(cell)
                 switchAutoplay("On")
                 awaitAChange(listOf(cell), listOf(atRest))
-                val grid = await(name).scrollable()
+                val grid = awaitNode("a grid that scrolls") { it.isScrollable }
                 assertTrue(grid.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
                 SystemClock.sleep(A_MOMENT_MS)
                 assertTrue(grid.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD))
@@ -115,8 +115,6 @@ class VideoPhoneTest {
             (photos + long).forEach { resolver.delete(it, null, null) }
         }
     }
-
-    private fun AccessibilityNodeInfo.scrollable() = generateSequence(this) { it.parent }.first { it.isScrollable }
 
     private fun insertPhoto(): Uri {
         val values = ContentValues().apply {
@@ -129,8 +127,9 @@ class VideoPhoneTest {
     }
 
     private fun switchAutoplay(choice: String) {
-        await("Menu").click()
-        await(choice).click()
+        run("settings put global animator_duration_scale 1")
+        awaitNode("Menu") { "Menu" in it.words() && it.clickable() != null }.click()
+        awaitNode(choice) { choice in it.words() && it.clickable() != null }.click()
         instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         awaitNo(choice)
     }
@@ -183,17 +182,19 @@ class VideoPhoneTest {
     private fun run(command: String): String =
         ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
 
-    private fun await(text: String): AccessibilityNodeInfo {
+    private fun await(text: String) = awaitNode("\"$text\"") { text in it.words() }
+
+    private fun awaitNode(what: String, isIt: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
         val end = SystemClock.uptimeMillis() + PATIENCE_MS
         val seen = linkedSetOf<String>()
         while (SystemClock.uptimeMillis() < end) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
             val nodes = instrumentation.uiAutomation.rootInActiveWindow?.withAllBelow().orEmpty()
-            nodes.find { text in it.words() }?.let { return it }
+            nodes.find(isIt)?.let { return it }
             seen += nodes.flatMap { it.words() }.joinToString()
             SystemClock.sleep(POLL_MS)
         }
-        throw AssertionError("No \"$text\" on the screen, only:\n${seen.joinToString("\n")}")
+        throw AssertionError("No $what on the screen, only:\n${seen.joinToString("\n")}")
     }
 
     private fun AccessibilityNodeInfo.withAllBelow(): List<AccessibilityNodeInfo> = listOf(this) + (0 until childCount).mapNotNull(::getChild).flatMap { it.withAllBelow() }
@@ -201,8 +202,10 @@ class VideoPhoneTest {
     private fun AccessibilityNodeInfo.words() = listOfNotNull(contentDescription?.toString(), text?.toString())
 
     private fun AccessibilityNodeInfo.click() {
-        assertTrue(generateSequence(this) { it.parent }.first { it.isClickable }.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        assertTrue(checkNotNull(clickable()).performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
+
+    private fun AccessibilityNodeInfo.clickable() = generateSequence(this) { it.parent }.firstOrNull { it.isClickable }
 
     private fun AccessibilityNodeInfo.bounds() = Rect().also(::getBoundsInScreen)
 

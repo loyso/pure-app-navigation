@@ -3,6 +3,7 @@ package purenav.app.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -33,6 +34,7 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
             store.edit {
                 it[SIZE] = next.size.name
                 it[THEME] = next.theme.name
+                it[SOUND] = next.sound
                 next.language?.let { language -> it[LANGUAGE] = language.name }
             }
         } catch (_: IOException) {
@@ -43,11 +45,13 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
         size = ThumbnailSize.entries.find { it.name == this[SIZE] } ?: ThumbnailSize.Small,
         theme = ThemeChoice.entries.find { it.name == this[THEME] } ?: ThemeChoice.System,
         language = Language.entries.find { it.name == this[LANGUAGE] },
+        sound = this[SOUND] ?: true,
     )
 
     private companion object {
         val SIZE = stringPreferencesKey("thumbnail_size")
         val THEME = stringPreferencesKey("theme")
         val LANGUAGE = stringPreferencesKey("language")
+        val SOUND = booleanPreferencesKey("sound")
     }
 }

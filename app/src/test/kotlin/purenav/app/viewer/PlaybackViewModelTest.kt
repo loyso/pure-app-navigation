@@ -1,18 +1,22 @@
 package purenav.app.viewer
 
+import android.os.Looper
 import androidx.lifecycle.SavedStateHandle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import purenav.app.testing.FakePlayer
+import purenav.core.testing.FakeSettingsStore
 
 @RunWith(RobolectricTestRunner::class)
 class PlaybackViewModelTest {
     private val players = mutableListOf<FakePlayer>()
     private val saved = SavedStateHandle()
-    private val vm = PlaybackViewModel(saved) { FakePlayer().also { players += it } }
+    private val settings = FakeSettingsStore()
+    private val vm = PlaybackViewModel(saved, settings) { FakePlayer().also { players += it } }
 
     @Test
     fun aVideoOpensPausedAtItsStart() {
@@ -59,11 +63,31 @@ class PlaybackViewModelTest {
     }
 
     @Test
+    fun aMutedVideoLeavesTheSoundToOtherApps() {
+        vm.open(FIRST)
+        assertEquals(1f to true, players.last().run { volume to silencesOthers })
+        vm.onSwitchSound()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0f to false, players.last().run { volume to silencesOthers })
+        vm.onSwitchSound()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1f to true, players.last().run { volume to silencesOthers })
+    }
+
+    @Test
+    fun theNextVideoIsMutedToo() {
+        vm.onSwitchSound()
+        shadowOf(Looper.getMainLooper()).idle()
+        vm.open(FIRST)
+        assertEquals(0f to false, players.last().run { volume to silencesOthers })
+    }
+
+    @Test
     fun thePlaceSurvivesTheEndOfTheProcess() {
         vm.open(FIRST)
         players.last().seekTo(42_000)
         val restored = SavedStateHandle.createHandle(saved.savedStateProvider().saveState(), null)
-        PlaybackViewModel(restored) { FakePlayer().also { players += it } }.open(FIRST)
+        PlaybackViewModel(restored, settings) { FakePlayer().also { players += it } }.open(FIRST)
         assertEquals(42_000, players.last().currentPosition)
     }
 

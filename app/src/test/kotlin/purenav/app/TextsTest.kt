@@ -93,7 +93,7 @@ class TextsTest {
     @Test
     fun aVideoSpeaksTheUsersLanguage() {
         val player = FakePlayer().apply { setMediaItem(MediaItem.fromUri("content://media/external/video/media/3")); prepare() }
-        show { VideoPlayer(player) {} }
+        show { VideoPlayer(player, onSwitchSound = {}) {} }
         assertNoneIsFixed(except = setOf("00:00", "01:05", "0.0"))
     }
 

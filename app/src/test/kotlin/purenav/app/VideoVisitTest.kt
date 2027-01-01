@@ -123,6 +123,22 @@ class VideoVisitTest {
     }
 
     @Test
+    fun muteHoldsForTheNextVideoAndTheNextVisit() {
+        val app = onVideo3()
+        compose.onNodeWithContentDescription("Mute").performClick()
+        compose.onNodeWithContentDescription(VIDEO_3).performTouchInput { swipeLeft() }
+        await(VIDEO_2)
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Unmute").assertIsDisplayed()
+        compose.runOnUiThread { app.get().onBackPressedDispatcher.onBackPressed() }
+        await("Video 3, 1 minute, 5 seconds")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Video 3, 1 minute, 5 seconds").performClick()
+        await("Unmute")
+        assertEquals(0f, players.last().volume)
+    }
+
+    @Test
     fun turningThePhoneKeepsItPlaying() {
         val app = onVideo3()
         compose.onNodeWithContentDescription("Play").performClick()

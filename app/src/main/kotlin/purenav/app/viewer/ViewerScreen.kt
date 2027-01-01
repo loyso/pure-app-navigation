@@ -92,15 +92,15 @@ private fun PhotoPager(pages: List<MediaId>, current: MediaId, neighbours: Int, 
     }
     HorizontalPager(pager, beyondViewportPageCount = neighbours, userScrollEnabled = canSwipe, key = { pages[it].value }) { page ->
         val steps = remember(pages, page) { if (pages.size > 1) PhotoSteps(pages, page) { latestOnShowPhoto(it) } else null }
-        PhotoPage(Route.Viewer(pages[page]), isCurrent = pages[page] == current, steps) { playback.playerOf(it, isCurrent = pages[page] == current, isAtRest = canSwipe) }
+        PhotoPage(Route.Viewer(pages[page]), isCurrent = pages[page] == current, steps, playback::onSwitchSound) { playback.playerOf(it, isCurrent = pages[page] == current, isAtRest = canSwipe) }
     }
 }
 
 @Composable
-private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps?, playerOf: @Composable (MediaData) -> Player?) {
+private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit, playerOf: @Composable (MediaData) -> Player?) {
     key(photo.mediaId) {
         CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
-            Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps, playerOf)
+            Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps, onSwitchSound, playerOf)
         }
     }
 }
@@ -113,7 +113,7 @@ private fun isAtRest(): Boolean {
 }
 
 @Composable
-private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, playerOf: @Composable (MediaData) -> Player?) {
+private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit, playerOf: @Composable (MediaData) -> Player?) {
     val state by vm.state.collectAsStateWithLifecycle()
     val request = rememberAccessRequest(vm::onAccessAnswer)
     LifecycleResumeEffect(vm) {
@@ -125,6 +125,7 @@ private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, p
         flies = isCurrent,
         steps = steps,
         playerOf = playerOf,
+        onSwitchSound = onSwitchSound,
         onRequestAccess = request.ask,
         onOpenSettings = request.openSettings,
         onTryAgain = vm::onTryAgain,

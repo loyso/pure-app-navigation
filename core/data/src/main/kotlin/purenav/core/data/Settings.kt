@@ -9,6 +9,7 @@ data class Settings(
     val size: ThumbnailSize = ThumbnailSize.Small,
     val theme: ThemeChoice = ThemeChoice.System,
     val language: Language? = null,
+    val sound: Boolean = true,
 )
 
 interface SettingsStore {

@@ -2,6 +2,7 @@ package purenav.app.testing
 
 import android.os.Looper
 import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -18,6 +19,9 @@ class FakePlayer : SimpleBasePlayer(Looper.getMainLooper()) {
     private var state = State.Builder().setAvailableCommands(Player.Commands.Builder().addAllCommands().build()).build()
 
     var isReleased = false
+        private set
+
+    var silencesOthers = false
         private set
 
     val address: String get() = state.playlist.single().mediaItem.localConfiguration?.uri.toString()
@@ -43,6 +47,13 @@ class FakePlayer : SimpleBasePlayer(Looper.getMainLooper()) {
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int) = become {
         setContentPositionMs(if (positionMs == C.TIME_UNSET) 0 else positionMs)
+    }
+
+    override fun handleSetVolume(volume: Float, volumeOperationType: Int) = become { setVolume(volume) }
+
+    override fun handleSetAudioAttributes(audioAttributes: AudioAttributes, handleAudioFocus: Boolean) = become {
+        silencesOthers = handleAudioFocus
+        setAudioAttributes(audioAttributes)
     }
 
     override fun handleSetVideoOutput(videoOutput: Any) = become {}

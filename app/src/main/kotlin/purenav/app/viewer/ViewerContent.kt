@@ -1,8 +1,11 @@
 package purenav.app.viewer
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.media3.common.Player
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
@@ -34,32 +40,56 @@ fun ViewerContent(
     onPictureFailed: (MediaData) -> Unit,
     flies: Boolean = true,
     steps: PhotoSteps? = null,
+    playerOf: @Composable (MediaData) -> Player? = { null },
 ) {
     when (state) {
         ViewerUiState.Loading -> Message(stringResource(R.string.loading_photo), Modifier.photoSteps(steps))
         ViewerUiState.Unopenable -> Message(stringResource(R.string.photo_unopenable), Modifier.photoSteps(steps))
-        ViewerUiState.VideoUnopenable -> Message(stringResource(R.string.video_unopenable), Modifier.photoSteps(steps))
         ViewerUiState.NotFound -> Message(stringResource(R.string.photo_not_found), Modifier.photoSteps(steps))
         ViewerUiState.NotAmongPicked ->
             MessageWithActions(stringResource(R.string.photo_not_among_picked), Modifier.photoSteps(steps)) { Action(stringResource(R.string.pick_more), onRequestAccess) }
         is ViewerUiState.Failed -> GalleryFailed(state.failure, onTryAgain, Modifier.photoSteps(steps))
         is ViewerUiState.NeedsAccess -> AccessNeeded(stringResource(R.string.access_for_photo), state.dialog, onRequestAccess, onOpenSettings)
         is ViewerUiState.Ready -> {
-            val context = LocalPlatformContext.current
-            var lastSeen by remember(state.media.id) { mutableStateOf<MemoryCache.Key?>(null) }
-            AsyncImage(
-                model = remember(state.media) { lastSeen?.let { viewerPhotoRequest(context, state.media.contentUri, until = it) } ?: viewerPhotoRequest(context, state.media.contentUri) },
-                contentDescription = stringResource(if (state.media.isVideo) R.string.video_with_dimensions else R.string.photo_with_dimensions, state.media.id.value, state.media.width, state.media.height),
-                onSuccess = { lastSeen = it.result.memoryCacheKey },
-                onError = { onPictureFailed(state.media) },
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .wrapContentSize()
-                    .aspectRatio(state.media.aspectRatio)
-                    .then(if (flies) Modifier.sharedMedia(state.media.id, FlightLayer.Photo) else Modifier)
-                    .photoSteps(steps),
-            )
+            if (state.media.isVideo) Video(state.media, playerOf(state.media), flies, steps) else Photo(state.media, flies, steps, onPictureFailed)
         }
     }
+}
+
+@Composable
+private fun Photo(photo: MediaData, flies: Boolean, steps: PhotoSteps?, onFailed: (MediaData) -> Unit) {
+    val description = stringResource(R.string.photo_with_dimensions, photo.id.value, photo.width, photo.height)
+    Picture(photo, description, Modifier.fitted(photo).flying(photo, flies).photoSteps(steps), onFailed = { onFailed(photo) })
+}
+
+@Composable
+private fun Video(video: MediaData, player: Player?, flies: Boolean, steps: PhotoSteps?) {
+    val description = stringResource(R.string.video_with_dimensions, video.id.value, video.width, video.height)
+    Box(Modifier.fillMaxSize()) {
+        Picture(video, description.takeIf { player == null }, Modifier.fitted(video).flying(video, flies).photoSteps(steps.takeIf { player == null }))
+        if (player != null) {
+            VideoPlayer(player, Modifier.semantics { contentDescription = description }.photoSteps(steps)) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { Picture(video, description = null, Modifier.fitted(video)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.flying(media: MediaData, flies: Boolean) = if (flies) sharedMedia(media.id, FlightLayer.Photo) else this
+
+private fun Modifier.fitted(media: MediaData) = fillMaxSize().wrapContentSize().aspectRatio(media.aspectRatio)
+
+@Composable
+private fun Picture(media: MediaData, description: String?, modifier: Modifier, onFailed: () -> Unit = {}) {
+    val context = LocalPlatformContext.current
+    var lastSeen by remember(media.id) { mutableStateOf<MemoryCache.Key?>(null) }
+    AsyncImage(
+        model = remember(media) { lastSeen?.let { viewerPhotoRequest(context, media.contentUri, until = it) } ?: viewerPhotoRequest(context, media.contentUri) },
+        contentDescription = description,
+        onSuccess = { lastSeen = it.result.memoryCacheKey },
+        onError = { onFailed() },
+        contentScale = ContentScale.Crop,
+        modifier = modifier,
+    )
 }

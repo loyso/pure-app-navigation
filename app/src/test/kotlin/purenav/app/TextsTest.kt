@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.media3.common.MediaItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -30,8 +31,10 @@ import purenav.app.gallery.GridPhotos
 import purenav.app.gallery.GridUiState
 import purenav.app.gallery.photos
 import purenav.app.gallery.video
+import purenav.app.testing.FakePlayer
 import purenav.app.testing.WithFakePhotos
 import purenav.app.ui.PureTheme
+import purenav.app.viewer.VideoPlayer
 import purenav.app.viewer.EditActions
 import purenav.app.viewer.EditBar
 import purenav.app.viewer.PhotoSteps
@@ -78,7 +81,6 @@ class TextsTest {
         ViewerUiState.Loading,
         ViewerUiState.Ready(video(3, 65_000)),
         ViewerUiState.Unopenable,
-        ViewerUiState.VideoUnopenable,
         ViewerUiState.NotFound,
         ViewerUiState.NotAmongPicked,
         ViewerUiState.Failed(IndexFailure.Reading),
@@ -86,6 +88,13 @@ class TextsTest {
         ViewerUiState.NeedsAccess(AccessDialog.Doubtful),
     ) { state ->
         ViewerContent(state, onRequestAccess = {}, onOpenSettings = {}, onTryAgain = {}, onPictureFailed = {}, steps = PhotoSteps(photos(1, 2, 3).map { it.id }, index = 1, onShowPhoto = {}))
+    }
+
+    @Test
+    fun aVideoSpeaksTheUsersLanguage() {
+        val player = FakePlayer().apply { setMediaItem(MediaItem.fromUri("content://media/external/video/media/3")); prepare() }
+        show { VideoPlayer(player) {} }
+        assertNoneIsFixed(except = setOf("00:00", "01:05", "0.0"))
     }
 
     @Test
@@ -107,7 +116,7 @@ class TextsTest {
     @Test
     fun aboutSpeaksTheUsersLanguageExceptForNames() {
         show { AboutContent("1.0", libraries, onBack = {}, onOpenLicense = {}) }
-        assertNoneIsFixed(except = libraries.map { it.name }.toSet() + "Pure Navigation" + "Apache License 2.0")
+        assertNoneIsFixed(except = libraries.map { it.name }.toSet() + "Pure Navigation" + "Apache License 2.0" + "MIT License")
     }
 
     private fun editing(operation: EditOperation) =

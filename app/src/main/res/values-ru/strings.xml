@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="language_tag">ru</string>
 
     <string name="back">Назад</string>
@@ -41,7 +41,20 @@
     <string name="video">Видео %1$d</string>
     <string name="video_with_length">Видео %1$d, %2$s</string>
     <string name="video_with_dimensions">Видео %1$d, %2$d × %3$d</string>
-    <string name="video_unopenable">Не удалось открыть это видео</string>
+    <string name="show_controls">Показать кнопки</string>
+    <string name="hide_controls">Скрыть кнопки</string>
+    <plurals name="seek_back_by_amount_button" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Перемотать назад</item>
+        <item quantity="few">Перемотать назад</item>
+        <item quantity="many">Перемотать назад</item>
+        <item quantity="other">Перемотать назад</item>
+    </plurals>
+    <plurals name="seek_forward_by_amount_button" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Перемотать вперёд</item>
+        <item quantity="few">Перемотать вперёд</item>
+        <item quantity="many">Перемотать вперёд</item>
+        <item quantity="other">Перемотать вперёд</item>
+    </plurals>
     <string name="photo_position">%1$d из %2$d</string>
     <string name="next_photo">Следующее</string>
     <string name="previous_photo">Предыдущее</string>
@@ -63,7 +76,7 @@
     <string name="crop_dimensions">%1$d × %2$d</string>
 
     <string name="about">О приложении</string>
-    <string name="about_app">Просмотр фото и видео на этом телефоне. Обрезка и поворот фото. Приложение не может выходить в интернет.</string>
+    <string name="about_app">Просмотр фото и воспроизведение видео на этом телефоне. Обрезка и поворот фото. Приложение не может выходить в интернет.</string>
     <string name="version">Версия %1$s</string>
     <string name="libraries">Библиотеки</string>
     <string name="license_public_domain">Общественное достояние</string>

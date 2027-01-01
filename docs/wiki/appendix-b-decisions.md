@@ -162,6 +162,16 @@ We turned down an entry for each route. Then every swipe would start a new scree
 
 More in [chapter 9](09-who-lives-how-long.md).
 
+### One player for the whole visit
+
+The visit to the photo screen owns one video player. The page in the middle borrows it, and it is released when that page is left or the
+app goes to the background. How far the video has played is saved, and the player isn't.
+
+We turned down a player for each page. The neighbours of the current page are alive as well, and each player would
+hold one of the phone's few decoders.
+
+More in [chapter 9](09-who-lives-how-long.md).
+
 ## How the code is divided
 
 ### The core can't see Android

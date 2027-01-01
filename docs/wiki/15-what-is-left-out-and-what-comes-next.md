@@ -11,7 +11,7 @@ is the list of choices, and of what is already in place for each of them.
 | Left out | Why | What is already there for it |
 |---|---|---|
 | Loading a huge gallery in pieces | it needs a second kind of list with its own rules | the photos come from a database, which can hand them out in pages |
-| Playing videos | a phone has only a few video decoders, and each needs a strict owner | videos are in the grid with their length, and open as their first frame |
+| Playing a video in the background | it needs a service, a second way into the app that lives without a screen | one owner makes the player and releases it |
 | Cards that can be removed | a card can disappear with all its photos | each stored photo knows the storage it came from |
 | A server | there is none to talk to | sources write to the database, and screens read only from it. A server would be one more source |
 | One module per feature | it helps large teams and long builds, and there are four screens | routes are plain values, and each feature registers its own screens |

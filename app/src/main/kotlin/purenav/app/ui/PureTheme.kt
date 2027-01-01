@@ -7,12 +7,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import purenav.core.model.ThemeChoice
+
+val LocalIsDark = staticCompositionLocalOf { false }
 
 @Composable
 fun PureTheme(theme: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
-    MaterialExpressiveTheme(colorScheme = if (theme.isDark()) darkColorScheme() else expressiveLightColorScheme()) {
-        Surface(color = MaterialTheme.colorScheme.background, content = content)
+    val isDark = theme.isDark()
+    CompositionLocalProvider(LocalIsDark provides isDark) {
+        MaterialExpressiveTheme(colorScheme = if (isDark) darkColorScheme() else expressiveLightColorScheme()) {
+            Surface(color = MaterialTheme.colorScheme.background, content = content)
+        }
     }
 }
 

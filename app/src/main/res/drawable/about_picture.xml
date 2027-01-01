@@ -1,0 +1,199 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="144dp"
+    android:height="144dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+        <path
+            android:fillColor="@color/icon_sea"
+            android:pathData="M0 0h108v108h-108Z" />
+        <path
+            android:fillColor="@color/icon_sea_light"
+            android:pathData="M-10 62L108 -6V-20H-10Z" />
+        <path
+            android:fillColor="@color/icon_sea_deep"
+            android:pathData="M0 132L108 69.6V108H0Z" />
+        <path
+            android:fillColor="@color/icon_sun"
+            android:pathData="M25.5 31a10.5 10.5 0 1 0 21 0a10.5 10.5 0 1 0 -21 0Z" />
+        <path
+            android:fillColor="@color/icon_sea_light"
+            android:pathData="M23 27h26v1h-26Z" />
+        <path
+            android:fillColor="@color/icon_sea_light"
+            android:pathData="M23 31h26v1.5h-26Z" />
+        <path
+            android:fillColor="@color/icon_sea_light"
+            android:pathData="M23 35.3h26v2h-26Z" />
+        <path
+            android:fillColor="@color/icon_foam"
+            android:pathData="M103.02 13.7L45.86 46.7L37.9 52.1L32.53 57L29.84 60.95L29.06 64L26.55 63.05L25.94 65.8L32.53 65.4L43.96 63.6L52.44 60.5L61.8 55.9L118.95 22.9Z" />
+        <path
+            android:fillColor="@color/icon_hull"
+            android:pathData="M23 54.08L23.35 50.72L26.12 46.98L31.66 43.06L37.9 52.1L32.53 57L29.84 60.95L29.06 64Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_hull_shade"
+            android:pathData="M23 54.08L29.58 54.32L37.2 53.38L45.52 51.06L54.7 46.8L117.05 10.8L116.18 21.3L59.03 54.3L49.67 58.9L41.19 62L34.34 63.55L29.06 64Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_foam"
+            android:pathData="M23 54.08L29.58 54.32L37.2 53.38L45.52 51.06L54.7 46.8L117.05 10.8L102.15 2.2L39.8 38.2L31.66 43.06L26.12 46.98L23.35 50.72L23 54.08Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_deck"
+            android:pathData="M25.77 53.77L29.93 54.3L37.02 52.75L45.03 49.85L54.1 45.25L116.45 9.25L104.83 2.55L42.48 38.55L34.22 43.61L28.38 47.76L25.07 51.49L25.77 53.77Z" />
+        <path
+            android:fillColor="@color/icon_porthole"
+            android:pathData="M51.45 51.85a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z" />
+        <path
+            android:fillColor="@color/icon_porthole"
+            android:pathData="M58.38 47.85a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z" />
+        <path
+            android:fillColor="@color/icon_porthole"
+            android:pathData="M65.31 43.85a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z" />
+        <path
+            android:fillColor="@color/icon_porthole"
+            android:pathData="M72.24 39.85a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z" />
+        <path
+            android:fillColor="@color/icon_wall_shade"
+            android:pathData="M44.3 46.8L39.97 49.3L39.97 46.7L44.3 44.2Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_wall"
+            android:pathData="M35.47 46.7L39.97 49.3L39.97 46.7L35.47 44.1Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_roof"
+            android:pathData="M39.8 41.6L44.3 44.2L39.97 46.7L35.47 44.1Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_wall_shade"
+            android:pathData="M74.96 32.5L54.18 44.5L54.18 38.5L74.96 26.5Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_wall"
+            android:pathData="M43.78 38.5L54.18 44.5L54.18 38.5L43.78 32.5Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_roof"
+            android:pathData="M64.57 20.5L74.96 26.5L54.18 38.5L43.78 32.5Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_wall_shade"
+            android:pathData="M70.28 31.8L57.29 39.3L57.29 32.7L70.28 25.2Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_wall"
+            android:pathData="M42.4 30.7L57.29 39.3L57.29 32.7L42.4 24.1Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_roof"
+            android:pathData="M55.39 16.6L70.28 25.2L57.29 32.7L42.4 24.1Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_window"
+            android:pathData="M43.44 29.4L56.25 36.8L56.25 33.8L43.44 26.4Z" />
+        <path
+            android:fillColor="@color/icon_window"
+            android:pathData="M58.59 36.65L68.55 30.9L68.55 27.9L58.59 33.65Z" />
+        <path
+            android:fillAlpha="0.9"
+            android:fillColor="@color/icon_sea_deep"
+            android:pathData="M68 78L103 97L109 92L79 74Z" />
+        <path
+            android:fillAlpha="0.25"
+            android:fillColor="@color/icon_glow"
+            android:pathData="M63 53a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" />
+        <path
+            android:fillAlpha="0.4"
+            android:fillColor="@color/icon_glow"
+            android:pathData="M67 53a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" />
+        <path
+            android:fillColor="@color/icon_foam"
+            android:pathData="M62.5 76a10.5 5.25 0 1 0 21 0a10.5 5.25 0 1 0 -21 0Z" />
+        <path
+            android:fillColor="@color/icon_buoy"
+            android:pathData="M65 75A8 4 0 0 0 81 75L81 70H65Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_buoy_shade"
+            android:pathData="M74.2 78.92A8 4 0 0 0 81 75L81 70H74.2Z" />
+        <path
+            android:fillColor="@color/icon_buoy"
+            android:pathData="M65 70a8 4 0 1 0 16 0a8 4 0 1 0 -16 0Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_buoy"
+            android:pathData="M68.4 70A4.6 2.3 0 0 0 77.6 70L75.2 55H70.8Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_buoy_shade"
+            android:pathData="M73.69 72.25A4.6 2.3 0 0 0 77.6 70L75.2 55H73.33Z" />
+        <path
+            android:fillColor="@color/icon_lamp"
+            android:pathData="M71.1 51.6h3.8v3.8h-3.8Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_buoy"
+            android:pathData="M69.8 51A3.2 1.6 0 0 0 76.2 51L76.2 45H69.8Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="@color/icon_buoy_shade"
+            android:pathData="M73.48 52.57A3.2 1.6 0 0 0 76.2 51L76.2 45H73.48Z" />
+        <path
+            android:fillColor="@color/icon_buoy"
+            android:pathData="M69.8 45a3.2 1.6 0 1 0 6.4 0a3.2 1.6 0 1 0 -6.4 0Z"
+            android:strokeWidth="0.8"
+            android:strokeColor="@color/icon_ink"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillAlpha="0.8"
+            android:fillColor="@color/icon_glint"
+            android:pathData="M24 76h16v1.5h-16Z" />
+        <path
+            android:fillAlpha="0.8"
+            android:fillColor="@color/icon_glint"
+            android:pathData="M36 82h20v1.5h-20Z" />
+        <path
+            android:fillAlpha="0.8"
+            android:fillColor="@color/icon_glint"
+            android:pathData="M44 88h14v1.5h-14Z" />
+    </group>
+</vector>

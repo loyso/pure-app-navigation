@@ -227,9 +227,14 @@ The app adds what the library leaves open:
   while the video is paused, and for a screen reader.
 - **Two empty places.** The library's "previous" and "next" mean entries of a playlist. Next to a swipe that means the
   next photo, they would only confuse.
+- **The sound.** The library's mute button changes one player. In the app it changes a stored setting, and every player follows that. So
+  the choice holds for the next video and after a restart.
 - **The direction.** Time runs from left to right in a player, in Arabic too.
 - **Two descriptions.** Version 1.11.2 of the library says "Skip back %d seconds" to a screen reader and forgets to fill in the number. The app replaces
   both texts with ones that need no number.
+
+**A muted video doesn't stop the user's music.** ExoPlayer asks Android for the audio focus even when its volume is zero, and the music from
+another app would stop for a silent video. So mute gives the focus back too, and unmute asks for it again.
 
 A video is drawn on a surface of its own, behind the window. That is cheap and shows HDR, but the surface can't fade or
 fly. **So the surface never takes part in a movement between screens.** Until the first frame is ready, the picture from the grid covers
@@ -404,6 +409,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The half that draws | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The theme, messages and buttons | `app/.../ui/` |
 | The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredSettings.kt` |
+| Mute, and who may be heard | `app/.../viewer/Sound.kt`, `app/.../settings/StoredSettings.kt` |
 | The texts | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-ru/strings.xml` |
 | The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredSettings.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |

@@ -153,6 +153,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
 | `PlaybackViewModel.kt` | owns the one player of a visit, and remembers how far the video has played | 9 |
 | `PlayerOf.kt` | gives the player to the page in the middle, and takes it back | 9 |
+| `Sound.kt` | turns the sound of a player on and off, together with the audio focus | 10 |
 | `LastFrame.kt` | copies the frame on the screen before the video gives up its surface | 10 |
 | `VideoPlayer.kt` | Media3's player, and when its controls are shown | 10 |
 | `ViewerContent.kt` | draws | 10, 11 |

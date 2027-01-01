@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,8 @@ import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.material3.Player
 import androidx.media3.ui.compose.material3.PlayerDefaults
+import androidx.media3.ui.compose.material3.buttons.MuteButton
+import androidx.media3.ui.compose.material3.indicator.DurationText
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -36,10 +39,11 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import purenav.app.R
 import purenav.app.insets.insideSafeArea
+import purenav.app.ui.Spacing
 
 @OptIn(UnstableApi::class, ExperimentalApi::class)
 @Composable
-fun VideoPlayer(player: Player, modifier: Modifier = Modifier, untilFirstFrame: @Composable () -> Unit) {
+fun VideoPlayer(player: Player, onSwitchSound: () -> Unit, modifier: Modifier = Modifier, untilFirstFrame: @Composable () -> Unit) {
     val isPlaying = !rememberPlayPauseButtonState(player).showPlay
     var showsControls by rememberSaveable { mutableStateOf(true) }
     var isTouched by remember { mutableStateOf(false) }
@@ -66,7 +70,17 @@ fun VideoPlayer(player: Player, modifier: Modifier = Modifier, untilFirstFrame: 
             shutter = untilFirstFrame,
             showControls = showsControls,
             centerControls = { it, isShown -> PlayerDefaults.CenterControls(it, isShown, Modifier.fillMaxWidth(), backSecondary = {}, forwardSecondary = {}) },
-            bottomControls = { it, isShown -> PlayerDefaults.BottomControls(it, isShown, Modifier.insideSafeArea()) },
+            bottomControls = { it, isShown ->
+                PlayerDefaults.BottomControls(
+                    player = it,
+                    visible = isShown,
+                    modifier = Modifier.insideSafeArea(),
+                    right = {
+                        DurationText(it, Modifier.padding(start = Spacing.besideTime))
+                        MuteButton(it, onClick = { onSwitchSound() })
+                    },
+                )
+            },
         )
     }
 }

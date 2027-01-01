@@ -60,6 +60,15 @@ class StoredSettingsTest {
     }
 
     @Test
+    fun soundIsOnUntilItIsSwitchedOff() = runTest {
+        inAProcess {
+            assertEquals(true, it.settings.first().sound)
+            it.change { settings -> settings.copy(sound = false) }
+        }
+        inAProcess { assertEquals(false, it.settings.first().sound) }
+    }
+
+    @Test
     fun aDamagedFileMeansSmallAndCanBeWrittenAgain() = runTest {
         file.writeBytes(byteArrayOf(-1, 2, -3, 4, -5))
         inAProcess {

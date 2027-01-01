@@ -46,6 +46,12 @@ class VideoPlayerTest {
     fun pausedAtNight() = screenshot("pausedAtNight")
 
     @Test
+    fun muted() {
+        player.mute()
+        screenshot("muted")
+    }
+
+    @Test
     @Config(qualifiers = "ru-w360dp-h640dp-xhdpi")
     fun aDamagedVideoSaysSoInRussian() {
         player.fail()
@@ -128,7 +134,7 @@ class VideoPlayerTest {
     private fun show() {
         player.setMediaItem(MediaItem.fromUri("content://media/external/video/media/1"))
         if (player.playerError == null) player.prepare()
-        compose.setContent { PureTheme { VideoPlayer(player, Modifier.testTag(PLAYER)) { Text("first frame") } } }
+        compose.setContent { PureTheme { VideoPlayer(player, onSwitchSound = {}, Modifier.testTag(PLAYER)) { Text("first frame") } } }
     }
 
     private companion object {

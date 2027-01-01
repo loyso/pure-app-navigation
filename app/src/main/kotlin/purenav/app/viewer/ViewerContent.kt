@@ -44,6 +44,7 @@ fun ViewerContent(
     flies: Boolean = true,
     steps: PhotoSteps? = null,
     playerOf: @Composable (MediaData) -> Player? = { null },
+    onSwitchSound: () -> Unit = {},
 ) {
     when (state) {
         ViewerUiState.Loading -> Message(stringResource(R.string.loading_photo), Modifier.photoSteps(steps))
@@ -54,7 +55,7 @@ fun ViewerContent(
         is ViewerUiState.Failed -> GalleryFailed(state.failure, onTryAgain, Modifier.photoSteps(steps))
         is ViewerUiState.NeedsAccess -> AccessNeeded(stringResource(R.string.access_for_photo), state.dialog, onRequestAccess, onOpenSettings)
         is ViewerUiState.Ready -> {
-            if (state.media.isVideo) Video(state.media, playerOf(state.media), flies, steps) else Photo(state.media, flies, steps, onPictureFailed)
+            if (state.media.isVideo) Video(state.media, playerOf(state.media), flies, steps, onSwitchSound) else Photo(state.media, flies, steps, onPictureFailed)
         }
     }
 }
@@ -66,7 +67,7 @@ private fun Photo(photo: MediaData, flies: Boolean, steps: PhotoSteps?, onFailed
 }
 
 @Composable
-private fun Video(video: MediaData, player: Player?, flies: Boolean, steps: PhotoSteps?) {
+private fun Video(video: MediaData, player: Player?, flies: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit) {
     val description = stringResource(R.string.video_with_dimensions, video.id.value, video.width, video.height)
     val lastFrame = rememberLastFrame(player)
     Box(Modifier.fillMaxSize()) {
@@ -75,7 +76,7 @@ private fun Video(video: MediaData, player: Player?, flies: Boolean, steps: Phot
             lastFrame?.let { LastFrame(it, if (flies) Modifier.fadingInFlight() else Modifier) }
         }
         if (player != null) {
-            VideoPlayer(player, Modifier.semantics { contentDescription = description }.photoSteps(steps)) {
+            VideoPlayer(player, onSwitchSound, Modifier.semantics { contentDescription = description }.photoSteps(steps)) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     Picture(video, description = null, Modifier.fitted(video))
                     lastFrame?.let { LastFrame(it, Modifier.fitted(video)) }

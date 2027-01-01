@@ -5,12 +5,15 @@ import android.graphics.Color
 import androidx.activity.BackEventCompat
 import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -259,6 +262,25 @@ class PhotoFlightTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Photo 57, 100 × 100").assertDoesNotExist()
         compose.onNodeWithContentDescription("Photo 57").assertExists()
+    }
+
+    @Test
+    fun afterACancelledBackSwipeThePhotosCanBeSwipedAgain() {
+        await("Photo 57")
+        compose.onNodeWithContentDescription("Photo 57").performClick()
+        await("Photo 57, 100 × 100")
+        compose.waitForIdle()
+        val back = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            back.dispatchOnBackStarted(touchAt(0f))
+            back.dispatchOnBackProgressed(touchAt(0.5f))
+        }
+        compose.waitForIdle()
+        compose.runOnUiThread { back.dispatchOnBackCancelled() }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Photo 57, 100 × 100").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Photo 56, 100 × 100").assertIsDisplayed()
     }
 
     private fun gridNow(): Float = compose.onRoot().capturePixels("now").opacityOf(pictures.colorOf(60))

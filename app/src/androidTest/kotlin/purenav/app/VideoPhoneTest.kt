@@ -5,9 +5,11 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ContentUris
 import android.content.ContentValues
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.view.accessibility.AccessibilityNodeInfo
@@ -15,6 +17,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,11 +31,14 @@ class VideoPhoneTest {
     private val video: Uri = insertVideo()
     private val id = ContentUris.parseId(video)
 
+    private val usualSpeed = run("settings get global animator_duration_scale").toFloatOrNull() ?: 1f
+
     @get:Rule
     val access: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
 
     @After
-    fun removeVideo() {
+    fun putBack() {
+        run("settings put global animator_duration_scale $usualSpeed")
         resolver.delete(video, null, null)
     }
 
@@ -49,9 +55,16 @@ class VideoPhoneTest {
             await("Pause")
             await("Play")
             SystemClock.sleep(SETTLED_MS)
-            assertTrue("The surface still shows the first frame", !before.sameAs(partAboveTheControls(page)))
+            val after = partAboveTheControls(page)
+            assertTrue("The surface still shows the first frame", !before.sameAs(after))
+            run("settings put global animator_duration_scale $SLOWLY")
+            SystemClock.sleep(SETTLED_MS)
             instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
             await("Video $id, 3 seconds")
+            val flying = partAboveTheControls(page)
+            val toTheLast = flying.pixelsUnlike(after)
+            val toTheFirst = flying.pixelsUnlike(before)
+            assertTrue("The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst", toTheLast < toTheFirst)
         }
     }
 
@@ -60,6 +73,17 @@ class VideoPhoneTest {
         val videoHeight = page.width() * 3 / 4
         return Bitmap.createBitmap(screen, page.left, page.centerY() - videoHeight / 2, page.width(), videoHeight / 4)
     }
+
+    private fun Bitmap.pixelsUnlike(other: Bitmap): Int {
+        val here = pixels()
+        val there = other.pixels()
+        return here.indices.count { listOf(Color::red, Color::green, Color::blue).any { part -> abs(part(here[it]) - part(there[it])) > VISIBLE } }
+    }
+
+    private fun Bitmap.pixels() = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
+
+    private fun run(command: String): String =
+        ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
 
     private fun await(text: String): AccessibilityNodeInfo {
         val end = SystemClock.uptimeMillis() + PATIENCE_MS
@@ -101,5 +125,7 @@ class VideoPhoneTest {
         const val PATIENCE_MS = 15_000L
         const val POLL_MS = 100L
         const val SETTLED_MS = 1_000L
+        const val SLOWLY = 30
+        const val VISIBLE = 60
     }
 }

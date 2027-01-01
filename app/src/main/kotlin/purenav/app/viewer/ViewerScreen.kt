@@ -2,6 +2,7 @@ package purenav.app.viewer
 
 import android.os.Build
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.Transition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -106,8 +107,9 @@ private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps
 
 @Composable
 private fun isAtRest(): Boolean {
-    val transition = LocalNavAnimatedContentScope.current.transition
-    return transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
+    val screen = LocalNavAnimatedContentScope.current.transition
+    val display = generateSequence<Transition<*>>(screen) { it.parentTransition }.last()
+    return screen.targetState == EnterExitState.Visible && (screen.currentState == EnterExitState.Visible || display.currentState == display.targetState)
 }
 
 @Composable

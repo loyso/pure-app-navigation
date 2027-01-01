@@ -1,5 +1,6 @@
 package purenav.app.viewer
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -23,6 +25,7 @@ import coil3.memory.MemoryCache
 import purenav.app.R
 import purenav.app.permission.AccessNeeded
 import purenav.app.transition.FlightLayer
+import purenav.app.transition.fadingInFlight
 import purenav.app.transition.sharedMedia
 import purenav.app.transition.viewerPhotoRequest
 import purenav.app.ui.Action
@@ -65,15 +68,25 @@ private fun Photo(photo: MediaData, flies: Boolean, steps: PhotoSteps?, onFailed
 @Composable
 private fun Video(video: MediaData, player: Player?, flies: Boolean, steps: PhotoSteps?) {
     val description = stringResource(R.string.video_with_dimensions, video.id.value, video.width, video.height)
+    val lastFrame = rememberLastFrame(player)
     Box(Modifier.fillMaxSize()) {
-        Picture(video, description.takeIf { player == null }, Modifier.fitted(video).flying(video, flies).photoSteps(steps.takeIf { player == null }))
+        Box(Modifier.fitted(video).flying(video, flies)) {
+            Picture(video, description.takeIf { player == null }, Modifier.fillMaxSize().photoSteps(steps.takeIf { player == null }))
+            lastFrame?.let { LastFrame(it, if (flies) Modifier.fadingInFlight() else Modifier) }
+        }
         if (player != null) {
             VideoPlayer(player, Modifier.semantics { contentDescription = description }.photoSteps(steps)) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { Picture(video, description = null, Modifier.fitted(video)) }
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    Picture(video, description = null, Modifier.fitted(video))
+                    lastFrame?.let { LastFrame(it, Modifier.fitted(video)) }
+                }
             }
         }
     }
 }
+
+@Composable
+private fun LastFrame(frame: ImageBitmap, modifier: Modifier) = Image(frame, contentDescription = null, modifier.fillMaxSize(), contentScale = ContentScale.Crop)
 
 @Composable
 private fun Modifier.flying(media: MediaData, flies: Boolean) = if (flies) sharedMedia(media.id, FlightLayer.Photo) else this

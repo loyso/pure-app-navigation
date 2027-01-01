@@ -233,7 +233,15 @@ The app adds what the library leaves open:
 
 A video is drawn on a surface of its own, behind the window. That is cheap and shows HDR, but the surface can't fade or
 fly. **So the surface never takes part in a movement between screens.** Until the first frame is ready, the picture from the grid covers
-it. When the user goes back, the surface is taken away first and the picture flies.
+it. When the user goes back, the surface is taken away first and a picture flies.
+
+That picture has to show what the surface showed, or the video would jump to its first frame. So just before the surface goes, the app
+**copies the frame on the screen with `PixelCopy`** and lays it over the picture from the grid. During the flight the copy fades, and the
+video lands in its cell as the first frame that the cell shows. If the user changes their mind in the middle of a back swipe, the copy covers
+the new surface until it has a frame.
+
+The copy needs an answer at once, because the surface is gone in the next step. The app waits for it for at most 100 milliseconds. Without
+an answer the first frame flies.
 
 The `Player` composable is marked as experimental. It is called in one file, `VideoPlayer.kt`.
 
@@ -370,7 +378,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
 - A picture that can't be opened: in the real app with a stand-in for the image loader, and
   tried again when the photo changes or the user comes back.
 - The controls of a video: they leave, stay under a finger and for a screen reader, and come back at the end. The emulator plays a
-  three-second video to its end.
+  three-second video to its end and goes back in slow motion: the flying picture is closer to the last frame than to the first.
 - The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
   paints before the app starts.
 - Every screen in every state, in the language with brackets: no text without them, except the names of libraries.

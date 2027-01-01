@@ -217,6 +217,9 @@ They are vectors, so one file is sharp on every screen. Day and night share the 
 **The launcher decides when the icon changes.** It may load the night colors late or never, so the day version has to look right on a dark
 screen too. The theme in the app's menu doesn't change the icon.
 
+The About page shows the same ship and buoy from above. This picture has to follow the app's own theme, and a color in the resources follows
+the phone's. Before Android 12 the two can differ. **So `themedVector()` loads the drawing with the night setting of the app's theme.**
+
 ## Descriptions do double duty
 
 Every photo has a description for people who use a screen reader: "Photo 42" in the

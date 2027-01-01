@@ -18,4 +18,9 @@
     <color name="icon_buoy_shade">#8A1C46</color>
     <color name="icon_lamp">#FFF6C8</color>
     <color name="icon_glow">#FF8A5C</color>
+    <color name="icon_sea_deep">#141B3D</color>
+    <color name="icon_sea_light">#33407A</color>
+    <color name="icon_hull_shade">#221F4C</color>
+    <color name="icon_deck">#6E4A78</color>
+    <color name="icon_roof">#A994C9</color>
 </resources>

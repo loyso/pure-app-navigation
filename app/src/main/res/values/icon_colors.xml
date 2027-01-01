@@ -18,4 +18,9 @@
     <color name="icon_buoy_shade">#8F2233</color>
     <color name="icon_lamp">#FFF6C8</color>
     <color name="icon_glow">@android:color/transparent</color>
+    <color name="icon_sea_deep">#2C6E74</color>
+    <color name="icon_sea_light">#5FA79B</color>
+    <color name="icon_hull_shade">#2C3656</color>
+    <color name="icon_deck">#C98A5E</color>
+    <color name="icon_roof">#FBEFD5</color>
 </resources>

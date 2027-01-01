@@ -100,7 +100,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `strings.xml` in `app/src/main/res/values` and `values-ru` | every text of the app, in English and in Russian | 10 |
 | `languages.xml` in `app/src/main/res/xml` | the languages that the phone's settings offer for the app | 10 |
 | `ic_launcher.xml` in `app/src/main/res/mipmap-anydpi` | the app icon, made of the three `icon_*.xml` drawings in `drawable` | 10 |
-| `icon_colors.xml` in `app/src/main/res/values` and `values-night` | the icon's colors, by day and at night | 10 |
+| `icon_colors.xml` in `app/src/main/res/values` and `values-night` | the colors of the icon and of the picture on the About page, by day and at night | 10 |
+| `about_picture.xml` in `app/src/main/res/drawable` | the picture on the About page | 10 |
 | `AndroidManifest.xml` in `app/src/debug` | the test address, in debug builds only | 4 |
 
 ### `di`: how things are built
@@ -198,6 +199,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it does | Chapter |
 |---|---|---|
 | `ui/PureTheme.kt` | colors, letters and shapes for the whole app | 10 |
+| `ui/ThemedVector.kt` | a drawing in the colors of the chosen theme | 10 |
 | `ui/WindowFollows.kt` | the icons of the bars, and the next start, in the chosen theme | 10 |
 | `ui/Speak.kt` | the language in use, and changing it before Android 13 | 10 |
 | `ui/Spacing.kt` | the three distances that the library doesn't give | 10 |

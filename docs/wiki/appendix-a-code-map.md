@@ -66,10 +66,11 @@ see Android.
 | `PhotoCopies.kt` | what the app needs to write and delete its own pictures | 16 |
 | `EditStack.kt` | which photos are edits of which original, and what undo steps through | 7 |
 | `StoredPhotos.kt` | all photos, and the access they were read with | 7 |
+| `Autoplay.kt` | which video plays next, and whether one may go on | 10 |
 | `PhotoStrip.kt` | which photos lie side by side for swiping, also when one is deleted | 10 |
 | `Access.kt` | which permissions to ask for, and what the answer means | 8 |
 | `PermissionStatus.kt` | access as a value that can be watched | 8 |
-| `Settings.kt` | the chosen size, theme and language, and the promise to keep them | 10 |
+| `Settings.kt` | the chosen size, theme, language, sound and autoplay, and the promise to keep them | 10 |
 | `AccessDialog.kt` | whether Android will still show its dialog | 8 |
 
 ### `core/testing`: stand-ins
@@ -139,8 +140,11 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `GridScreen.kt` | connects the state to the drawing | 10, 8 |
 | `GridContent.kt` | draws | 10, 11 |
 | `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
+| `Autoplay.kt` | follows the grid and decides which video plays | 10 |
+| `AutoplayViewModel.kt` | borrows the player for the grid | 10, 9 |
+| `PlayingVideo.kt` | draws the playing video in its cell, and keeps the cell | 10 |
 | `VideoLength.kt` | the length of a video, on its cell and in words | 10 |
-| `GridMenu.kt` | the button and the menu with the sizes, the themes and the languages | 10 |
+| `GridMenu.kt` | the button and the menu with the sizes, the themes, autoplay and the languages | 10 |
 | `GridAnchor.kt` | keeps the middle photo, or the one between two fingers, in place when the thumbnails change size | 10 |
 | `Pinch.kt` | tells a pinch from a scroll and turns it into a size | 10 |
 | `GridFlight.kt` | draws the photos on their way to their new cells when the thumbnails change size, and takes the taps meanwhile | 10 |
@@ -166,6 +170,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 
 | File | What it is | Chapter |
 |---|---|---|
+| `Playback.kt` | a video and the player that shows it | 9 |
+| `AutoplayCondition.kt` | battery saver, animations and a screen reader, as one yes or no | 10 |
 | `Players.kt` | owns the players, lends them out, and keeps to the limit | 9 |
 | `Sound.kt` | turns the sound of a player on and off, together with the audio focus | 10 |
 
@@ -218,7 +224,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 
 | File | What it is | Chapter |
 |---|---|---|
-| `StoredSettings.kt` | the size, the theme and the language, kept in DataStore | 10 |
+| `StoredSettings.kt` | the settings, kept in DataStore | 10 |
 | `AndroidLanguage.kt` | the language from Android 13 on, kept by Android | 10 |
 
 ### `insets`: the edge of the screen
@@ -232,6 +238,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | File | What it is | Chapter |
 |---|---|---|
 | `SharedMedia.kt` | the modifier on both ends of the flight | 11, 13 |
+| `AtRest.kt` | tells whether a screen has arrived and nothing flies | 11 |
 | `Visit.kt` | what every screen above the grid does while it arrives or leaves | 11 |
 | `Touchable.kt` | takes the touch away from a screen that is leaving | 11 |
 | `AbovePhotos.kt` | keeps a button above a photo that flies | 10 |

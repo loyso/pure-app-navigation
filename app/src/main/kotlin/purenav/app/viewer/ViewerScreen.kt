@@ -1,8 +1,6 @@
 package purenav.app.viewer
 
 import android.os.Build
-import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.Transition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,12 +25,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.media3.common.Player
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import purenav.app.insets.insideSafeArea
 import purenav.app.permission.rememberAccessRequest
 import purenav.app.transition.abovePhotos
+import purenav.app.transition.isAtRest
 import purenav.app.ui.Spacing
 import purenav.core.model.MediaData
 import purenav.core.model.MediaId
@@ -103,13 +101,6 @@ private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps
             Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps, onSwitchSound, playerOf)
         }
     }
-}
-
-@Composable
-private fun isAtRest(): Boolean {
-    val screen = LocalNavAnimatedContentScope.current.transition
-    val display = generateSequence<Transition<*>>(screen) { it.parentTransition }.last()
-    return screen.targetState == EnterExitState.Visible && (screen.currentState == EnterExitState.Visible || display.currentState == display.targetState)
 }
 
 @Composable

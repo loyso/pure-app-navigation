@@ -63,6 +63,10 @@ class GridViewModel @Inject constructor(
         viewModelScope.launch { store.change { it.copy(theme = theme) } }
     }
 
+    fun onChooseAutoplay(autoplay: Boolean) {
+        viewModelScope.launch { store.change { it.copy(autoplay = autoplay) } }
+    }
+
     fun onChooseLanguage(language: Language) {
         viewModelScope.launch { store.change { it.copy(language = language) } }
     }
@@ -79,6 +83,7 @@ class GridViewModel @Inject constructor(
         status.dialog,
         settings.size,
         settings.theme,
+        settings.autoplay,
     )
 
     private companion object {

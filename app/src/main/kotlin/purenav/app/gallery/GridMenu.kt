@@ -48,6 +48,8 @@ fun GridMenu(
     onChooseSize: (ThumbnailSize) -> Unit,
     theme: ThemeChoice,
     onChooseTheme: (ThemeChoice) -> Unit,
+    autoplay: Boolean,
+    onChooseAutoplay: (Boolean) -> Unit,
     onChooseLanguage: (Language) -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -66,9 +68,11 @@ fun GridMenu(
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))
                 DropdownMenuGroup(MenuDefaults.groupShape(1, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.theme), ThemeChoice.entries, theme, { stringResource(it.label) }, onChooseTheme) }
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                DropdownMenuGroup(MenuDefaults.groupShape(2, GROUPS), Modifier.fillMaxWidth()) { Languages(language, onChooseLanguage) }
+                DropdownMenuGroup(MenuDefaults.groupShape(2, GROUPS), Modifier.fillMaxWidth()) { Choices(stringResource(R.string.autoplay), listOf(true, false), autoplay, { stringResource(if (it) R.string.on else R.string.off) }, onChooseAutoplay) }
                 Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                DropdownMenuGroup(MenuDefaults.groupShape(3, GROUPS), Modifier.fillMaxWidth()) {
+                DropdownMenuGroup(MenuDefaults.groupShape(3, GROUPS), Modifier.fillMaxWidth()) { Languages(language, onChooseLanguage) }
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                DropdownMenuGroup(MenuDefaults.groupShape(4, GROUPS), Modifier.fillMaxWidth()) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.about)) },
                         onClick = {
@@ -89,7 +93,7 @@ private fun Languages(language: Language, onChoose: (Language) -> Unit) {
 }
 
 @Composable
-private fun <T : Enum<T>> Choices(label: String, choices: List<T>, chosen: T, labelOf: @Composable (T) -> String, onChoose: (T) -> Unit, nameOf: @Composable (T) -> String = labelOf) {
+private fun <T> Choices(label: String, choices: List<T>, chosen: T, labelOf: @Composable (T) -> String, onChoose: (T) -> Unit, nameOf: @Composable (T) -> String = labelOf) {
     MenuDefaults.DropdownMenuGroupLabel(padding = PaddingValues(horizontal = Spacing.screenMargin)) { Text(label) }
     Row(
         modifier = Modifier.padding(horizontal = Spacing.screenMargin).selectableGroup(),
@@ -142,4 +146,4 @@ private val Language.nameInItself: Int
         Language.Russian -> R.string.language_russian
     }
 
-private const val GROUPS = 4
+private const val GROUPS = 5

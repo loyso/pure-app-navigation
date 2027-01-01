@@ -10,7 +10,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
-import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
@@ -36,7 +35,7 @@ class AutoplayCondition @Inject constructor(@ApplicationContext private val cont
             }
         }
         val screenReader = AccessibilityManager.TouchExplorationStateChangeListener { check() }
-        ContextCompat.registerReceiver(context, powerSaving, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        context.registerReceiver(powerSaving, IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
         context.contentResolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, animations)
         accessibility.addTouchExplorationStateChangeListener(screenReader)
         check()

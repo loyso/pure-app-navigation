@@ -112,6 +112,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `SettingsModule.kt` | the store for settings | 9 |
 | `SourceModule.kt` | the real gallery | 9 |
 | `PlayerModule.kt` | how a video player is made | 9 |
+| `PlayersModule.kt` | how many players there may be | 9 |
 | `PermissionModule.kt` | the real permissions | 9 |
 | `RepositoryModule.kt` | the indexer and the repository | 9 |
 | `ImageModule.kt` | the one image loader | 9, 10 |
@@ -151,13 +152,19 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `PhotoStripUiState.kt`, `PhotoStripViewModel.kt` | the row of photos for one visit | 10 |
 | `EditBar.kt` | undo, redo, and the button that opens the editor | 16 |
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
-| `PlaybackViewModel.kt` | owns the one player of a visit, and remembers how far the video has played | 9 |
+| `PlaybackViewModel.kt` | borrows the player for a visit, and remembers how far the video has played | 9 |
 | `PlayerOf.kt` | gives the player to the page in the middle, and takes it back | 9 |
-| `Sound.kt` | turns the sound of a player on and off, together with the audio focus | 10 |
 | `LastFrame.kt` | copies the frame on the screen before the video gives up its surface | 10 |
 | `VideoPlayer.kt` | Media3's player, and when its controls are shown | 10 |
 | `ViewerContent.kt` | draws | 10, 11 |
 | `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
+
+### `playback`: players for whoever shows a video
+
+| File | What it is | Chapter |
+|---|---|---|
+| `Players.kt` | owns the players, lends them out, and keeps to the limit | 9 |
+| `Sound.kt` | turns the sound of a player on and off, together with the audio focus | 10 |
 
 ### `editor`: cropping and rotating
 

@@ -1,4 +1,4 @@
-package purenav.app.viewer
+package purenav.app.playback
 
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C

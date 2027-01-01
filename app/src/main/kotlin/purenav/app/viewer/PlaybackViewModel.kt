@@ -5,7 +5,6 @@ import androidx.core.os.bundleOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -15,11 +14,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import purenav.app.playback.Borrower
+import purenav.app.playback.Players
+import purenav.app.playback.setSound
 import purenav.core.data.SettingsStore
-
-fun interface NewPlayer {
-    operator fun invoke(): Player
-}
 
 data class Playback(val contentUri: String, val player: Player)
 
@@ -27,7 +25,7 @@ data class Playback(val contentUri: String, val player: Player)
 class PlaybackViewModel @Inject constructor(
     saved: SavedStateHandle,
     private val settings: SettingsStore,
-    private val newPlayer: NewPlayer,
+    private val players: Players,
 ) : ViewModel() {
     private data class Place(val contentUri: String, val positionMs: Long)
 
@@ -35,6 +33,11 @@ class PlaybackViewModel @Inject constructor(
     val playback: StateFlow<Playback?> = current.asStateFlow()
 
     private var sound = true
+
+    private val borrower = Borrower { positionMs ->
+        left = current.value?.run { Place(contentUri, positionMs) }
+        current.value = null
+    }
 
     private var left: Place? = saved.get<Bundle>(PLACE)?.let { Place(it.getString(VIDEO).orEmpty(), it.getLong(POSITION)) }
 
@@ -50,13 +53,9 @@ class PlaybackViewModel @Inject constructor(
 
     fun open(contentUri: String) {
         if (current.value?.contentUri == contentUri) return
-        release()
         val start = left?.takeIf { it.contentUri == contentUri }?.positionMs ?: 0
-        val player = newPlayer().apply {
-            setSound(sound)
-            setMediaItem(MediaItem.fromUri(contentUri), start)
-            prepare()
-        }
+        val player = players.lend(borrower, contentUri, start)
+        player.setSound(sound)
         current.value = Playback(contentUri, player)
     }
 
@@ -69,18 +68,12 @@ class PlaybackViewModel @Inject constructor(
     }
 
     fun close(contentUri: String) {
-        if (current.value?.contentUri == contentUri) release()
+        if (current.value?.contentUri == contentUri) players.giveBack(borrower)
     }
 
-    override fun onCleared() = release()
+    override fun onCleared() = players.giveBack(borrower)
 
     private fun place(): Place? = current.value?.run { Place(contentUri, player.currentPosition) } ?: left
-
-    private fun release() {
-        left = place()
-        current.value?.player?.release()
-        current.value = null
-    }
 
     private companion object {
         const val PLACE = "place"

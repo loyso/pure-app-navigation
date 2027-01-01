@@ -52,7 +52,7 @@ wrong order and need a look by someone who reads the language.
 
 **Adds:** playback in the background with controls on the lock screen, and maybe videos that play in the grid.
 
-**Ready:** videos play on the photo screen with Media3 ExoPlayer. One view model for the visit owns the one player.
+**Ready:** videos play on the photo screen with Media3 ExoPlayer. `Players` lends one player at a time to the screen that needs it.
 
 **The rules that make it hard:** background playback is a service, a second way into the app that lives without any
 screen. A player holds a hardware decoder, and a phone has few, so a grid that plays needs a limit. A disk cache for

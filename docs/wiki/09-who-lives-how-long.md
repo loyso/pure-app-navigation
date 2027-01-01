@@ -90,16 +90,26 @@ page further away doesn't exist, and its view model has ended.
 A visit ends when the user goes back. If they tap another photo while the last one is still
 fading away, the same screen simply turns to the new photo.
 
-## One player for the whole visit
+## One player at a time
 
 A video needs a player, and a player holds a decoder: a piece of hardware of which a phone has only a few. An app that
 forgets to give one back can stop playback in other apps, too. So the question "who owns it?" has to have a strict answer.
 
 The obvious owner is the page, since each page has a view model. But the pages on both sides of the current one are
-alive, so three decoders would be busy for one video. Here the owner is the visit. **One view model makes the player,
-hands it to the page in the middle, and releases it.** There is never more than one.
+alive, so three decoders would be busy for one video.
 
-It is released when:
+So the players belong to nobody who shows a video. **`Players` owns them and lends them out, and it has a limit, which is one.** The
+visit to the photo screen borrows a player and hands it to the page in the middle. Three rules keep this honest:
+
+- **At the limit, a new borrower gets the player that was lent first.** It is the same object with another video in it, so no second
+  player is made. The old borrower hears about it, with the position, before the video changes.
+- **A video that is already playing goes on.** If the next borrower asks for the same video, the player moves with everything in it.
+- **A borrower has one player at most.**
+
+`Players` lives as long as the Activity and its rebuilt versions, and whoever needs it gets it through the constructor. It isn't a
+global object. The limit is a number in one place, so two players at once are a change of that number.
+
+The visit gives its player back, and the player is released, when:
 
 - the swipe stops on another photo or video,
 - the user goes back. The video pauses at once, and the player goes after the flight, because releasing it takes time on the thread that draws,
@@ -187,6 +197,7 @@ takes longer.** One number tells the two apart.
   After going back, none is left.
 - The player, with a stand-in for it: made for a video and not for a photo, released in each case above, one at a
   time, still playing after a rebuild, and paused at the same place after the background.
+- The owner of the players, with limits of one and two: who gets a player, who loses one, and what goes on playing.
 - The bars of the time line were measured once, in the real app on a simulated Android. Every view
   model reported its birth and its end during that visit.
 - The view models are created by hand in their tests, in one line, without Hilt.
@@ -201,7 +212,8 @@ takes longer.** One number tells the two apart.
 | One store for each item on the stack | `app/.../App.kt` |
 | One name for all photos, one store for each | `app/.../gallery/GalleryEntries.kt`, `app/.../viewer/ViewerScreen.kt` |
 | Handing over the route | `app/.../viewer/ViewerScreen.kt`, `app/.../viewer/ViewerViewModel.kt` |
-| The owner of the player | `app/.../viewer/PlaybackViewModel.kt` |
+| The owner of the players | `app/.../playback/Players.kt`, `app/.../di/PlayersModule.kt` |
+| What the visit remembers of a video | `app/.../viewer/PlaybackViewModel.kt` |
 | When a page gets the player | `app/.../viewer/PlayerOf.kt` |
 | How a player is made | `app/.../di/PlayerModule.kt` |
 | The window | `app/.../MainActivity.kt` |

@@ -53,5 +53,6 @@ fun GridScreen(vm: GridViewModel, gridState: LazyGridState, onOpenViewer: (Media
         },
         showing = autoplay.playbackIn(gridState, items, isAtRest() && !isResizing),
         onFlying = { isResizing = it },
+        onSwitchSound = autoplay::onSwitchSound,
     )
 }

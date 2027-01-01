@@ -13,6 +13,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
@@ -24,7 +26,11 @@ import purenav.app.playback.setSound
 import purenav.core.data.SettingsStore
 
 @HiltViewModel
-class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: AutoplayCondition, private val players: Players) : ViewModel() {
+class AutoplayViewModel @Inject constructor(
+    private val store: SettingsStore,
+    condition: AutoplayCondition,
+    private val players: Players,
+) : ViewModel() {
     private data class Place(val contentUri: String, val positionMs: Long)
 
     val isOn: StateFlow<Boolean> = combine(store.settings, condition.isMet) { settings, isMet -> settings.autoplay && isMet }
@@ -39,7 +45,11 @@ class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: Aut
     var unplayable by mutableStateOf(emptySet<String>())
         private set
 
+    val interrupted: String? get() = left?.contentUri.takeIf { playing == null }
+
     private var left: Place? = null
+
+    private var sound = false
 
     private val listener: Player.Listener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -52,7 +62,7 @@ class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: Aut
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) resume()
+            if (reason in reasonsToGoOnSilently) goOnSilently()
         }
     }
 
@@ -63,6 +73,16 @@ class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: Aut
         }
         playing = null
         hasEnded = false
+    }
+
+    init {
+        viewModelScope.launch {
+            store.settings.map { it.sound }.distinctUntilChanged().collect(::setSound)
+        }
+    }
+
+    fun onSwitchSound() {
+        viewModelScope.launch { store.change { it.copy(sound = !it.sound) } }
     }
 
     fun play(contentUri: String) {
@@ -82,9 +102,22 @@ class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: Aut
         if (shown.player.playbackState == Player.STATE_ENDED) left = null else borrow(shown.contentUri, startMs = 0)
     }
 
+    private fun goOnSilently() {
+        if (sound) {
+            setSound(false)
+            viewModelScope.launch { store.change { it.copy(sound = false) } }
+        }
+        resume()
+    }
+
+    private fun setSound(on: Boolean) {
+        sound = on
+        playing?.player?.setSound(on)
+    }
+
     private fun borrow(contentUri: String, startMs: Long) {
         playing = players.lend(borrower, contentUri, startMs).apply {
-            player.setSound(false)
+            player.setSound(sound)
             player.addListener(listener)
         }
     }
@@ -111,4 +144,8 @@ class AutoplayViewModel @Inject constructor(store: SettingsStore, condition: Aut
     fun stop() = players.giveBack(borrower)
 
     override fun onCleared() = stop()
+
+    private companion object {
+        val reasonsToGoOnSilently = setOf(Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY, Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS)
+    }
 }

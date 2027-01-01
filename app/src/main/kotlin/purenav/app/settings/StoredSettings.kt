@@ -46,7 +46,7 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
         size = ThumbnailSize.entries.find { it.name == this[SIZE] } ?: ThumbnailSize.Small,
         theme = ThemeChoice.entries.find { it.name == this[THEME] } ?: ThemeChoice.System,
         language = Language.entries.find { it.name == this[LANGUAGE] },
-        sound = this[SOUND] ?: true,
+        sound = this[SOUND] ?: false,
         autoplay = this[AUTOPLAY] ?: true,
     )
 
@@ -54,7 +54,7 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
         val SIZE = stringPreferencesKey("thumbnail_size")
         val THEME = stringPreferencesKey("theme")
         val LANGUAGE = stringPreferencesKey("language")
-        val SOUND = booleanPreferencesKey("sound")
+        val SOUND = booleanPreferencesKey("sound_everywhere")
         val AUTOPLAY = booleanPreferencesKey("autoplay")
     }
 }

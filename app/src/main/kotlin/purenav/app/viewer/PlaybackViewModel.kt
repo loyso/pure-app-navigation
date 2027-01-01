@@ -30,7 +30,7 @@ class PlaybackViewModel @Inject constructor(
     private val current = MutableStateFlow<Playback?>(null)
     val playback: StateFlow<Playback?> = current.asStateFlow()
 
-    private var sound = true
+    private var sound = false
 
     private val borrower = Borrower { positionMs ->
         left = current.value?.run { Place(contentUri, positionMs) }

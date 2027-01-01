@@ -1,5 +1,6 @@
 package purenav.app.gallery
 
+import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,10 +27,12 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +62,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.compose.material3.buttons.MuteButton
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import kotlinx.coroutines.flow.filter
@@ -98,6 +103,7 @@ fun GridContent(
     onOpenAbout: () -> Unit = {},
     showing: Showing? = null,
     onFlying: (Boolean) -> Unit = {},
+    onSwitchSound: () -> Unit = {},
 ) {
     if (state.access == Access.NeedsPermission) {
         AccessNeeded(stringResource(R.string.access_for_photos), state.dialog, onRequestAccess, onOpenSettings)
@@ -115,7 +121,7 @@ fun GridContent(
                 else -> Box(Modifier.fillMaxSize()) {
                     val barsOver = if (picked) LocalSafeArea.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom) else LocalSafeArea.current
                     var menuHeight by rememberSaveable { mutableIntStateOf(0) }
-                    Photos(photos.items, state.size, barsOver, menuHeight, gridState, showing, onFlying, onChooseSize, onOpenViewer)
+                    Photos(photos.items, state.size, barsOver, menuHeight, gridState, showing, onFlying, onSwitchSound, onChooseSize, onOpenViewer)
                     if (!picked) StatusBarShade()
                     GridMenu(
                         size = state.size,
@@ -150,7 +156,7 @@ private fun PickedHeader(onPickMore: () -> Unit) {
 }
 
 @Composable
-private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: WindowInsets, menuHeight: Int, gridState: LazyGridState, showing: Showing?, onFlying: (Boolean) -> Unit, onChooseSize: (ThumbnailSize) -> Unit, onOpenViewer: (MediaId) -> Unit) {
+private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: WindowInsets, menuHeight: Int, gridState: LazyGridState, showing: Showing?, onFlying: (Boolean) -> Unit, onSwitchSound: () -> Unit, onChooseSize: (ThumbnailSize) -> Unit, onOpenViewer: (MediaId) -> Unit) {
     val cells = GridCells.Adaptive(size.smallestCell)
     val padding = barsOver.add(WindowInsets(Spacing.aroundPhoto, Spacing.aroundPhoto, Spacing.aroundPhoto, Spacing.aroundPhoto)).asPaddingValues()
     val direction = LocalLayoutDirection.current
@@ -175,7 +181,7 @@ private fun Photos(items: List<MediaData>, size: ThumbnailSize, barsOver: Window
         .then(inFlight)
     LazyVerticalGrid(cells, touched.drawWithContent { with(flight) { drawPhotos(items, gap, empty, shared?.isTransitionActive == true, frameOf) } }, state = gridState, contentPadding = padding) {
         itemsIndexed(items, key = { _, media -> media.id.value }) { index, media ->
-            key(size) { Thumbnail(media, index, flight, player.takeIf { media.contentUri == showing?.contentUri }, frameOf(media)) { onOpenViewer(media.id) } }
+            key(size) { Thumbnail(media, index, flight, player.takeIf { media.contentUri == showing?.contentUri }, frameOf(media), onSwitchSound) { onOpenViewer(media.id) } }
         }
         item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(with(LocalDensity.current) { menuHeight.toDp() })) }
     }
@@ -209,7 +215,7 @@ private fun HoldAPhoto(anchor: GridAnchor, items: List<MediaData>, size: Thumbna
 }
 
 @Composable
-private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, player: Player?, frame: Painter?, onClick: () -> Unit) {
+private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, player: Player?, frame: Painter?, onSwitchSound: () -> Unit, onClick: () -> Unit) {
     DisposableEffect(flight, media.id) { onDispose { flight.forget(media.id) } }
     val isOnItsWayOut by remember(flight, index) { derivedStateOf { flight.isOnItsWayOut(index) } }
     val context = LocalPlatformContext.current
@@ -243,6 +249,7 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, player: 
             media.isVideo -> VideoMark(media, corner)
             media.versions > 1 -> VersionCount(media.versions, corner)
         }
+        if (player != null) SoundSwitch(player, onSwitchSound, Modifier.align(Alignment.BottomEnd))
     }
 }
 
@@ -255,6 +262,20 @@ private fun MediaData.description(): String = when {
     isVideo -> spokenLength()?.let { stringResource(R.string.video_with_length, id.value, it) } ?: stringResource(R.string.video, id.value)
     versions > 1 -> pluralStringResource(R.plurals.photo_with_versions, versions, id.value, versions)
     else -> stringResource(R.string.photo, id.value)
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun SoundSwitch(player: Player, onClick: () -> Unit, modifier: Modifier) {
+    val colors = IconButtonDefaults.filledTonalIconButtonColors()
+    MuteButton(
+        player = player,
+        modifier = modifier.minimumInteractiveComponentSize().size(IconButtonDefaults.extraSmallContainerSize()),
+        iconSize = IconButtonDefaults.extraSmallIconSize,
+        colors = colors,
+        tint = colors.contentColor,
+        onClick = { onClick() },
+    )
 }
 
 @Composable

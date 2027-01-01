@@ -2,6 +2,7 @@ package purenav.app.gallery
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,15 +25,18 @@ fun PlayingVideo(player: Player, description: String, onClick: () -> Unit, modif
         val pinned = cell?.pin()
         onDispose { pinned?.release() }
     }
-    ContentFrame(
-        player = player,
-        modifier = modifier
+    Box(
+        modifier
             .clipToBounds()
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = description }
-            .fillMaxSize(),
-        surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
-        contentScale = ContentScale.Crop,
-        shutter = untilFirstFrame,
-    )
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        ContentFrame(
+            player = player,
+            modifier = Modifier.fillMaxSize(),
+            surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+            contentScale = ContentScale.Crop,
+            shutter = untilFirstFrame,
+        )
+    }
 }

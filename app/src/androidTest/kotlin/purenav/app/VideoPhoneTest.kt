@@ -64,7 +64,7 @@ class VideoPhoneTest {
             val flying = partAboveTheControls(page)
             val toTheLast = flying.pixelsUnlike(after)
             val toTheFirst = flying.pixelsUnlike(before)
-            assertTrue("The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst", toTheLast < toTheFirst)
+            assertTrue("The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst. ${listOf(before, after, flying).map { b -> (0 until b.width step 90).map { x -> Integer.toHexString(b.getPixel(x, b.height / 2)) } }} ${run("getprop debug.hwui.drawing_enabled")}", toTheLast < toTheFirst)
         }
     }
 

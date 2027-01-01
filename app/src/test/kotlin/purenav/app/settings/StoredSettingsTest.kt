@@ -60,12 +60,12 @@ class StoredSettingsTest {
     }
 
     @Test
-    fun soundIsOnUntilItIsSwitchedOff() = runTest {
+    fun soundAndAutoplayAreOnUntilTheyAreSwitchedOff() = runTest {
         inAProcess {
-            assertEquals(true, it.settings.first().sound)
-            it.change { settings -> settings.copy(sound = false) }
+            assertEquals(true to true, it.settings.first().run { sound to autoplay })
+            it.change { settings -> settings.copy(sound = false, autoplay = false) }
         }
-        inAProcess { assertEquals(false, it.settings.first().sound) }
+        inAProcess { assertEquals(false to false, it.settings.first().run { sound to autoplay }) }
     }
 
     @Test

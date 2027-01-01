@@ -13,6 +13,7 @@ data class GridUiState(
     val dialog: AccessDialog = AccessDialog.Expected,
     val size: ThumbnailSize = ThumbnailSize.Small,
     val theme: ThemeChoice = ThemeChoice.System,
+    val autoplay: Boolean = true,
 )
 
 sealed interface GridPhotos {

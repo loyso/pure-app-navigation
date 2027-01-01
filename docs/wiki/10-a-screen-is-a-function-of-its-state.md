@@ -409,7 +409,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The half that draws | `app/.../gallery/GridContent.kt`, `app/.../viewer/ViewerContent.kt` |
 | The theme, messages and buttons | `app/.../ui/` |
 | The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredSettings.kt` |
-| Mute, and who may be heard | `app/.../viewer/Sound.kt`, `app/.../settings/StoredSettings.kt` |
+| Mute, and who may be heard | `app/.../playback/Sound.kt`, `app/.../settings/StoredSettings.kt` |
 | The texts | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-ru/strings.xml` |
 | The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredSettings.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |

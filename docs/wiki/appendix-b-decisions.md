@@ -162,10 +162,10 @@ We turned down an entry for each route. Then every swipe would start a new scree
 
 More in [chapter 9](09-who-lives-how-long.md).
 
-### One player for the whole visit
+### Players are lent, and there is a limit
 
-The visit to the photo screen owns one video player. The page in the middle borrows it, and it is released when that page is left or the
-app goes to the background. How far the video has played is saved, and the player isn't.
+One object owns the video players and lends them to whoever shows a video. The limit is one. The player is passed on by reference and is
+never looked up in a global place. How far a video has played is saved, and the player isn't.
 
 We turned down a player for each page. The neighbours of the current page are alive as well, and each player would
 hold one of the phone's few decoders.

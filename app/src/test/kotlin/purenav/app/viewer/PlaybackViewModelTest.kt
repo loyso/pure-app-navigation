@@ -8,15 +8,17 @@ import kotlin.test.assertNull
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import purenav.app.playback.Players
 import purenav.app.testing.FakePlayer
 import purenav.core.testing.FakeSettingsStore
 
 @RunWith(RobolectricTestRunner::class)
 class PlaybackViewModelTest {
     private val players = mutableListOf<FakePlayer>()
+    private val pool = Players(limit = 1) { FakePlayer().also { players += it } }
     private val saved = SavedStateHandle()
     private val settings = FakeSettingsStore()
-    private val vm = PlaybackViewModel(saved, settings) { FakePlayer().also { players += it } }
+    private val vm = PlaybackViewModel(saved, settings, pool)
 
     @Test
     fun aVideoOpensPausedAtItsStart() {
@@ -33,12 +35,13 @@ class PlaybackViewModelTest {
     }
 
     @Test
-    fun anotherVideoGetsAPlayerAfterTheFirstIsReleased() {
+    fun anotherVideoTakesThePlayerOverPaused() {
         vm.open(FIRST)
+        players.single().play()
         vm.open(SECOND)
-        assertEquals(listOf(true, false), players.map { it.isReleased })
         vm.close(FIRST)
         assertEquals(SECOND, vm.playback.value?.contentUri)
+        assertEquals(Triple(SECOND, false, false), players.single().run { Triple(address, playWhenReady, isReleased) })
     }
 
     @Test
@@ -87,7 +90,7 @@ class PlaybackViewModelTest {
         vm.open(FIRST)
         players.last().seekTo(42_000)
         val restored = SavedStateHandle.createHandle(saved.savedStateProvider().saveState(), null)
-        PlaybackViewModel(restored, settings) { FakePlayer().also { players += it } }.open(FIRST)
+        PlaybackViewModel(restored, settings, pool).open(FIRST)
         assertEquals(42_000, players.last().currentPosition)
     }
 

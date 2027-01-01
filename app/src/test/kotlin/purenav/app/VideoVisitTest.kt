@@ -32,10 +32,10 @@ import purenav.app.di.PermissionModule
 import purenav.app.di.PlayerModule
 import purenav.app.di.SettingsModule
 import purenav.app.di.SourceModule
+import purenav.app.playback.NewPlayer
 import purenav.app.testing.FakePlayer
 import purenav.app.testing.PicturesRule
 import purenav.app.testing.inMemoryDatabase
-import purenav.app.viewer.NewPlayer
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus

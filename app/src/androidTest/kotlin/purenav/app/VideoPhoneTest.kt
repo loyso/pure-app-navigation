@@ -60,7 +60,7 @@ class VideoPhoneTest {
             run("settings put global animator_duration_scale $SLOWLY")
             SystemClock.sleep(SETTLED_MS)
             instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-            await("Video $id, 3 seconds")
+            awaitNo("Play")
             val flying = partAboveTheControls(page)
             val toTheLast = flying.pixelsUnlike(after)
             val toTheFirst = flying.pixelsUnlike(before)
@@ -98,6 +98,19 @@ class VideoPhoneTest {
         throw AssertionError("No \"$text\" on the screen, only:\n${seen.joinToString("\n")}")
     }
 
+    private fun awaitNo(text: String) {
+        val end = SystemClock.uptimeMillis() + PATIENCE_MS
+        while (text in wordsOnTheScreen()) {
+            check(SystemClock.uptimeMillis() < end) { "\"$text\" is still on the screen" }
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    private fun wordsOnTheScreen(): List<String> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
+        return instrumentation.uiAutomation.rootInActiveWindow?.withAllBelow().orEmpty().flatMap { it.words() }
+    }
+
     private fun AccessibilityNodeInfo.withAllBelow(): List<AccessibilityNodeInfo> = listOf(this) + (0 until childCount).mapNotNull(::getChild).flatMap { it.withAllBelow() }
 
     private fun AccessibilityNodeInfo.words() = listOfNotNull(contentDescription?.toString(), text?.toString())
@@ -125,7 +138,7 @@ class VideoPhoneTest {
         const val PATIENCE_MS = 15_000L
         const val POLL_MS = 100L
         const val SETTLED_MS = 1_000L
-        const val SLOWLY = 30
+        const val SLOWLY = 300
         const val VISIBLE = 60
     }
 }

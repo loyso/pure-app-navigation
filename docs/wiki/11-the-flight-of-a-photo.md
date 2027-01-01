@@ -222,6 +222,10 @@ photo rests in its cell, at the size it was made for.
 one. In the middle of an opening the next photo would take off from its own cell. So the pager waits until the screen
 is at rest, which is the moment the photo arrives.
 
+**At rest is a question for the whole display.** After a back swipe that the user cancels, the library leaves the photo
+screen's own transition unfinished, although nothing moves any more. Asking only the screen locked the pager until the
+photo was closed. So the app also asks the transition above it, the one between the screens.
+
 ## How it was checked
 
 - **Every frame was measured once.** A stand-in photo got the same modifiers as

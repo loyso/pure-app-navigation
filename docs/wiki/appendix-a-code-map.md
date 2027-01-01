@@ -153,6 +153,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
 | `PlaybackViewModel.kt` | owns the one player of a visit, and remembers how far the video has played | 9 |
 | `PlayerOf.kt` | gives the player to the page in the middle, and takes it back | 9 |
+| `LastFrame.kt` | copies the frame on the screen before the video gives up its surface | 10 |
 | `VideoPlayer.kt` | Media3's player, and when its controls are shown | 10 |
 | `ViewerContent.kt` | draws | 10, 11 |
 | `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
@@ -222,6 +223,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `Visit.kt` | what every screen above the grid does while it arrives or leaves | 11 |
 | `Touchable.kt` | takes the touch away from a screen that is leaving | 11 |
 | `AbovePhotos.kt` | keeps a button above a photo that flies | 10 |
+| `FadingInFlight.kt` | fades something in or out for as long as a flight lasts | 10 |
 | `Motion.kt` | one fade for opening, back, and the back swipe | 11 |
 | `PhotoRequests.kt` | asks for the thumbnail and for the full picture | 11, 10 |
 

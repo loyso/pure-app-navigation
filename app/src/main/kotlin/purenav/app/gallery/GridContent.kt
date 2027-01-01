@@ -204,10 +204,11 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, player: 
     DisposableEffect(flight, media.id) { onDispose { flight.forget(media.id) } }
     val isOnItsWayOut by remember(flight, index) { derivedStateOf { flight.isOnItsWayOut(index) } }
     val context = LocalPlatformContext.current
+    val description = media.description()
     Box(Modifier.padding(Spacing.aroundPhoto)) {
         AsyncImage(
             model = remember(media) { gridPhotoRequest(context, media) },
-            contentDescription = media.description(),
+            contentDescription = description.takeIf { player == null },
             onSuccess = { flight.show(media.id, it.painter) },
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -218,7 +219,7 @@ private fun Thumbnail(media: MediaData, index: Int, flight: GridFlight, player: 
                 .then(if (isOnItsWayOut) Modifier else Modifier.sharedMedia(media.id, FlightLayer.Thumbnail)),
         )
         if (player != null) {
-            PlayingVideo(player, onClick, Modifier.matchParentSize()) {
+            PlayingVideo(player, description, onClick, Modifier.matchParentSize()) {
                 AsyncImage(
                     model = remember(media) { gridPhotoRequest(context, media) },
                     contentDescription = null,

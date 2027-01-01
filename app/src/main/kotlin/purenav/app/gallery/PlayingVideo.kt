@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
@@ -17,7 +18,7 @@ import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 
 @OptIn(UnstableApi::class)
 @Composable
-fun PlayingVideo(player: Player, onClick: () -> Unit, modifier: Modifier, untilFirstFrame: @Composable () -> Unit) {
+fun PlayingVideo(player: Player, description: String, onClick: () -> Unit, modifier: Modifier, untilFirstFrame: @Composable () -> Unit) {
     val cell = LocalPinnableContainer.current
     DisposableEffect(cell) {
         val pinned = cell?.pin()
@@ -28,7 +29,7 @@ fun PlayingVideo(player: Player, onClick: () -> Unit, modifier: Modifier, untilF
         modifier = modifier
             .clipToBounds()
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .clearAndSetSemantics {}
+            .clearAndSetSemantics { contentDescription = description }
             .fillMaxSize(),
         surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
         contentScale = ContentScale.Crop,

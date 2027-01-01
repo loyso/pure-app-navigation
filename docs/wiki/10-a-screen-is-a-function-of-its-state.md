@@ -215,6 +215,28 @@ to the next. So **the photo says where it stands, "3 of 60", and offers "Next" a
 message instead of a photo has them too, or a damaged photo would be a dead end. An action calls
 the same function as a swipe, and the pager follows the back stack.
 
+## Controls that somebody else drew
+
+The buttons and the slider over a video come from Media3, the library that plays it. Its `Player` composable takes a
+player and shows the video with Material 3 controls. The colors come from the app's theme, and the words are translated.
+
+The app adds what the library leaves open:
+
+- **When the controls are there.** The library asks for a yes or no. A tap on the video switches it. While the video
+  plays, they leave after three seconds, or later if the user's accessibility settings ask for more time. They stay while a finger is down,
+  while the video is paused, and for a screen reader.
+- **Two empty places.** The library's "previous" and "next" mean entries of a playlist. Next to a swipe that means the
+  next photo, they would only confuse.
+- **The direction.** Time runs from left to right in a player, in Arabic too.
+- **Two descriptions.** Version 1.11.2 of the library says "Skip back %d seconds" to a screen reader and forgets to fill in the number. The app replaces
+  both texts with ones that need no number.
+
+A video is drawn on a surface of its own, behind the window. That is cheap and shows HDR, but the surface can't fade or
+fly. **So the surface never takes part in a movement between screens.** Until the first frame is ready, the picture from the grid covers
+it. When the user goes back, the surface is taken away first and the picture flies.
+
+The `Player` composable is marked as experimental. It is called in one file, `VideoPlayer.kt`.
+
 ## A state can be right and the screen still empty
 
 The rule says that whatever can happen must be in the value. It was broken once without
@@ -347,6 +369,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
   screen.
 - A picture that can't be opened: in the real app with a stand-in for the image loader, and
   tried again when the photo changes or the user comes back.
+- The controls of a video: they leave, stay under a finger and for a screen reader, and come back at the end. The emulator plays a
+  three-second video to its end.
 - The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
   paints before the app starts.
 - Every screen in every state, in the language with brackets: no text without them, except the names of libraries.

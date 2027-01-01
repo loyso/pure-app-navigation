@@ -149,6 +149,7 @@ It prints `OK`, or the step that failed.
 |---|---|
 | What is saved | `core/nav/.../Route.kt` |
 | The saved list and each screen's own details | `app/.../App.kt` |
+| How far a video has played | `app/.../viewer/PlaybackViewModel.kt` |
 | Rows that outlive the process | `core/db/.../MediaRow.kt` |
 | A stored photo is answered at once | `core/data/.../MediaRepository.kt` |
 | Writing and reading routes | `core/nav/.../RouteSerializationTest.kt` |

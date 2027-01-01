@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import androidx.media3.common.Player
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -32,12 +33,14 @@ import purenav.app.insets.insideSafeArea
 import purenav.app.permission.rememberAccessRequest
 import purenav.app.transition.abovePhotos
 import purenav.app.ui.Spacing
+import purenav.core.model.MediaData
 import purenav.core.model.MediaId
 import purenav.core.nav.Route
 
 @Composable
 fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: (Int) -> Unit, onEdit: (MediaId) -> Unit) {
     val strip = hiltViewModel<PhotoStripViewModel, PhotoStripViewModel.Factory> { it.create(route) }
+    val playback = hiltViewModel<PlaybackViewModel>()
     val state by strip.state.collectAsStateWithLifecycle()
     val photos = state.photos
     LaunchedEffect(strip, route) { strip.onShown(route.mediaId) }
@@ -54,6 +57,7 @@ fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: 
             current = route.mediaId,
             neighbours = if (hasArrived) 1 else 0,
             canSwipe = atRest,
+            playback = playback,
             onShowPhoto = onShowPhoto,
         )
         val shown = state.shown?.takeIf { it.id == route.mediaId && !it.isVideo && canWriteEdits() }
@@ -70,7 +74,7 @@ fun ViewerScreen(route: Route.Viewer, onShowPhoto: (MediaId) -> Unit, onPlaced: 
 private fun canWriteEdits() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
 @Composable
-private fun PhotoPager(pages: List<MediaId>, current: MediaId, neighbours: Int, canSwipe: Boolean, onShowPhoto: (MediaId) -> Unit) {
+private fun PhotoPager(pages: List<MediaId>, current: MediaId, neighbours: Int, canSwipe: Boolean, playback: PlaybackViewModel, onShowPhoto: (MediaId) -> Unit) {
     val currentPage = pages.indexOf(current)
     val pager = rememberPagerState(initialPage = currentPage) { pages.size }
     DisposableEffect(pager, pages, current) {
@@ -87,15 +91,15 @@ private fun PhotoPager(pages: List<MediaId>, current: MediaId, neighbours: Int, 
     }
     HorizontalPager(pager, beyondViewportPageCount = neighbours, userScrollEnabled = canSwipe, key = { pages[it].value }) { page ->
         val steps = remember(pages, page) { if (pages.size > 1) PhotoSteps(pages, page) { latestOnShowPhoto(it) } else null }
-        PhotoPage(Route.Viewer(pages[page]), isCurrent = pages[page] == current, steps)
+        PhotoPage(Route.Viewer(pages[page]), isCurrent = pages[page] == current, steps) { playback.playerOf(it, isCurrent = pages[page] == current, isAtRest = canSwipe) }
     }
 }
 
 @Composable
-private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps?) {
+private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps?, playerOf: @Composable (MediaData) -> Player?) {
     key(photo.mediaId) {
         CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
-            Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps)
+            Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps, playerOf)
         }
     }
 }
@@ -107,7 +111,7 @@ private fun isAtRest(): Boolean {
 }
 
 @Composable
-private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?) {
+private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, playerOf: @Composable (MediaData) -> Player?) {
     val state by vm.state.collectAsStateWithLifecycle()
     val request = rememberAccessRequest(vm::onAccessAnswer)
     LifecycleResumeEffect(vm) {
@@ -118,6 +122,7 @@ private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?) {
         state = state,
         flies = isCurrent,
         steps = steps,
+        playerOf = playerOf,
         onRequestAccess = request.ask,
         onOpenSettings = request.openSettings,
         onTryAgain = vm::onTryAgain,

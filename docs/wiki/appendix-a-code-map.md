@@ -111,6 +111,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `CopiesModule.kt` | what writes new pictures, or nothing before Android 10 | 9, 16 |
 | `SettingsModule.kt` | the store for settings | 9 |
 | `SourceModule.kt` | the real gallery | 9 |
+| `PlayerModule.kt` | how a video player is made | 9 |
 | `PermissionModule.kt` | the real permissions | 9 |
 | `RepositoryModule.kt` | the indexer and the repository | 9 |
 | `ImageModule.kt` | the one image loader | 9, 10 |
@@ -150,6 +151,9 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `PhotoStripUiState.kt`, `PhotoStripViewModel.kt` | the row of photos for one visit | 10 |
 | `EditBar.kt` | undo, redo, and the button that opens the editor | 16 |
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
+| `PlaybackViewModel.kt` | owns the one player of a visit, and remembers how far the video has played | 9 |
+| `PlayerOf.kt` | gives the player to the page in the middle, and takes it back | 9 |
+| `VideoPlayer.kt` | Media3's player, and when its controls are shown | 10 |
 | `ViewerContent.kt` | draws | 10, 11 |
 | `PhotoSteps.kt` | position, next and previous for a screen reader | 10 |
 
@@ -247,6 +251,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `TransitionGoldenTest.kt` | the flight looks as it did, at eight moments | 11, 12 |
 | `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
 | `PhoneTest.kt`, in `app/src/androidTest` | a real photo on an emulated phone | 12 |
+| `VideoPhoneTest.kt` | a video from the grid to its end and back, on an emulator | 12 |
 
 A few files help the app's tests: `TestPhotos.kt` and `FakePhotos.kt` make photos, and
 `PicturesRule.kt` decides whether a picture can be opened. `InMemoryDatabase.kt`, here and in `core/data`, makes the database. For this book, `PaintedPhoto.kt` paints numbered

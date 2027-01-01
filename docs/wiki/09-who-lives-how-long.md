@@ -90,6 +90,28 @@ page further away doesn't exist, and its view model has ended.
 A visit ends when the user goes back. If they tap another photo while the last one is still
 fading away, the same screen simply turns to the new photo.
 
+## One player for the whole visit
+
+A video needs a player, and a player holds a decoder: a piece of hardware of which a phone has only a few. An app that
+forgets to give one back can stop playback in other apps, too. So the question "who owns it?" has to have a strict answer.
+
+The obvious owner is the page, since each page has a view model. But the pages on both sides of the current one are
+alive, so three decoders would be busy for one video. Here the owner is the visit. **One view model makes the player,
+hands it to the page in the middle, and releases it.** There is never more than one.
+
+It is released when:
+
+- the swipe stops on another photo or video,
+- the user goes back. The video pauses at once, and the player goes after the flight, because releasing it takes time on the thread that draws,
+- the app goes to the background,
+- the video is deleted, or the access to it is taken away.
+
+Turning the phone isn't on the list. The Activity is replaced and the visit isn't, so the video plays on.
+
+**What has to survive is a fact, not the player:** which video, and how far. It is kept in the saved state of the visit.
+After the background, or after the end of the process, a new player starts there, paused. That it was playing
+is forgotten on purpose. A phone that starts to talk by itself is worse than one more tap.
+
 ## Putting the parts together
 
 The core classes have ordinary constructors and don't know how they are created.
@@ -163,6 +185,8 @@ takes longer.** One number tells the two apart.
 - An open photo survives a rebuilt Activity, with the same view model.
 - Each photo of a visit gets one view model, and the one before it has stopped working by then.
   After going back, none is left.
+- The player, with a stand-in for it: made for a video and not for a photo, released in each case above, one at a
+  time, still playing after a rebuild, and paused at the same place after the background.
 - The bars of the time line were measured once, in the real app on a simulated Android. Every view
   model reported its birth and its end during that visit.
 - The view models are created by hand in their tests, in one line, without Hilt.
@@ -177,6 +201,9 @@ takes longer.** One number tells the two apart.
 | One store for each item on the stack | `app/.../App.kt` |
 | One name for all photos, one store for each | `app/.../gallery/GalleryEntries.kt`, `app/.../viewer/ViewerScreen.kt` |
 | Handing over the route | `app/.../viewer/ViewerScreen.kt`, `app/.../viewer/ViewerViewModel.kt` |
+| The owner of the player | `app/.../viewer/PlaybackViewModel.kt` |
+| When a page gets the player | `app/.../viewer/PlayerOf.kt` |
+| How a player is made | `app/.../di/PlayerModule.kt` |
 | The window | `app/.../MainActivity.kt` |
 | The test of the whole set | `app/.../di/AppGraphTest.kt` |
 | The test of the scope | `app/.../di/CoroutinesModuleTest.kt` |

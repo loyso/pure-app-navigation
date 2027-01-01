@@ -50,17 +50,13 @@ wrong order and need a look by someone who reads the language.
 
 ## 2. Video
 
-**Adds:** playback with Media3 ExoPlayer, and maybe later playback in the background with controls on the lock screen.
+**Adds:** playback in the background with controls on the lock screen, and maybe videos that play in the grid.
 
-**Ready:** videos are in the grid with their length. They open on the photo screen as their first frame.
+**Ready:** videos play on the photo screen with Media3 ExoPlayer. One view model for the visit owns the one player.
 
-**The rules that make it hard:** a player holds a hardware decoder, and a phone has few,
-so each player needs one strict owner that releases it. A disk cache for video must exist
-exactly once per process. Background playback is a service, a second way into the app
-that lives without any screen.
-
-**Who owns the player:** several pages of the photo screen are alive at once, and only the one in the
-middle may play. **Proposal:** one player for the whole screen, handed to the page that settles.
+**The rules that make it hard:** background playback is a service, a second way into the app that lives without any
+screen. A player holds a hardware decoder, and a phone has few, so a grid that plays needs a limit. A disk cache for
+video from the internet must exist exactly once per process.
 
 ## 3. Paging for very large galleries
 

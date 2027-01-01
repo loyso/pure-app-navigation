@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui.compose.material3)
     implementation(libs.navigation3.ui)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.hilt.android)

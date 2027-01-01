@@ -11,8 +11,6 @@ sealed interface ViewerUiState {
 
     data object Unopenable : ViewerUiState
 
-    data object VideoUnopenable : ViewerUiState
-
     data object NotFound : ViewerUiState
 
     data object NotAmongPicked : ViewerUiState

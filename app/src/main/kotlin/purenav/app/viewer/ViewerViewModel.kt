@@ -51,13 +51,11 @@ class ViewerViewModel @AssistedInject constructor(
 
     private fun stateOf(status: GalleryStatus, lookup: PhotoLookup, failedPicture: MediaData?): ViewerUiState = when {
         status.access == Access.NeedsPermission -> ViewerUiState.NeedsAccess(status.dialog)
-        lookup is PhotoLookup.Found -> if (lookup.media == failedPicture) unopenable(lookup.media) else ViewerUiState.Ready(lookup.media)
+        lookup is PhotoLookup.Found -> if (lookup.media == failedPicture) ViewerUiState.Unopenable else ViewerUiState.Ready(lookup.media)
         lookup is PhotoLookup.Missing && status.failure == null ->
             if (status.access == Access.Partial || lookup.indexedWith == Access.Partial) ViewerUiState.NotAmongPicked else ViewerUiState.NotFound
         else -> status.failure?.let(ViewerUiState::Failed) ?: ViewerUiState.Loading
     }
-
-    private fun unopenable(media: MediaData) = if (media.isVideo) ViewerUiState.VideoUnopenable else ViewerUiState.Unopenable
 
     @AssistedFactory
     interface Factory {

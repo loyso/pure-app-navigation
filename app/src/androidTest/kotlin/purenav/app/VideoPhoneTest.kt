@@ -163,7 +163,7 @@ class VideoPhoneTest {
 
     private fun insideTheCell(cell: Rect): Bitmap {
         val screen = instrumentation.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
-        return Bitmap.createBitmap(screen, cell.left + cell.width() / 4, cell.top + cell.height() / 2, cell.width() / 2, cell.height() / 4)
+        return Bitmap.createBitmap(screen, cell.left + cell.width() / 8, cell.top + cell.height() / 2, cell.width() / 4, cell.height() / 4)
     }
 
     private fun differs(cell: Rect, atRest: Bitmap) = insideTheCell(cell).pixelsUnlike(atRest) > 0

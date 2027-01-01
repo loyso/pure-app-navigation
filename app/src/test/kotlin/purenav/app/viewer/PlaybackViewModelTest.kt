@@ -66,23 +66,23 @@ class PlaybackViewModelTest {
     }
 
     @Test
-    fun aMutedVideoLeavesTheSoundToOtherApps() {
+    fun aVideoIsMutedAtFirstAndLeavesTheSoundToOtherApps() {
         vm.open(FIRST)
-        assertEquals(1f to true, players.last().run { volume to silencesOthers })
-        vm.onSwitchSound()
-        shadowOf(Looper.getMainLooper()).idle()
         assertEquals(0f to false, players.last().run { volume to silencesOthers })
         vm.onSwitchSound()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(1f to true, players.last().run { volume to silencesOthers })
+        vm.onSwitchSound()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(0f to false, players.last().run { volume to silencesOthers })
     }
 
     @Test
-    fun theNextVideoIsMutedToo() {
+    fun theNextVideoIsHeardToo() {
         vm.onSwitchSound()
         shadowOf(Looper.getMainLooper()).idle()
         vm.open(FIRST)
-        assertEquals(0f to false, players.last().run { volume to silencesOthers })
+        assertEquals(1f to true, players.last().run { volume to silencesOthers })
     }
 
     @Test

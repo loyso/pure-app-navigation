@@ -1,6 +1,8 @@
 package purenav.app
 
 import android.content.Intent
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -83,6 +86,50 @@ class GridAutoplayTest {
         end()
         assertPlays(99)
         assertEquals(1, players.size)
+    }
+
+    @Test
+    fun unmutedTheNextVideoAndThePhotoScreenAreHeardToo() {
+        open()
+        compose.onNodeWithContentDescription("Unmute").assertTouchHeightIsEqualTo(48.dp).assertTouchWidthIsEqualTo(48.dp).performClick()
+        compose.waitForIdle()
+        assertEquals(1f to true, players.single().run { volume to silencesOthers })
+        end()
+        assertPlays(98)
+        assertEquals(1f, players.single().volume)
+        compose.onNodeWithContentDescription("Video 98, 1 minute, 5 seconds").performClick()
+        await("Video 98, 160 × 90")
+        await("Mute")
+        assertEquals(1f, players.single().volume)
+    }
+
+    @Test
+    fun withoutHeadphonesOrTheRightToBeHeardAnUnmutedVideoGoesOnSilently() {
+        open()
+        for (lose in listOf(FakePlayer::losesHeadphones, FakePlayer::losesFocus)) {
+            compose.onNodeWithContentDescription("Unmute").performClick()
+            compose.waitForIdle()
+            compose.runOnUiThread { lose(players.single()) }
+            compose.waitForIdle()
+            assertPlays(99)
+            assertEquals(0f to false, players.single().run { volume to silencesOthers })
+        }
+    }
+
+    @Test
+    fun aVideoThatIsBackInSightGoesOnBeforeTheOneAboveIt() {
+        open()
+        end()
+        assertPlays(98)
+        players.single().seekToOnTheMainThread(42_000)
+        scrollTo(50)
+        compose.mainClock.advanceTimeBy(1_100)
+        compose.waitForIdle()
+        assertTrue(players.last().isReleased)
+        scrollTo(0)
+        compose.waitForIdle()
+        assertPlays(98)
+        assertEquals(42, players.last().currentPosition / 1_000)
     }
 
     @Test

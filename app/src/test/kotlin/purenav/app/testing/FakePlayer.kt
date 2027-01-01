@@ -32,6 +32,8 @@ class FakePlayer : SimpleBasePlayer(Looper.getMainLooper()) {
 
     fun losesHeadphones() = become { setPlayWhenReady(false, PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) }
 
+    fun losesFocus() = become { setPlayWhenReady(false, PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) }
+
     fun fail() = become {
         setPlaybackState(STATE_IDLE).setPlayerError(PlaybackException("damaged", null, PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED))
     }

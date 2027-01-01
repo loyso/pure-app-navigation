@@ -65,7 +65,7 @@ private suspend fun AutoplayViewModel.followTheGrid(gridState: LazyGridState, it
     launch {
         snapshotFlow {
             val isFree = playing == null || hasEnded
-            if (isFree && !gridState.isScrollInProgress) videosInSight().nextToPlay(after = playingVideo()?.id) else null
+            if (isFree && !gridState.isScrollInProgress) videosInSight().nextToPlay(after = playingVideo()?.id, interrupted = items().find { it.contentUri == interrupted }?.id) else null
         }.filterNotNull().collect { next -> items().find { it.id == next }?.let { play(it.contentUri) } }
     }
 }

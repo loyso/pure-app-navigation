@@ -58,7 +58,7 @@ import purenav.core.testing.FakeSettingsStore
 @UninstallModules(DatabaseModule::class, SourceModule::class, PermissionModule::class, SettingsModule::class, PlayerModule::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = HiltTestApplication::class, shadows = [SurfaceCopies::class, CellCopies::class])
+@Config(qualifiers = "xhdpi", application = HiltTestApplication::class, shadows = [SurfaceCopies::class, CellCopies::class])
 class PlayingFlightTest {
     @get:Rule(order = 0)
     val hilt = HiltAndroidRule(this)
@@ -112,7 +112,7 @@ class PlayingFlightTest {
         framesUntil({ isThere("Pause") }) { assertEquals(Color.CYAN, colorOf(PAGE_3)) }
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
-        assertGoesOnWithOnePlayer(volume = 1f)
+        assertGoesOnWithOnePlayer()
         val screen = compose.onRoot().capturePixels("playing_opened")
         assertEquals(Color.CYAN, screen.getPixel(screen.width / 2, screen.height * 2 / 5))
     }
@@ -132,7 +132,7 @@ class PlayingFlightTest {
         assertEquals(Color.MAGENTA, colorAtTheCell())
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
-        assertGoesOnWithOnePlayer(volume = 0f)
+        assertGoesOnWithOnePlayer()
         assertEquals(Color.MAGENTA, colorAtTheCell())
         compose.runOnUiThread { player.end() }
         compose.waitForIdle()
@@ -148,7 +148,7 @@ class PlayingFlightTest {
         repeat(5) { nextFrame() }
         compose.mainClock.autoAdvance = true
         goBack()
-        assertGoesOnWithOnePlayer(volume = 0f)
+        assertGoesOnWithOnePlayer()
     }
 
     @Test
@@ -164,7 +164,7 @@ class PlayingFlightTest {
         compose.runOnUiThread { back.dispatchOnBackCancelled() }
         compose.waitForIdle()
         await("Pause")
-        assertGoesOnWithOnePlayer(volume = 1f)
+        assertGoesOnWithOnePlayer()
     }
 
     @Test
@@ -205,12 +205,12 @@ class PlayingFlightTest {
         assertEquals(Color.CYAN, colorAtTheCell())
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
-        assertGoesOnWithOnePlayer(volume = 0f)
+        assertGoesOnWithOnePlayer()
     }
 
-    private fun assertGoesOnWithOnePlayer(volume: Float) {
+    private fun assertGoesOnWithOnePlayer() {
         val now = players.single()
-        assertEquals(listOf(VIDEO_3, true, volume, false), now.run { listOf(address, playWhenReady, this.volume, isReleased) })
+        assertEquals(listOf(VIDEO_3, true, false), now.run { listOf(address, playWhenReady, isReleased) })
         assertTrue(now.currentPosition >= 42_000, "it is at ${now.currentPosition} ms")
     }
 

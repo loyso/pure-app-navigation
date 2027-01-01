@@ -237,17 +237,26 @@ the same function as a swipe, and the pager follows the back stack.
 
 ## Videos that play by themselves
 
-**The grid plays its visible videos one after another, in the order of the grid, without sound.** After the last one the first starts
+**The grid plays its visible videos one after another, in the order of the grid, one at a time.** After the last one the first starts
 again. The menu switches this off.
 
 One pure function picks the next video, and another says whether the current one may stay. They know only which share of each cell can be seen:
 
-- **A video starts when its whole cell can be seen,** and the grid stands still. A cell under the clock doesn't count as whole.
-- **It stays while half of the cell can be seen.** Between these two limits nothing changes, so a small movement never switches back and forth.
+- **The topmost video starts of which two thirds can be seen,** once the grid stands still. The part under the clock doesn't count. A row that
+  is cut off a little at the top still comes before the row below it.
+- **It stays while a third of the cell can be seen.** Between these two limits nothing changes, so a small movement never switches back and forth.
 - **Out of sight, it has one second to come back.** A quick look further down doesn't stop it. Until then its cell is pinned: the grid keeps
   it, with the surface the video is drawn on, though it is off the screen. So nothing flashes when it returns.
+- **After a longer look elsewhere it wins again.** If it can start when the grid comes to rest, it goes on from its place, before any video above it.
 
 A video that can't be played is skipped. A screen on top pauses the grid, and the background takes the player away.
+
+**The playing cell has a mute button, and it is the same switch as on the photo screen.** It starts muted. The button looks small, but it
+takes touches on the 48 dp that Material asks for, and the rest of the cell still opens the video.
+
+With sound on, the grid may be interrupted: another app starts its music, a call comes, or the headphones are pulled out. A paused cell without a
+play button would be stuck, and a loud phone would be rude. So the sound is switched off and the video goes on. After a short interruption, like a
+message that is read out, the sound comes back by itself.
 
 **Some people asked the phone for quiet already.** With battery saver, with animations turned off or with a screen reader nothing plays by
 itself, whatever the menu says.
@@ -427,7 +436,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
   screen.
 - A picture that can't be opened: in the real app with a stand-in for the image loader, and
   tried again when the photo changes or the user comes back.
-- Autoplay: the two rules in a table, and the whole app with a stand-in for the player: in turn, scrolled away for a moment and for good, a photo
+- Autoplay: the rules in a table, the sound in the next video and on the photo screen, headphones and music from another app, and the whole app with a stand-in for the player: in turn, scrolled away for a moment and for good, a photo
   on top, the background, a damaged video, and each of the three wishes of the phone. The emulator compares pictures of two cells while real videos play.
   **Not checked:** how smoothly a grid full of videos scrolls on a phone.
 - A playing video in flight: its frame in every picture on the way to the photo screen and back, one player all the time, a back swipe that is

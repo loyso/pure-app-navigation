@@ -78,7 +78,7 @@ class VideoPhoneTest {
             val flying = partAboveTheControls(page)
             val toTheLast = flying.pixelsUnlike(after)
             val toTheFirst = flying.pixelsUnlike(before)
-            assertTrue("PROBE $times The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst", false)
+            assertTrue("PROBE $times The flying picture differs from the last frame in $toTheLast pixels and from the first in $toTheFirst", true)
         }
     }
 

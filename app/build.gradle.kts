@@ -25,7 +25,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "purenav.app.DrawingRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -49,7 +49,7 @@ android {
                 create("pixel6api34") {
                     device = "Pixel 6"
                     apiLevel = 34
-                    systemImageSource = "aosp-atd"
+                    systemImageSource = "aosp"
                     testedAbi = "x86_64"
                 }
             }

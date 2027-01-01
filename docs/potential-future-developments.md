@@ -50,12 +50,12 @@ wrong order and need a look by someone who reads the language.
 
 ## 2. Video
 
-**Adds:** playback in the background with controls on the lock screen, and maybe videos that play in the grid.
+**Adds:** playback in the background with controls on the lock screen.
 
-**Ready:** videos play on the photo screen with Media3 ExoPlayer. `Players` lends one player at a time to the screen that needs it.
+**Ready:** videos play in the grid and on the photo screen with Media3 ExoPlayer. `Players` lends one player at a time to the screen that needs it.
 
 **The rules that make it hard:** background playback is a service, a second way into the app that lives without any
-screen. A player holds a hardware decoder, and a phone has few, so a grid that plays needs a limit. A disk cache for
+screen. A disk cache for
 video from the internet must exist exactly once per process.
 
 ## 3. Paging for very large galleries

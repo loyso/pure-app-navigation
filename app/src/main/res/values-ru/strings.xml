@@ -27,6 +27,9 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="autoplay">Автовоспроизведение видео</string>
+    <string name="on">Вкл.</string>
+    <string name="off">Выкл.</string>
     <string name="language">Язык</string>
 
     <string name="photo">Фото %1$d</string>

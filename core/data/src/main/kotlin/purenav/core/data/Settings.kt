@@ -10,6 +10,7 @@ data class Settings(
     val theme: ThemeChoice = ThemeChoice.System,
     val language: Language? = null,
     val sound: Boolean = true,
+    val autoplay: Boolean = true,
 )
 
 interface SettingsStore {

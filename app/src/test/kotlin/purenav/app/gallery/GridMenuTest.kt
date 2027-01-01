@@ -36,6 +36,7 @@ class GridMenuTest {
 
     private var size by mutableStateOf(ThumbnailSize.Small)
     private var theme by mutableStateOf(ThemeChoice.System)
+    private var autoplay by mutableStateOf(true)
     private var language: Language? = null
     private var aboutOpened = 0
 
@@ -48,10 +49,10 @@ class GridMenuTest {
     }
 
     @Test
-    fun holdsTheSizesTheThemesAndAbout() {
+    fun holdsTheSettingsAndAbout() {
         show()
         open()
-        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size + Language.entries.size + 1)
+        compose.onAllNodes(hasClickAction() and hasAnyAncestor(isPopup())).assertCountEquals(ThumbnailSize.entries.size + ThemeChoice.entries.size + Language.entries.size + ON_AND_OFF + ABOUT)
         (ThumbnailSize.entries + ThemeChoice.entries).forEach {
             compose.onNodeWithText(it.name).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
         }
@@ -102,9 +103,19 @@ class GridMenuTest {
     @Test
     @Config(qualifiers = "ru")
     fun onARussianPhoneRussianIsMarked() {
-        compose.setContent { GridMenu(size, onChooseSize = {}, theme, onChooseTheme = {}, onChooseLanguage = {}, onOpenAbout = {}) }
+        compose.setContent { GridMenu(size, onChooseSize = {}, theme, onChooseTheme = {}, autoplay, onChooseAutoplay = {}, onChooseLanguage = {}, onOpenAbout = {}) }
         compose.onNodeWithContentDescription("Меню").performClick()
         compose.onNodeWithText("ru").assertIsSelected()
+    }
+
+    @Test
+    fun autoplayIsSwitchedOffUnderTheOpenMenu() {
+        show()
+        open()
+        compose.onNodeWithText("On").assertIsSelected()
+        compose.onNodeWithText("Off").performClick()
+        compose.onNodeWithText("Off").assertIsSelected()
+        assertEquals(false, autoplay)
     }
 
     @Test
@@ -119,16 +130,21 @@ class GridMenuTest {
     @Test
     fun closedAfterARestore() {
         val restoration = StateRestorationTester(compose)
-        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onChooseLanguage = { language = it }, onOpenAbout = { aboutOpened++ }) }
+        restoration.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, autoplay, onChooseAutoplay = { autoplay = it }, onChooseLanguage = { language = it }, onOpenAbout = { aboutOpened++ }) }
         open()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNode(isPopup()).assertDoesNotExist()
     }
 
-    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, onChooseLanguage = { language = it }, onOpenAbout = { aboutOpened++ }) }
+    private fun show() = compose.setContent { GridMenu(size, onChooseSize = { size = it }, theme, onChooseTheme = { theme = it }, autoplay, onChooseAutoplay = { autoplay = it }, onChooseLanguage = { language = it }, onOpenAbout = { aboutOpened++ }) }
 
     private fun open() {
         compose.onNodeWithContentDescription("Menu").performClick()
         compose.waitForIdle()
+    }
+
+    private companion object {
+        const val ON_AND_OFF = 2
+        const val ABOUT = 1
     }
 }

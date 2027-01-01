@@ -5,7 +5,6 @@ import androidx.core.os.bundleOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,11 +14,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import purenav.app.playback.Borrower
+import purenav.app.playback.Playback
 import purenav.app.playback.Players
 import purenav.app.playback.setSound
 import purenav.core.data.SettingsStore
-
-data class Playback(val contentUri: String, val player: Player)
 
 @HiltViewModel
 class PlaybackViewModel @Inject constructor(

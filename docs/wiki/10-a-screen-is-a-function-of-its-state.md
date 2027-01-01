@@ -196,7 +196,7 @@ under them don't open.
 **The choice is stored, and the grid waits for it.** Reading a file takes a moment. A grid that didn't wait would
 start small and jump to large at every start. If the choice can't be saved, it holds until the app ends.
 
-**One button at the bottom opens the menu,** and the menu holds the sizes, the themes, the languages and the way to the About page. It stays open while
+**One button at the bottom opens the menu,** and the menu holds the sizes, the themes, autoplay, the languages and the way to the About page. It stays open while
 you compare. It is not a place in the app: no link leads there, Back closes it first, and it is closed after a restart.
 The button is there only with photos, the last row can be scrolled clear of it, and a flying photo passes under it.
 
@@ -234,6 +234,26 @@ A screen reader takes over the swipe: the same finger movement jumps from one th
 to the next. So **the photo says where it stands, "3 of 60", and offers "Next" and "Previous" as actions of its own.** The first and the last photo offer only one. A page that shows a
 message instead of a photo has them too, or a damaged photo would be a dead end. An action calls
 the same function as a swipe, and the pager follows the back stack.
+
+## Videos that play by themselves
+
+**The grid plays its visible videos one after another, in the order of the grid, without sound.** After the last one the first starts
+again. The menu switches this off.
+
+One pure function picks the next video, and another says whether the current one may stay. They know only which share of each cell can be seen:
+
+- **A video starts when its whole cell can be seen,** and the grid stands still. A cell under the clock doesn't count as whole.
+- **It stays while half of the cell can be seen.** Between these two limits nothing changes, so a small movement never switches back and forth.
+- **Out of sight, it has one second to come back.** A quick look further down doesn't stop it. Until then its cell is pinned: the grid keeps
+  it, with the surface the video is drawn on, though it is off the screen. So nothing flashes when it returns.
+
+A video that can't be played is skipped. A screen on top pauses the grid, and the background takes the player away.
+
+**Some people asked the phone for quiet already.** With battery saver, with animations turned off or with a screen reader nothing plays by
+itself, whatever the menu says.
+
+In the cell the video is drawn on a `TextureView`, not on the `SurfaceView` of the photo screen. It is part of the window, so it can be cut to a
+square and covered by the badge. The price is more battery and no real HDR, which a small cell can bear better than the photo screen.
 
 ## Controls that somebody else drew
 
@@ -402,6 +422,9 @@ one that somebody left in the code. The other writes from right to left. **Mista
   screen.
 - A picture that can't be opened: in the real app with a stand-in for the image loader, and
   tried again when the photo changes or the user comes back.
+- Autoplay: the two rules in a table, and the whole app with a stand-in for the player: in turn, scrolled away for a moment and for good, a photo
+  on top, the background, a damaged video, and each of the three wishes of the phone. The emulator compares pictures of two cells while real videos play.
+  **Not checked:** how smoothly a grid full of videos scrolls on a phone.
 - The controls of a video: they leave, stay under a finger and for a screen reader, and come back at the end. The emulator plays a
   three-second video to its end and goes back in slow motion: the flying picture is closer to the last frame than to the first.
 - The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
@@ -434,6 +457,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The icon | `app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `app/src/main/res/values/icon_colors.xml` |
 | The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredSettings.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |
+| Which video plays | `core/data/.../Autoplay.kt`, `app/.../gallery/Autoplay.kt` |
+| When nothing plays by itself | `app/.../playback/AutoplayCondition.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
 | The pinch | `app/.../gallery/Pinch.kt` |
 | The free area and the shade | `app/.../insets/SafeArea.kt`, `app/.../gallery/StatusBarShade.kt` |

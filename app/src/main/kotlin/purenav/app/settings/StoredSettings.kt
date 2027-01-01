@@ -35,6 +35,7 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
                 it[SIZE] = next.size.name
                 it[THEME] = next.theme.name
                 it[SOUND] = next.sound
+                it[AUTOPLAY] = next.autoplay
                 next.language?.let { language -> it[LANGUAGE] = language.name }
             }
         } catch (_: IOException) {
@@ -46,6 +47,7 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
         theme = ThemeChoice.entries.find { it.name == this[THEME] } ?: ThemeChoice.System,
         language = Language.entries.find { it.name == this[LANGUAGE] },
         sound = this[SOUND] ?: true,
+        autoplay = this[AUTOPLAY] ?: true,
     )
 
     private companion object {
@@ -53,5 +55,6 @@ class StoredSettings(private val store: DataStore<Preferences>) : SettingsStore 
         val THEME = stringPreferencesKey("theme")
         val LANGUAGE = stringPreferencesKey("language")
         val SOUND = booleanPreferencesKey("sound")
+        val AUTOPLAY = booleanPreferencesKey("autoplay")
     }
 }

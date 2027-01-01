@@ -99,7 +99,7 @@ The obvious owner is the page, since each page has a view model. But the pages o
 alive, so three decoders would be busy for one video.
 
 So the players belong to nobody who shows a video. **`Players` owns them and lends them out, and it has a limit, which is one.** The
-visit to the photo screen borrows a player and hands it to the page in the middle. Three rules keep this honest:
+grid borrows a player for the cell that plays. The visit to the photo screen borrows it and hands it to the page in the middle. Three rules keep this honest:
 
 - **At the limit, a new borrower gets the player that was lent first.** It is the same object with another video in it, so no second
   player is made. The old borrower hears about it, with the position, before the video changes.

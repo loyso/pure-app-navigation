@@ -37,6 +37,7 @@ import purenav.app.transition.flightTime
 import purenav.core.data.Access
 import purenav.core.data.MediaSource
 import purenav.core.data.PermissionStatus
+import purenav.core.data.Settings
 import purenav.core.data.SettingsStore
 import purenav.core.db.PureDatabase
 import purenav.core.model.MediaWire
@@ -66,7 +67,7 @@ class VideoFlightTest {
     val permissions: PermissionStatus = FakePermissionStatus(Access.Granted)
 
     @BindValue
-    val settings: SettingsStore = FakeSettingsStore()
+    val settings: SettingsStore = FakeSettingsStore(Settings(autoplay = false))
 
     @BindValue
     val database: PureDatabase = inMemoryDatabase()

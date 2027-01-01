@@ -24,11 +24,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
-import androidx.media3.common.Player
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import purenav.app.insets.insideSafeArea
 import purenav.app.permission.rememberAccessRequest
+import purenav.app.playback.Showing
 import purenav.app.transition.abovePhotos
 import purenav.app.transition.isAtRest
 import purenav.app.ui.Spacing
@@ -90,21 +90,21 @@ private fun PhotoPager(pages: List<MediaId>, current: MediaId, neighbours: Int, 
     }
     HorizontalPager(pager, beyondViewportPageCount = neighbours, userScrollEnabled = canSwipe, key = { pages[it].value }) { page ->
         val steps = remember(pages, page) { if (pages.size > 1) PhotoSteps(pages, page) { latestOnShowPhoto(it) } else null }
-        PhotoPage(Route.Viewer(pages[page]), isCurrent = pages[page] == current, steps, playback::onSwitchSound) { playback.playerOf(it, isCurrent = pages[page] == current, isAtRest = canSwipe) }
+        PhotoPage(Route.Viewer(pages[page]), isCurrent = pages[page] == current, steps, playback::onSwitchSound) { playback.showingOf(it, isCurrent = pages[page] == current, isAtRest = canSwipe) }
     }
 }
 
 @Composable
-private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit, playerOf: @Composable (MediaData) -> Player?) {
+private fun PhotoPage(photo: Route.Viewer, isCurrent: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit, showingOf: @Composable (MediaData) -> Showing?) {
     key(photo.mediaId) {
         CompositionLocalProvider(LocalViewModelStoreOwner provides rememberViewModelStoreOwner()) {
-            Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps, onSwitchSound, playerOf)
+            Photo(vm = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(photo) }, isCurrent, steps, onSwitchSound, showingOf)
         }
     }
 }
 
 @Composable
-private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit, playerOf: @Composable (MediaData) -> Player?) {
+private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit, showingOf: @Composable (MediaData) -> Showing?) {
     val state by vm.state.collectAsStateWithLifecycle()
     val request = rememberAccessRequest(vm::onAccessAnswer)
     LifecycleResumeEffect(vm) {
@@ -115,7 +115,7 @@ private fun Photo(vm: ViewerViewModel, isCurrent: Boolean, steps: PhotoSteps?, o
         state = state,
         flies = isCurrent,
         steps = steps,
-        playerOf = playerOf,
+        showingOf = showingOf,
         onSwitchSound = onSwitchSound,
         onRequestAccess = request.ask,
         onOpenSettings = request.openSettings,

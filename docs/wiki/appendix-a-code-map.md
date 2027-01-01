@@ -142,7 +142,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `GridReveal.kt` | moves the hidden grid to a photo's cell | 11 |
 | `Autoplay.kt` | follows the grid and decides which video plays | 10 |
 | `AutoplayViewModel.kt` | borrows the player for the grid | 10, 9 |
-| `PlayingVideo.kt` | draws the playing video in its cell, and keeps the cell | 10 |
+| `PlayingVideo.kt` | draws the playing video in its cell, keeps the cell, and copies the frame for a flight | 10 |
 | `VideoLength.kt` | the length of a video, on its cell and in words | 10 |
 | `GridMenu.kt` | the button and the menu with the sizes, the themes, autoplay and the languages | 10 |
 | `GridAnchor.kt` | keeps the middle photo, or the one between two fingers, in place when the thumbnails change size | 10 |
@@ -160,7 +160,7 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `EditBar.kt` | undo, redo, and the button that opens the editor | 16 |
 | `ViewerScreen.kt` | lets the user swipe from photo to photo, and connects the state to the drawing | 10, 8 |
 | `PlaybackViewModel.kt` | borrows the player for a visit, and remembers how far the video has played | 9 |
-| `PlayerOf.kt` | gives the player to the page in the middle, and takes it back | 9 |
+| `ShowingOf.kt` | gives the player to the page in the middle, holds it during a flight, and takes it back | 9 |
 | `LastFrame.kt` | copies the frame on the screen before the video gives up its surface | 10 |
 | `VideoPlayer.kt` | Media3's player, and when its controls are shown | 10 |
 | `ViewerContent.kt` | draws | 10, 11 |
@@ -170,7 +170,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 
 | File | What it is | Chapter |
 |---|---|---|
-| `Playback.kt` | a video and the player that shows it | 9 |
+| `Playback.kt` | a video, its player and its last frame. It can be held during a flight and go on | 9, 10 |
+| `Showing.kt` | what a screen needs to draw a video: the player if it may use it, and the last frame | 10 |
 | `AutoplayCondition.kt` | battery saver, animations and a screen reader, as one yes or no | 10 |
 | `Players.kt` | owns the players, lends them out, and keeps to the limit | 9 |
 | `Sound.kt` | turns the sound of a player on and off, together with the audio focus | 10 |
@@ -274,10 +275,11 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `WikiPicturesTest.kt` | the strips of screens in this book, taken again on demand | 10, 11 |
 | `PhoneTest.kt`, in `app/src/androidTest` | a real photo on an emulated phone | 12 |
 | `VideoFlightTest.kt` | the way back starts with the frame on the screen and ends with the first one | 10 |
+| `PlayingFlightTest.kt` | a playing video goes on through every flight, and its frame is on the way | 10 |
 | `VideoPhoneTest.kt` | a video from the grid to its end and back, on an emulator | 12 |
 
 A few files help the app's tests: `TestPhotos.kt` and `FakePhotos.kt` make photos, and
-`PicturesRule.kt` decides whether a picture can be opened. `SurfaceCopies.kt` decides what a copy of a video's surface shows. `InMemoryDatabase.kt`, here and in `core/data`, makes the database. For this book, `PaintedPhoto.kt` paints numbered
+`PicturesRule.kt` decides whether a picture can be opened. `SurfaceCopies.kt` and `CellCopies.kt` decide what a copy of a video's surface shows. `PermissionAnswers.kt` refuses a permission as the user would. `InMemoryDatabase.kt`, here and in `core/data`, makes the database. For this book, `PaintedPhoto.kt` paints numbered
 photos and `Strip.kt` lays screens side by side.
 
 ## Around the code

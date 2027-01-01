@@ -159,5 +159,5 @@ afterEvaluate {
         group = "documentation"
         outputs.upToDateWhen { false }
     }
-    tasks.named("check") { dependsOn(transitionGoldens) }
+    tasks.named("check") { dependsOn(transitionGoldens, "compileReleaseKotlin", "compileDebugAndroidTestKotlin") }
 }

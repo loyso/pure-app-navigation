@@ -83,7 +83,7 @@ class GridAnchorTest {
         showGridAt(200)
         val first = middlePhoto()
         choose(ThumbnailSize.Large)
-        compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 2_000f) }
+        compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> assertTrue(scroll(0f, 2_000f)) }
         compose.waitForIdle()
         val second = middlePhoto()
         assertNotEquals(first, second)

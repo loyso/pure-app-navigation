@@ -99,7 +99,7 @@ class DeepLinkTest {
         (source as FakeMediaSource).publish(listOf(wire(1)))
         launch("https://pureapp.example/photo/2").use {
             compose.waitUntil(5_000) { compose.onAllNodesWithText("Pick more").fetchSemanticsNodes().isNotEmpty() }
-            (source as FakeMediaSource).publish(listOf(wire(1), wire(2)))
+            source.publish(listOf(wire(1), wire(2)))
             awaitPhoto("Photo 2, 100 × 100")
         }
     }

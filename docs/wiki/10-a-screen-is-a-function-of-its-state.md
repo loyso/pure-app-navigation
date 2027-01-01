@@ -285,7 +285,12 @@ That picture has to show what the surface showed, or the video would jump to its
 video lands in its cell as the first frame that the cell shows. If the user changes their mind in the middle of a back swipe, the copy covers
 the new surface until it has a frame.
 
-The copy needs an answer at once, because the surface is gone in the next step. The app waits for it for at most 100 milliseconds. Without
+**A video that plays in the grid doesn't fade, because it goes on at the other end.** A tap copies the frame from the cell's `TextureView`,
+in the size of the screen. The video pauses, the copy flies, and the photo screen plays on from that frame, with sound if the sound is on.
+Back is the same in the other direction. The flight between two sizes of the grid carries the frame too. So every flight holds the video for a moment,
+and the copy stays until the new surface has a frame of its own.
+
+The copy from the photo screen needs an answer at once, because the surface is gone in the next step. The app waits for it for at most 100 milliseconds. Without
 an answer the first frame flies.
 
 The `Player` composable is marked as experimental. It is called in one file, `VideoPlayer.kt`.
@@ -425,6 +430,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
 - Autoplay: the two rules in a table, and the whole app with a stand-in for the player: in turn, scrolled away for a moment and for good, a photo
   on top, the background, a damaged video, and each of the three wishes of the phone. The emulator compares pictures of two cells while real videos play.
   **Not checked:** how smoothly a grid full of videos scrolls on a phone.
+- A playing video in flight: its frame in every picture on the way to the photo screen and back, one player all the time, a back swipe that is
+  cancelled, back in the middle of the opening, and another size of the grid. **Not checked:** HDR video, whose copy may look paler than the surface.
 - The controls of a video: they leave, stay under a finger and for a screen reader, and come back at the end. The emulator plays a
   three-second video to its end and goes back in slow motion: the flying picture is closer to the last frame than to the first.
 - The theme: a choice against the phone's own theme, in the menu, after a rebuild and before Android 12. No test sees the window that Android
@@ -458,6 +465,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredSettings.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |
 | Which video plays | `core/data/.../Autoplay.kt`, `app/.../gallery/Autoplay.kt` |
+| The frame that flies | `app/.../gallery/PlayingVideo.kt`, `app/.../viewer/LastFrame.kt` |
 | When nothing plays by itself | `app/.../playback/AutoplayCondition.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
 | The pinch | `app/.../gallery/Pinch.kt` |

@@ -18,12 +18,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.media3.common.Player
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.memory.MemoryCache
 import purenav.app.R
 import purenav.app.permission.AccessNeeded
+import purenav.app.playback.Showing
 import purenav.app.transition.FlightLayer
 import purenav.app.transition.fadingInFlight
 import purenav.app.transition.sharedMedia
@@ -43,7 +43,7 @@ fun ViewerContent(
     onPictureFailed: (MediaData) -> Unit,
     flies: Boolean = true,
     steps: PhotoSteps? = null,
-    playerOf: @Composable (MediaData) -> Player? = { null },
+    showingOf: @Composable (MediaData) -> Showing? = { null },
     onSwitchSound: () -> Unit = {},
 ) {
     when (state) {
@@ -55,7 +55,7 @@ fun ViewerContent(
         is ViewerUiState.Failed -> GalleryFailed(state.failure, onTryAgain, Modifier.photoSteps(steps))
         is ViewerUiState.NeedsAccess -> AccessNeeded(stringResource(R.string.access_for_photo), state.dialog, onRequestAccess, onOpenSettings)
         is ViewerUiState.Ready -> {
-            if (state.media.isVideo) Video(state.media, playerOf(state.media), flies, steps, onSwitchSound) else Photo(state.media, flies, steps, onPictureFailed)
+            if (state.media.isVideo) Video(state.media, showingOf(state.media), flies, steps, onSwitchSound) else Photo(state.media, flies, steps, onPictureFailed)
         }
     }
 }
@@ -67,13 +67,14 @@ private fun Photo(photo: MediaData, flies: Boolean, steps: PhotoSteps?, onFailed
 }
 
 @Composable
-private fun Video(video: MediaData, player: Player?, flies: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit) {
+private fun Video(video: MediaData, showing: Showing?, flies: Boolean, steps: PhotoSteps?, onSwitchSound: () -> Unit) {
     val description = stringResource(R.string.video_with_dimensions, video.id.value, video.width, video.height)
-    val lastFrame = rememberLastFrame(player)
+    val player = showing?.player
+    val lastFrame = showing?.lastFrame
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fitted(video).flying(video, flies)) {
             Picture(video, description.takeIf { player == null }, Modifier.fillMaxSize().photoSteps(steps.takeIf { player == null }))
-            lastFrame?.let { LastFrame(it, if (flies) Modifier.fadingInFlight() else Modifier) }
+            lastFrame?.let { LastFrame(it, if (flies && !showing.goesOnElsewhere) Modifier.fadingInFlight() else Modifier) }
         }
         if (player != null) {
             VideoPlayer(player, onSwitchSound, Modifier.semantics { contentDescription = description }.photoSteps(steps)) {

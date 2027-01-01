@@ -116,6 +116,33 @@ class VideoPhoneTest {
         }
     }
 
+    @Test
+    fun aPlayingVideoGoesOnInThePhotoScreenAndBackInItsCell() {
+        val long = insertVideo("ten-seconds.mp4")
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                switchAutoplay("Off")
+                val name = "Video ${ContentUris.parseId(long)}, 10 seconds"
+                val cell = await(name).bounds()
+                SystemClock.sleep(SETTLED_MS)
+                val atRest = insideTheCell(cell)
+                switchAutoplay("On")
+                awaitAChange(listOf(cell), listOf(atRest))
+                await(name).click()
+                await("Pause")
+                instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+                awaitNo("Pause")
+                await(name)
+                SystemClock.sleep(SETTLED_MS)
+                val back = insideTheCell(cell)
+                assertTrue("The cell fell back to its first frame", back.pixelsUnlike(atRest) > 0)
+                awaitAChange(listOf(cell), listOf(back))
+            }
+        } finally {
+            resolver.delete(long, null, null)
+        }
+    }
+
     private fun insertPhoto(): Uri {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "purenav-phone-test-${System.nanoTime()}.png")

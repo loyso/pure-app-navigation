@@ -9,7 +9,7 @@ to mean the same thing on all of them.
 
 ## One command
 
-`gradle check` compiles everything, runs all the fast tests, compares the saved pictures
+`gradle check` compiles everything, the release build included, and stops at any Kotlin warning. It runs all the fast tests, compares the saved pictures
 and lets Android's code checker look for mistakes. There is no second, longer list of
 things to remember before a change is sent. **A check that has to be remembered will be
 forgotten.**

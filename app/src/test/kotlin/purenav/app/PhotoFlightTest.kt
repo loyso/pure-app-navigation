@@ -239,12 +239,12 @@ class PhotoFlightTest {
                 repeat((FRAMES_OF_A_FLIGHT * share).toInt()) { nextFrame() }
                 val grid = mutableListOf(gridNow())
                 goBack { grid += gridNow() }
-                grid.zipWithNext { one, next -> assertTrue(next <= one, "$name at $share: the opening has stopped, $grid") }
+                grid.zipWithNext().forEach { (one, next) -> assertTrue(next <= one, "$name at $share: the opening has stopped, $grid") }
                 repeat(20) {
                     nextFrame()
                     grid += gridNow()
                 }
-                grid.zipWithNext { one, next -> assertTrue(next in one - FADED_IN_A_FRAME * 2..one + FADED_IN_A_FRAME * 4, "$name at $share of the opening: $grid") }
+                grid.zipWithNext().forEach { (one, next) -> assertTrue(next in one - FADED_IN_A_FRAME * 2..one + FADED_IN_A_FRAME * 4, "$name at $share of the opening: $grid") }
                 compose.mainClock.autoAdvance = true
                 compose.waitForIdle()
                 compose.onNodeWithContentDescription("Photo 57, 100 × 100").assertDoesNotExist()

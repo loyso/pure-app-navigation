@@ -1,8 +1,13 @@
 package purenav.app.gallery
 
+import android.view.ViewGroup
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,6 +22,9 @@ fun GridScreen(vm: GridViewModel, gridState: LazyGridState, onOpenViewer: (Media
     val autoplay = hiltViewModel<AutoplayViewModel>()
     val items = (state.photos as? GridPhotos.Ready)?.items.orEmpty()
     val request = rememberAccessRequest(vm::onAccessAnswer)
+    val view = LocalView.current as ViewGroup
+    var isResizing by remember { mutableStateOf(false) }
+    fun beforeTheFlight() = autoplay.keepFrame(view::copyPlayingVideo)
     LifecycleResumeEffect(vm) {
         vm.onResume()
         onPauseOrDispose {}
@@ -27,13 +35,23 @@ fun GridScreen(vm: GridViewModel, gridState: LazyGridState, onOpenViewer: (Media
         onRequestAccess = request.ask,
         onOpenSettings = request.openSettings,
         onTryAgain = vm::onTryAgain,
-        onOpenViewer = onOpenViewer,
+        onOpenViewer = {
+            beforeTheFlight()
+            onOpenViewer(it)
+        },
         gridState = gridState,
-        onChooseSize = vm::onChooseSize,
+        onChooseSize = {
+            beforeTheFlight()
+            vm.onChooseSize(it)
+        },
         onChooseTheme = vm::onChooseTheme,
         onChooseAutoplay = vm::onChooseAutoplay,
         onChooseLanguage = vm::onChooseLanguage,
-        onOpenAbout = onOpenAbout,
-        playback = autoplay.playbackIn(gridState, items, isAtRest()),
+        onOpenAbout = {
+            beforeTheFlight()
+            onOpenAbout()
+        },
+        showing = autoplay.playbackIn(gridState, items, isAtRest() && !isResizing),
+        onFlying = { isResizing = it },
     )
 }

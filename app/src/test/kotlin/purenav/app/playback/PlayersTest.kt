@@ -18,10 +18,10 @@ class PlayersTest {
     @Test
     fun atTheLimitTheNextBorrowerGetsTheSamePlayer() {
         val players = players(limit = 1)
-        val first = players.lend(grid, FIRST, startMs = 0)
+        val first = players.lend(grid, FIRST, startMs = 0).player
         first.seekTo(42_000)
         first.play()
-        val second = players.lend(viewer, SECOND, startMs = 7_000)
+        val second = players.lend(viewer, SECOND, startMs = 7_000).player
         assertSame(first, second)
         assertEquals(listOf("grid" to 42_000L), takenBack)
         assertEquals(Triple(SECOND, 7_000L, false), made.single().run { Triple(address, currentPosition, playWhenReady) })
@@ -30,7 +30,7 @@ class PlayersTest {
     @Test
     fun aPlayingVideoGoesOnWithTheNextBorrower() {
         val players = players(limit = 1)
-        players.lend(grid, FIRST, startMs = 0).run {
+        players.lend(grid, FIRST, startMs = 0).player.run {
             seekTo(42_000)
             play()
         }
@@ -41,7 +41,7 @@ class PlayersTest {
     @Test
     fun belowTheLimitEveryBorrowerHasAPlayer() {
         val players = players(limit = 2)
-        assertNotSame(players.lend(grid, FIRST, startMs = 0), players.lend(viewer, SECOND, startMs = 0))
+        assertNotSame(players.lend(grid, FIRST, startMs = 0).player, players.lend(viewer, SECOND, startMs = 0).player)
         assertEquals(emptyList(), takenBack)
     }
 

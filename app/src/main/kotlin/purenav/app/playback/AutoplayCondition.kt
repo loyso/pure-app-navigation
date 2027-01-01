@@ -23,7 +23,9 @@ class AutoplayCondition @Inject constructor(@ApplicationContext private val cont
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
 
     val isMet: Flow<Boolean> = callbackFlow {
-        val check = { trySend(isMetNow()) }
+        fun check() {
+            trySend(isMetNow())
+        }
         val powerSaving = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 check()

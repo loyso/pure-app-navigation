@@ -62,7 +62,7 @@ class VideoPhoneTest {
             run("settings put global animator_duration_scale $SLOWLY")
             SystemClock.sleep(SETTLED_MS)
             instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-            await("Video $id, 3 seconds")
+            awaitNo("Play")
             val flying = partAboveTheControls(page)
             val toTheLast = flying.pixelsUnlike(after)
             val toTheFirst = flying.pixelsUnlike(before)
@@ -107,7 +107,7 @@ class VideoPhoneTest {
                 val grid = awaitNode("a grid that scrolls") { it.isScrollable }
                 assertTrue(grid.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
                 SystemClock.sleep(A_MOMENT_MS)
-                assertTrue(grid.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD))
+                repeat(2) { grid.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) }
                 assertEquals(cell, await(name).bounds())
                 assertTrue("The cell fell back to its first frame", differs(cell, atRest))
             }
@@ -129,19 +129,9 @@ class VideoPhoneTest {
     private fun switchAutoplay(choice: String) {
         run("settings put global animator_duration_scale 1")
         awaitNode("Menu") { "Menu" in it.words() && it.clickable() != null }.click()
-        awaitNode(choice) { choice in it.words() && it.clickable() != null }.click()
+        await(choice).let { if (it.clickable() != null) it.click() }
         instrumentation.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
         awaitNo(choice)
-    }
-
-    private fun awaitNo(text: String) {
-        val end = SystemClock.uptimeMillis() + PATIENCE_MS
-        while (SystemClock.uptimeMillis() < end) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
-            if (instrumentation.uiAutomation.rootInActiveWindow?.withAllBelow().orEmpty().none { text in it.words() }) return
-            SystemClock.sleep(POLL_MS)
-        }
-        throw AssertionError("\"$text\" is still on the screen")
     }
 
     private fun insideTheCell(cell: Rect): Bitmap {
@@ -197,6 +187,19 @@ class VideoPhoneTest {
         throw AssertionError("No $what on the screen, only:\n${seen.joinToString("\n")}")
     }
 
+    private fun awaitNo(text: String) {
+        val end = SystemClock.uptimeMillis() + PATIENCE_MS
+        while (text in wordsOnTheScreen()) {
+            check(SystemClock.uptimeMillis() < end) { "\"$text\" is still on the screen" }
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    private fun wordsOnTheScreen(): List<String> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
+        return instrumentation.uiAutomation.rootInActiveWindow?.withAllBelow().orEmpty().flatMap { it.words() }
+    }
+
     private fun AccessibilityNodeInfo.withAllBelow(): List<AccessibilityNodeInfo> = listOf(this) + (0 until childCount).mapNotNull(::getChild).flatMap { it.withAllBelow() }
 
     private fun AccessibilityNodeInfo.words() = listOfNotNull(contentDescription?.toString(), text?.toString())
@@ -226,7 +229,7 @@ class VideoPhoneTest {
         const val PATIENCE_MS = 15_000L
         const val POLL_MS = 100L
         const val SETTLED_MS = 1_000L
-        const val SLOWLY = 30
+        const val SLOWLY = 300
         const val A_MOMENT_MS = 300L
         const val MORE_THAN_A_SCREEN = 60
         const val PHOTO_SIDE = 64

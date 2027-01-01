@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_ink">#2A1B33</color>
+    <color name="icon_sky_high">#F7C59F</color>
+    <color name="icon_sky_middle">#E9A15B</color>
+    <color name="icon_sky_low">#F2836B</color>
+    <color name="icon_sun">#FFF0C2</color>
+    <color name="icon_sea">#3D8C8C</color>
+    <color name="icon_glint">#A9D8C2</color>
+    <color name="icon_foam">#FBEFD5</color>
+    <color name="icon_hull">#3F4F73</color>
+    <color name="icon_porthole">#E4B98F</color>
+    <color name="icon_wall">#F4E3C3</color>
+    <color name="icon_wall_shade">#B98F86</color>
+    <color name="icon_window">#3F4F73</color>
+    <color name="icon_wing">#DCC3A5</color>
+    <color name="icon_buoy">#D8392F</color>
+    <color name="icon_buoy_shade">#8F2233</color>
+    <color name="icon_lamp">#FFF6C8</color>
+    <color name="icon_glow">@android:color/transparent</color>
+</resources>

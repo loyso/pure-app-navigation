@@ -22,7 +22,7 @@ What you need to know before you change this repository. The [README](README.md)
 - Every text is in `strings.xml`, content descriptions too, in English and in Russian. A sentence is one entry. The app works from right to left:
   geometry in pixels has to take the layout direction into account.
 - Colors, type, shapes and motion come from Material 3 Expressive: `MaterialTheme` and the `*Defaults` objects. A number
-  that the library doesn't offer gets a name in one place, such as `Spacing`.
+  that the library doesn't offer gets a name in one place, such as `Spacing`. The app icon has its own colors in `icon_colors.xml`.
 
 ## Code and tests
 

@@ -99,6 +99,8 @@ Everything in this module may touch Android. Paths start at `app/src/main/kotlin
 | `themes.xml` in `app/src/main/res/values` and `values-night` | the window's color before the app draws, by day and at night | 10 |
 | `strings.xml` in `app/src/main/res/values` and `values-ru` | every text of the app, in English and in Russian | 10 |
 | `languages.xml` in `app/src/main/res/xml` | the languages that the phone's settings offer for the app | 10 |
+| `ic_launcher.xml` in `app/src/main/res/mipmap-anydpi` | the app icon, made of the three `icon_*.xml` drawings in `drawable` | 10 |
+| `icon_colors.xml` in `app/src/main/res/values` and `values-night` | the icon's colors, by day and at night | 10 |
 | `AndroidManifest.xml` in `app/src/debug` | the test address, in debug builds only | 4 |
 
 ### `di`: how things are built
@@ -251,6 +253,7 @@ the tests that don't follow that rule. Chapter 12 explains all of them together.
 | `GalleryReadTest.kt` | a gallery that is slow or can't be read, and a full storage | 7, 10 |
 | `EditorVisitTest.kt` | an unfinished crop: it survives a rebuilt app, and each way out deletes it | 16 |
 | `ThemeTest.kt` | a chosen theme against the phone's, in the real app | 10 |
+| `AppIconTest.kt` | the icon looks different at night, and has a one-color version | 10 |
 | `LanguageTest.kt` | a change of the language in the running app | 10 |
 | `StoredSettingsTest.kt`, `AndroidLanguageTest.kt` | choices that come back, and one that is Android's to keep | 10 |
 | `TextsTest.kt` | no text is fixed in the code | 10 |

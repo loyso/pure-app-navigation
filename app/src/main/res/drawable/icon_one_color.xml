@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M-3 30.9L-3 -12.8L39.71 24.22L39.71 40.87ZM-3 18.25L-3 1.57L16.27 14.26L16.27 26.28ZM18.41 27.17L18.41 15.67L30.16 23.4L30.16 32.06ZM31.28 32.53L31.28 24.14L38.81 29.1L38.81 35.67Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M29.2 39.03L44.53 39.03L44.53 34.73L29.2 34.73Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M-3 73.45L-3 39.52L39.71 44.15L39.71 57.08ZM11.6 51.93a5.11 4.72 0 1 0 10.23 0a5.11 4.72 0 1 0 -10.23 0ZM24.59 50.83a3.08 3.67 0 1 0 6.16 0a3.08 3.67 0 1 0 -6.16 0ZM34.12 50a1.88 2.88 0 1 0 3.76 0a1.88 2.88 0 1 0 -3.76 0Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M-3 84.95L49.76 56.34L57.04 52.08L61.77 49.74L56.8 60.03L-3 144.75ZM23.45 79.86a3.12 3.61 0 1 0 6.23 0a3.12 3.61 0 1 0 -6.23 0ZM33.45 71.28a1.88 2.81 0 1 0 3.76 0a1.88 2.81 0 1 0 -3.76 0ZM41.94 64.25a1.06 2.11 0 1 0 2.11 0a1.06 2.11 0 1 0 -2.11 0Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M54.02 51.79L55.36 51.79L54.98 34.54L54.4 34.54Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M54.5 46.04L55.46 47.19L64.56 38.57L64.08 37.8Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M71.5 32h6v6.5h-6ZM71.9 40.6H77.1L78.9 59.8H70.1ZM67 61.4H82L80.4 69H68.6Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M58 75h26v1.9h-26ZM66 81h17v1.9h-17Z" />
+</vector>

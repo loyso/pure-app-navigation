@@ -128,6 +128,7 @@ afterEvaluate {
         )
     }
     unitTests.configure {
+        maxHeapSize = "1g"
         jvmArgumentProviders.add(shippedGroups)
         filter.excludeTestsMatching(transitionGoldenTests)
         filter.excludeTestsMatching(wikiPictureTests)

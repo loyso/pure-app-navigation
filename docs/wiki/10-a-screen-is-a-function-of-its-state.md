@@ -200,6 +200,23 @@ start small and jump to large at every start. If the choice can't be saved, it h
 you compare. It is not a place in the app: no link leads there, Back closes it first, and it is closed after a restart.
 The button is there only with photos, the last row can be scrolled clear of it, and a flying photo passes under it.
 
+## The icon is drawn by somebody else
+
+The icon shows a ship that leaves port. You stand on its starboard side, and a red buoy is ahead. Buoys have rules: in IALA region A,
+which includes Europe and Australia, a ship leaving port passes the red ones on its starboard side.
+
+The app gives Android three drawings, and the launcher puts them together and cuts the shape:
+
+- **The background** is the sky and the sea.
+- **The foreground** is the ship and the buoy.
+- **The one-color version** is a drawing of its own. Themed icons, from Android 13, replace every color with one tint, so it keeps only
+  the outlines and leaves gaps between the parts.
+
+They are vectors, so one file is sharp on every screen. Day and night share the drawings, and only the colors in `icon_colors.xml` change.
+
+**The launcher decides when the icon changes.** It may load the night colors late or never, so the day version has to look right on a dark
+screen too. The theme in the app's menu doesn't change the icon.
+
 ## Descriptions do double duty
 
 Every photo has a description for people who use a screen reader: "Photo 42" in the
@@ -396,8 +413,8 @@ one that somebody left in the code. The other writes from right to left. **Mista
 - Bars and a camera that the test makes up: at rest, scrolled, at the end, in landscape, and
   with some photos allowed. In the whole app, the first row doesn't move in any frame while a
   photo flies back.
-- **Not checked yet:** a really damaged file, whether the clock is readable over real photos, how the screens look on a real phone, with
-  real photos and a screen reader.
+- **Not checked yet:** a really damaged file, whether the clock is readable over real photos, how the icon looks in a launcher, and how the screens look on a real phone,
+  with real photos and a screen reader.
 
 ## Where it lives
 
@@ -411,6 +428,7 @@ one that somebody left in the code. The other writes from right to left. **Mista
 | The chosen theme | `app/.../AppViewModel.kt`, `app/.../settings/StoredSettings.kt` |
 | Mute, and who may be heard | `app/.../playback/Sound.kt`, `app/.../settings/StoredSettings.kt` |
 | The texts | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-ru/strings.xml` |
+| The icon | `app/src/main/res/mipmap-anydpi/ic_launcher.xml`, `app/src/main/res/values/icon_colors.xml` |
 | The language | `app/.../ui/Speak.kt`, `app/.../settings/AndroidLanguage.kt`, `app/.../settings/StoredSettings.kt` |
 | The menu | `app/.../gallery/GridMenu.kt` |
 | The photo that holds still, and the flight between sizes | `app/.../gallery/GridAnchor.kt`, `app/.../gallery/GridFlight.kt` |
